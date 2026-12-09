@@ -154,7 +154,7 @@
       <div class="card-h"><h3>评审备注</h3><span class="more">可追溯</span></div>
       <div class="tl">
         <div class="ev on"><div class="h">规范手册结构完整，建议面试追问个人负责范围</div><div class="m">李一明 · 业务负责人 · 2026-11-26 10:12</div></div>
-        <div class="ev"><div class="h">已发起落地证明补充请求，等待候选人回复</div><div class="m">郑女生 · HR · 2026-11-26 09:40</div></div>
+        <div class="ev"><div class="h">已发起落地证明补充请求，等待候选人回复</div><div class="m">韩女士 · HR · 2026-11-26 09:40</div></div>
       </div>
       <button class="btn btn-ghost btn-sm" style="margin-top:4px" onclick="addEvNote()">添加备注</button>
     </div>
@@ -174,7 +174,7 @@
 var EVK = 'evidence-notes';
 function evWho(){
   var r = localStorage.getItem('cx-role') || 'hr';
-  return ({ hr:'郑女生', hrbp:'沈亦白', biz:'张一鸣', interviewer:'陈建宏' })[r] || '郑女生';
+  return ({ hr:'韩女士', hrbp:'郑女士', biz:'张一鸣', interviewer:'陈建宏' })[r] || '韩女士';
 }
 function evTime(){
   var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };

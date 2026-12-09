@@ -10,7 +10,7 @@
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   };
   // ===== 身份系统 =====
-  const ROLES = { hr:{t:'HR 招聘负责人',who:'郑女生 · HR 负责人'}, hrbp:{t:'HRBP',who:'沈亦白 · HRBP'}, biz:{t:'业务经理',who:'张一鸣 · 业务经理'}, interviewer:{t:'面试官',who:'陈建宏 · 资深设计专家'} };
+  const ROLES = { hr:{t:'HR 招聘负责人',who:'韩女士 · HR 负责人'}, hrbp:{t:'HRBP',who:'郑女士 · HRBP'}, biz:{t:'业务经理',who:'张一鸣 · 业务经理'}, interviewer:{t:'面试官',who:'陈建宏 · 资深设计专家'} };
   let role = localStorage.getItem('cx-role') || 'hr';
   if (!ROLES[role]) role = 'hr';
   const isGuest = () => localStorage.getItem('cx-guest') === '1';   /* 游客一键体验标记（login.html 写入） */
