@@ -45,8 +45,8 @@ input[type=file]::file-selector-button:hover{border-color:var(--ink)}
     <div class="card">
       <div class="card-h"><h3>账号信息</h3><span class="more">仅本人可见</span></div>
       <div class="acct-top">
-        <div class="ava ava-lg">韩</div>
-        <div><b style="font-size:17px;color:var(--deep)">韩女士</b>
+        <div class="ava ava-lg">郑</div>
+        <div><b style="font-size:17px;color:var(--deep)">郑女生</b>
           <div style="font-size:12.5px;color:var(--gray-l);margin-top:2px">承星 HRM · 招聘管理员</div></div>
       </div>
       <div class="kv"><span class="k">邮箱</span><span class="v">han.yushi@chengxing.com</span></div>
@@ -64,7 +64,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--ink)}
       <div class="card-h"><h3>组织信息</h3><span class="more">顶栏公司名 / 日期 / 署名 · 保存后全站即时生效</span></div>
       <div class="field"><label>企业名称</label><input class="in" id="orgCompany" placeholder="例：承星科技有限公司"></div>
       <div class="field"><label>当前日期文案（顶栏公司名下方）</label><input class="in" id="orgToday" placeholder="例：2026年12月1日"></div>
-      <div class="field"><label>我的署名（顶栏姓名 · 留空按当前身份显示）</label><input class="in" id="orgMe" placeholder="例：韩女士"></div>
+      <div class="field"><label>我的署名（顶栏姓名 · 留空按当前身份显示）</label><input class="in" id="orgMe" placeholder="例：郑女生"></div>
       <div class="field"><label>我的头像字（1 个字 · 留空取署名首字）</label><input class="in" id="orgMeChar" maxlength="2" placeholder="例：韩"></div>
       <button class="btn btn-pri btn-sm" onclick="saveOrg()">保存组织信息</button>
     </div>
@@ -215,7 +215,8 @@ function editProfile(){
 })();
 
 /* ===== 系统内容可编辑：组织信息 / 头像标识 / 我的备注（FLOW.store('org') 持久 + 顶栏即时刷新 + 操作留痕） ===== */
-var ORG_DEF = { company:'承星科技有限公司', today:'2026年12月1日', me:'', meChar:'', ava:'amber' };
+var _nd = new Date();
+  var ORG_DEF = { company:'承星科技有限公司', today: _nd.getFullYear() + '年' + (_nd.getMonth() + 1) + '月' + _nd.getDate() + '日', me:'', meChar:'', ava:'amber' };
 var AVA_OPTS = [
   { k:'amber', t:'品牌黄 · 默认', cls:'ava-4' },
   { k:'ava-1', t:'浅黄', cls:'ava-1' },
@@ -257,19 +258,22 @@ function saveOrg(){
   var me = (document.getElementById('orgMe').value || '').trim();
   var meChar = (document.getElementById('orgMeChar').value || '').trim().slice(0, 2);
   if (!company) { CX.toast('企业名称不能为空 · 顶栏公司名以它为准'); return; }
-  var o = Object.assign(orgGet(), { company:company, today:today || ORG_DEF.today, me:me, meChar:meChar });
+  var _today = today || ORG_DEF.today;
+    var o = Object.assign(orgGet(), { company:company, today:_today, me:me, meChar:meChar,
+      /* 只有用户填的日期与「今天」不同才算显式覆盖 */
+      todayExplicit: !!today && today !== ORG_DEF.today });
   FLOW.store.set('org', o);
   orgTop(o);
   renderAvaPick();
   FLOW.logAdd({ action:'修改系统配置', target:'组织信息',
-    detail:'企业「' + o.company + '」· 日期「' + o.today + '」· 署名「' + (o.me || '按身份') + '」· 头像字「' + ((o.meChar || o.me || '韩').charAt(0)) + '」',
+    detail:'企业「' + o.company + '」· 日期「' + o.today + '」· 署名「' + (o.me || '按身份') + '」· 头像字「' + ((o.meChar || o.me || '郑').charAt(0)) + '」',
     undoable:false });
   CX.toast('组织信息已保存 · 顶栏即时生效，全站刷新后保持');
 }
 function renderAvaPick(){
   var box = document.getElementById('avaPick'); if (!box) return;
   var o = orgGet();
-  var ch = FLOW.esc((o.meChar || o.me || '韩').charAt(0));
+  var ch = FLOW.esc((o.meChar || o.me || '郑').charAt(0));
   box.innerHTML = AVA_OPTS.map(function(a){
     var sel = (o.ava || 'amber') === a.k;
     return '<span class="ava ' + a.cls + '" data-ava="' + a.k + '" title="' + a.t + '" style="width:40px;height:40px;font-size:16px;cursor:pointer;border:1px solid var(--line)' + (sel ? ';box-shadow:0 0 0 2px var(--ink)' : '') + '">' + ch + '</span>';

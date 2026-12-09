@@ -211,7 +211,7 @@ tr.sub .dept-mute{color:var(--gray-l)}
   <div class="bd">
     <div class="note-bar" style="margin-bottom:18px">
       <span class="tag tag-amber">流程说明</span>
-      <span>业务经理发起的需求<b>不直接对外发布</b>：提交后状态为「待 HR 确认」，由 <b>韩女士 · HR 负责人</b> 复核编制与能力标准后确认发布，进入「招聘中」并可在智聘中心开启 AI 触达。</span>
+      <span>业务经理发起的需求<b>不直接对外发布</b>：提交后状态为「待 HR 确认」，由 <b>郑女生 · HR 负责人</b> 复核编制与能力标准后确认发布，进入「招聘中」并可在智聘中心开启 AI 触达。</span>
     </div>
     <div class="field"><label>岗位名称 <b>*</b></label><input class="in" id="cjName" placeholder="例：视觉设计师（品牌方向）"></div>
     <div class="grid g2" style="gap:14px">
@@ -242,11 +242,11 @@ tr.sub .dept-mute{color:var(--gray-l)}
    st      需求状态：ing 招聘中 / pause 已暂停 / done 已完成 / closed 已关闭 —— 供「需求状态」筛选与行内标签
    recruit 视角归属：social 社招 / campus 校招实习 —— 供顶栏「全部/社招/校招」全局视角过滤（data-recruit） ===== */
 var JOBS = [
-  { job:'高级视觉设计师', dept:'设计部', center:'品牌设计中心', types:['社招'], st:'ing', recruit:'social', head:3, split:'正职 2 · 主管 1', cand:12, plan:true, hr:'韩女士', pub:'2026-10-12 发布',
+  { job:'高级视觉设计师', dept:'设计部', center:'品牌设计中心', types:['社招'], st:'ing', recruit:'social', head:3, split:'正职 2 · 主管 1', cand:12, plan:true, hr:'郑女生', pub:'2026-10-12 发布',
     caps:['品牌视觉设计','视觉规范构建','跨场景应用延展','动态视觉表达','跨部门协作'],
     mats:['作品集 PDF / PPT ≥ 20 页，需含品牌主视觉、视觉规范手册与应用延展三类内容','落地证明任一：上线截图、物料实拍、业务方确认记录'],
     ch:'BOSS直聘 · 智联招聘', quota:'每日 50 条 · 今日已用 46' },
-  { job:'产品经理', dept:'产品部', center:'产品与技术中心', types:['社招'], st:'ing', recruit:'social', head:2, split:'正职 2', cand:18, plan:true, hr:'韩女士', pub:'2026-10-28 发布',
+  { job:'产品经理', dept:'产品部', center:'产品与技术中心', types:['社招'], st:'ing', recruit:'social', head:2, split:'正职 2', cand:18, plan:true, hr:'郑女生', pub:'2026-10-28 发布',
     caps:['需求洞察','产品设计','数据驱动','商业化思维','跨部门协作'],
     mats:['需求文档或产品方案 1–2 份（可脱敏），需体现个人负责模块','上线效果证明：数据看板截图、复盘文档或应用市场链接'],
     ch:'BOSS直聘 · 实习僧', quota:'每日 40 条 · 今日已用 38' },
@@ -262,7 +262,7 @@ var JOBS = [
     caps:['账号运营','短视频策划','数据复盘','热点敏感','品牌调性把控'],
     mats:['账号后台或作品合集 ≥ 8 条，需含播放与转化数据','至少 1 条可播放成片链接（showreel / 短视频原片）'],
     ch:'BOSS直聘 · 智联招聘', quota:'每日 35 条 · 今日已用 29' },
-  { job:'新媒体运营', dept:'市场部', center:'市场与品牌中心', types:['校招'], st:'ing', recruit:'campus', head:3, split:'实习 3', cand:9, plan:false, hr:'韩女士', pub:'2026-11-18 发布',
+  { job:'新媒体运营', dept:'市场部', center:'市场与品牌中心', types:['校招'], st:'ing', recruit:'campus', head:3, split:'实习 3', cand:9, plan:false, hr:'郑女生', pub:'2026-11-18 发布',
     caps:['内容策划','平台运营','数据复盘','用户洞察','跨团队协作'],
     mats:['校园账号或实习期作品 ≥ 5 篇，附真实阅读 / 播放数据','内容选题复盘 1 份：说明个人贡献边界'],
     ch:'实习僧', quota:'未开启 · 与品牌部岗位共用话术待拆分' },
@@ -270,11 +270,11 @@ var JOBS = [
     caps:['服务端基础','数据结构与算法','工程规范','问题定位','协作沟通'],
     mats:['课程项目或开源贡献 ≥ 1 个，需可运行或可查提交记录','技术说明：本人负责模块、接口设计与性能数据'],
     ch:'实习僧 · 智联招聘', quota:'每日 30 条 · 今日已用 22' },
-  { job:'视频编导', dept:'内容中心', center:'品牌设计中心', types:['实习'], st:'done', recruit:'campus', head:2, split:'实习 2', cand:9, plan:false, hr:'韩女士', pub:'2026-11-20 发布',
+  { job:'视频编导', dept:'内容中心', center:'品牌设计中心', types:['实习'], st:'done', recruit:'campus', head:2, split:'实习 2', cand:9, plan:false, hr:'郑女生', pub:'2026-11-20 发布',
     caps:['脚本策划','镜头语言','剪辑节奏','选题能力','现场执行'],
     mats:['成片 ≥ 3 条（可播放链接），需标注本人承担环节','脚本或分镜文档 1 份，体现从选题到成片的完整思路'],
     ch:'未配置渠道', quota:'未开启 · 待内容中心确认额度' },
-  { job:'HRBP', dept:'人力资源部', center:'职能中心', types:['社招'], st:'closed', recruit:'social', head:1, split:'正职 1', cand:6, plan:false, hr:'韩女士', pub:'2026-11-22 发布',
+  { job:'HRBP', dept:'人力资源部', center:'职能中心', types:['社招'], st:'closed', recruit:'social', head:1, split:'正职 1', cand:6, plan:false, hr:'郑女生', pub:'2026-11-22 发布',
     caps:['组织诊断','招聘运营','绩效与激励','员工关系','数据化思考'],
     mats:['支持业务案例 ≥ 2 个：背景、动作与可量化结果','招聘或组织项目复盘文档 1 份'],
     ch:'内推 · 智联招聘', quota:'未开启 · 由人力资源部自招' }
@@ -287,7 +287,7 @@ var TYPE_CLS = { '社招':'', '校招':'tag-info', '实习':'tag-green' };
    biz（张一鸣 · 设计中心总监）：只看自己的部门 —— 设计部 + 品牌部
    interviewer：导航已过滤，直接访问 URL 时按最小权限处理（只读、无创建入口） */
 var ROLE = localStorage.getItem('cx-role') || 'hr';
-var ROLE_WHO = { hr:'韩女士 · HR 负责人', hrbp:'沈亦白 · HRBP', biz:'张一鸣 · 业务经理', interviewer:'陈建宏 · 资深设计专家' };
+var ROLE_WHO = { hr:'郑女生 · HR 负责人', hrbp:'沈亦白 · HRBP', biz:'张一鸣 · 业务经理', interviewer:'陈建宏 · 资深设计专家' };
 if (!ROLE_WHO[ROLE]) ROLE = 'hr';
 var BIZ_DEPTS = ['设计部','品牌部'];                 /* 业务经理的部门数据范围 */
 var HR_SIDE = (ROLE === 'hr' || ROLE === 'hrbp');    /* HR 侧：可见全部行 + 确认发布 */
@@ -805,9 +805,9 @@ function submitCreate(){
   if (!name){ CX.toast('请填写岗位名称 · 业务发起需求至少要有岗位名'); document.getElementById('cjName').focus(); return; }
   if (JOBS.some(function(j){ return j.job === name && j.dept === dept; })){ CX.toast('「' + name + ' · ' + dept + '」已存在需求，请在列表中查看状态'); return; }
   JOBS.unshift({ job:name, dept:dept, center:'品牌设计中心', types:[rc === 'social' ? '社招' : '校招'], st:'pending', recruit:rc,
-    head:head, split:'正职 ' + head, cand:0, plan:false, hr:'韩女士', pub:'2026-11-26 15:02 业务提交 · 待 HR 确认',
+    head:head, split:'正职 ' + head, cand:0, plan:false, hr:'郑女生', pub:'2026-11-26 15:02 业务提交 · 待 HR 确认',
     caps:['待与 HR 共创能力标准'],
-    mats:[note || '待 HR 复核后补充成果材料要求', '业务发起需求：编制与 JD 由 ' + ROLE_WHO.biz + ' 与 ' + '韩女士' + ' 共同确认'],
+    mats:[note || '待 HR 复核后补充成果材料要求', '业务发起需求：编制与 JD 由 ' + ROLE_WHO.biz + ' 与 ' + '郑女生' + ' 共同确认'],
     ch:'未配置渠道', quota:'未开启 · 待 HR 确认发布' });
   /* 业务发起的需求（待 HR 确认）持久：入列即快照基准 + 写全局记录（已通知 HR，不可撤回） */
   var nj = JOBS[0], nid = jobId(nj);
@@ -820,7 +820,7 @@ function submitCreate(){
   if (curState !== 'all'){ curState = 'all'; FLOW.setState('state', 'all'); document.getElementById('stateSel').textContent = '需求状态：全部 ▾'; }
   if (curDept !== 'all'){ curDept = 'all'; FLOW.setState('dept', 'all'); document.getElementById('deptSel').textContent = '部门：全部 ▾'; }
   renderStats(); render();
-  CX.toast('需求已提交，HR 韩女士确认后进入招聘中——已持久保存，刷新后仍在列表顶部'
+  CX.toast('需求已提交，HR 郑女生确认后进入招聘中——已持久保存，刷新后仍在列表顶部'
     + (curView !== 'all' && rc !== curView ? '（新需求为' + (rc === 'social' ? '社招' : '校招') + '，当前顶栏视角「' + VIEW_LABEL[curView] + '」下暂不可见）' : ''));
 }
 document.addEventListener('click', function(e){
@@ -877,7 +877,7 @@ function openJob(i){
   if (j.st === 'pending'){
     foot += HR_SIDE
       ? '<button class="btn btn-pri btn-sm" onclick="confirmPub(' + i + ')">确认发布（转招聘中）</button>'
-      : '<span class="dft" style="font-size:13px;color:var(--amber-deep);margin:0">已提交 · 待 HR 韩女士确认发布</span>';
+      : '<span class="dft" style="font-size:13px;color:var(--amber-deep);margin:0">已提交 · 待 HR 郑女生确认发布</span>';
   } else if (HR_SIDE){
     foot += '<button class="btn btn-pri btn-sm" onclick="CX.toast(\'「' + j.job + '」需求已同步至智聘规则：能力维度与材料要求将作为初筛依据\')">同步到智聘规则</button>';
   } else {

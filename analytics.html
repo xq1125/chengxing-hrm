@@ -662,7 +662,7 @@ function recDo(a){
       + (card && card.querySelector('.hd .tag') ? ' · 方向「' + card.querySelector('.hd .tag').textContent.trim() + '」' : '')
       + ' · 保存在本机 · 可撤回',
       undoable:true, undoKey:'tkHp:' + recName, next:true });
-    FLOW.note('highPotential', { name:recName, by:'韩女士 · HR 负责人' });
+    FLOW.note('highPotential', { name:recName, by:'郑女生 · HR 负责人' });
     CX.toast('已标记 ' + recName + ' 为高潜人才 · 画像卡已加「高潜」标签并持久保存，可在「🕘 操作记录（全系统）」撤回');
     tkApply();
     return;

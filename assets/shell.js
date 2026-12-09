@@ -10,7 +10,7 @@
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   };
   // ===== 身份系统 =====
-  const ROLES = { hr:{t:'HR 招聘负责人',who:'韩女士 · HR 负责人'}, hrbp:{t:'HRBP',who:'沈亦白 · HRBP'}, biz:{t:'业务经理',who:'张一鸣 · 业务经理'}, interviewer:{t:'面试官',who:'陈建宏 · 资深设计专家'} };
+  const ROLES = { hr:{t:'HR 招聘负责人',who:'郑女生 · HR 负责人'}, hrbp:{t:'HRBP',who:'沈亦白 · HRBP'}, biz:{t:'业务经理',who:'张一鸣 · 业务经理'}, interviewer:{t:'面试官',who:'陈建宏 · 资深设计专家'} };
   let role = localStorage.getItem('cx-role') || 'hr';
   if (!ROLES[role]) role = 'hr';
   const isGuest = () => localStorage.getItem('cx-guest') === '1';   /* 游客一键体验标记（login.html 写入） */
@@ -73,7 +73,16 @@
   const _now = new Date();
   const _realToday = _now.getFullYear() + '年' + (_now.getMonth() + 1) + '月' + _now.getDate() + '日';
   let ORG = { company: '承星科技有限公司', today: _realToday, me: '' };   /* 默认=打开系统当天 */
-  try { const fs = JSON.parse(localStorage.getItem('cx-flow') || '{}'); if (fs.org) ORG = Object.assign(ORG, fs.org); } catch (e) { }
+  try {
+    const fs = JSON.parse(localStorage.getItem('cx-flow') || '{}');
+    if (fs.org) {
+      const _t = fs.org.today;
+      ORG = Object.assign(ORG, fs.org);
+      /* 日期只在用户显式改过时才允许覆盖；否则永远跟随打开系统当天，
+         避免陈旧的存储值把顶栏日期钉在过去、与日历描边不一致 */
+      if (!fs.org.todayExplicit) ORG.today = _realToday;
+    }
+  } catch (e) { }
   const top = document.createElement('header');
   top.className = 'top';
   top.innerHTML = `

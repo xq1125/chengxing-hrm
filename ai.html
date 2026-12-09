@@ -859,12 +859,12 @@ function updatePend(){
   var c=document.getElementById('pendCard'); if(c) c.classList.toggle('pend', pend>0);
 }
 /* ===== 操作历史：预置 3 条 + 本次会话内采纳 / 不采纳 / 计划开关实时 unshift ===== */
-var ROLE_WHO = { hr:'韩女士 · HR 负责人', hrbp:'沈亦白 · HRBP', biz:'张一鸣 · 业务经理', interviewer:'陈建宏 · 资深设计专家' };
-var meWho = ROLE_WHO[localStorage.getItem('cx-role')] || '韩女士 · HR 负责人';
+var ROLE_WHO = { hr:'郑女生 · HR 负责人', hrbp:'沈亦白 · HRBP', biz:'张一鸣 · 业务经理', interviewer:'陈建宏 · 资深设计专家' };
+var meWho = ROLE_WHO[localStorage.getItem('cx-role')] || '郑女生 · HR 负责人';
 var HIST = [
-  { id:'h3', t:'2026-11-26 10:12', act:'采纳建议', who:'韩女士 · HR 负责人', obj:'王雨桐 · 高级视觉设计师',
+  { id:'h3', t:'2026-11-26 10:12', act:'采纳建议', who:'郑女生 · HR 负责人', obj:'王雨桐 · 高级视觉设计师',
     note:'进入候选人列表 · 后续仍由 HR 确认材料', kind:'adopt', job:'高级视觉设计师', i:0 },
-  { id:'h2', t:'2026-11-25 17:40', act:'不采纳', who:'韩女士 · HR 负责人', obj:'赵一凡 · 高级视觉设计师',
+  { id:'h2', t:'2026-11-25 17:40', act:'不采纳', who:'郑女生 · HR 负责人', obj:'赵一凡 · 高级视觉设计师',
     note:'规则已调整：动效证据 ≥ 1 项列为必选', kind:'reject', job:'高级视觉设计师', i:2 },
   { id:'h1', t:'2026-11-24 09:05', act:'暂停计划', who:'沈亦白 · HRBP', obj:'内容运营 · 智聘计划',
     note:'运行中 → 已暂停 · HC 待复核', kind:'plan', job:'内容运营', prev:'run', to:'pause' }

@@ -40,7 +40,7 @@
 <div class="page-h">
   <h1>招聘决策汇总</h1>
   <span class="tag tag-amber"><span class="dot" style="background:var(--amber)"></span>待决策</span>
-  <div class="sub">张一可 · 高级视觉设计师 · 当前负责人 韩女士 · 品牌设计中心</div>
+  <div class="sub">张一可 · 高级视觉设计师 · 当前负责人 郑女生 · 品牌设计中心</div>
   <div class="right">
     <button class="btn btn-ghost btn-sm" onclick="FLOW.histDrawer('评审台')" title="本板块明细操作历史 · 含撤销与清空">🕘 操作历史</button>
     <a class="btn btn-ghost btn-sm" href="review.html">查看评审过程</a>
@@ -55,7 +55,7 @@
       <table class="tb">
         <tr><th style="width:150px">角色</th><th style="width:130px">结论</th><th>意见摘要</th><th style="width:86px">引用证据</th></tr>
         <tr>
-          <td>HR 初筛<br><span style="font-size:12px;color:var(--gray-l)">韩女士 · 11-24</span></td>
+          <td>HR 初筛<br><span style="font-size:12px;color:var(--gray-l)">郑女生 · 11-24</span></td>
           <td><span class="tag tag-green">通过</span></td>
           <td>经验方向与岗位匹配，材料完整，沟通表达清晰，建议进入专业评审。</td>
           <td class="num">2 处</td>
@@ -97,7 +97,7 @@
       <div class="tl">
         <div class="ev on"><div class="h">初面记录：作品讲解清晰，对规范体系有系统性认识</div><div class="m">陈建宏 · 2026-11-26 15:00 · 用时 45 分钟</div></div>
         <div class="ev"><div class="h">追问结果：说明个人负责手册第 15–24 页，协作边界基本清楚</div><div class="m">陈建宏 · 2026-11-26 15:32</div></div>
-        <div class="ev"><div class="h">后续建议：补充上线物料清单与业务方确认，再定录用结论</div><div class="m">韩女士 · 2026-11-26 16:10</div></div>
+        <div class="ev"><div class="h">后续建议：补充上线物料清单与业务方确认，再定录用结论</div><div class="m">郑女生 · 2026-11-26 16:10</div></div>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="addFeedback()">添加反馈记录</button>
     </div>
@@ -113,7 +113,7 @@
         <label class="radio-card" onclick="CX.pick(this);CX.toast('已选择决策方向：结束招聘流程')"><input type="radio" name="decision"><span class="tx"><b>结束招聘流程</b><span>能力或意愿不匹配，归档并说明原因</span></span></label>
       </div>
       <div class="field" style="margin-top:14px"><label>决策说明 <b>*</b></label><textarea>专业评审与业务评审均认可品牌视觉与规范构建能力；项目执行落地的个人贡献与上线证明尚缺证据，先请候选人补充材料后再进入终面。</textarea></div>
-      <div class="meta"><span>决策人 <b>韩女士 · HR 负责人</b></span><span>决策时间 <b>2026-11-26</b></span><span>流程阶段 <b>专业评审后</b></span></div>
+      <div class="meta"><span>决策人 <b>郑女生 · HR 负责人</b></span><span>决策时间 <b>2026-11-26</b></span><span>流程阶段 <b>专业评审后</b></span></div>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button class="btn btn-ghost" onclick="CX.toast('决策草稿已保存，未提交')">保存</button>
         <button class="btn btn-pri" onclick="confirmDecision()">确认决策</button>
@@ -150,7 +150,7 @@
 /* ===== 面试反馈真保存（新增）：FLOW.modal 校验非空 → 克隆现有条目 markup 追加到反馈列表下方 + FLOW.note 留痕 ===== */
 function fbWho(){
   var r = localStorage.getItem('cx-role') || 'hr';
-  return ({ hr:'韩女士', hrbp:'沈亦白', biz:'张一鸣', interviewer:'陈建宏' })[r] || '韩女士';
+  return ({ hr:'郑女生', hrbp:'沈亦白', biz:'张一鸣', interviewer:'陈建宏' })[r] || '郑女生';
 }
 function fbTime(){
   var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
