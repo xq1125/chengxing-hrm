@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>成果评估试用 · 分析我的成果 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 页面内补充样式 ===== */
+.vtabs{display:inline-flex;background:var(--line-2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin-bottom:20px}
+.vtab{border:0;background:transparent;height:32px;padding:0 22px;border-radius:999px;font-size:13.5px;color:var(--gray);cursor:pointer;font-family:var(--font)}
+.vtab.on{background:var(--white);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(26,26,26,.10)}
+.tstep{border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px;margin-bottom:14px;background:var(--white)}
+.tstep:last-child{margin-bottom:0}
+.tstep .th{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tstep .tn{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tstep .th b{font-size:14.5px;color:var(--deep)}
+.tstep .th span{font-size:12px;color:var(--gray-l)}
+input[type=file]{width:100%;border:1.5px dashed var(--line);border-radius:var(--r-md);padding:11px 12px;background:var(--white);font-size:13px;color:var(--gray);font-family:var(--font);cursor:pointer}
+input[type=file]:hover{border-color:var(--ink)}
+input[type=file]::file-selector-button{height:28px;border:1px solid var(--line);border-radius:6px;background:var(--line-2);color:var(--deep);font-size:12.5px;font-family:var(--font);margin-right:12px;cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:var(--ink)}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fchip{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;color:var(--deep)}
+.fchip .fs{color:var(--gray-l)}
+.fchip .x{cursor:pointer;color:var(--gray-l);font-weight:700}
+.fchip .x:hover{color:var(--red)}
+.btn[disabled]{cursor:not-allowed;opacity:.55}
+.pstage{display:flex;flex-direction:column;gap:10px}
+.pitem{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--gray-l)}
+.pitem .pi{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none;background:var(--white)}
+.pitem.on{color:var(--amber-deep);font-weight:600}
+.pitem.on .pi{border-color:var(--amber);background:var(--amber-bg);color:var(--amber-deep)}
+.pitem.ok{color:var(--deep)}
+.pitem.ok .pi{background:var(--ink);border-color:var(--ink);color:#fff}
+.kws{display:flex;flex-wrap:wrap;gap:8px}
+.evid{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--r-md);padding:11px 14px;margin-bottom:8px;font-size:13px;color:var(--deep);background:var(--white)}
+.rbtn{padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;color:var(--gray);cursor:pointer;margin-right:8px;font-family:var(--font)}
+.rbtn:hover{border-color:var(--ink);color:var(--deep)}
+.rbtn.on{border-color:var(--ink);background:var(--info-bg);color:var(--ink);font-weight:600}
+.rate-g{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body>
+
+<div class="cand-top">
+  <a href="index.html" class="logo" style="padding:0"><div class="logo-mark"></div><div><b>承星 HRM</b><span>CHENGXING · RESULT-FIRST HIRING</span></div></a>
+  <span class="tag tag-amber" style="margin-left:8px">成果评估试用通道</span>
+  <a href="index.html" style="margin-left:auto;font-size:13.5px;color:var(--gray)" onmouseover="this.style.color='var(--ink)'" onmouseout="this.style.color='var(--gray)'">‹ 返回产品介绍</a>
+</div>
+
+<div class="cand-wrap">
+
+  <div style="margin-bottom:18px">
+    <h1 style="font-size:21px;color:var(--deep)">分析我的成果 · 试用通道</h1>
+    <div style="font-size:13px;color:var(--gray-l);margin-top:4px">选择岗位类别并上传已有成果，体验 AI 关键词标签与证据锚点的生成方式。试用数据仅在本地浏览器模拟，不进入正式招聘流程。</div>
+  </div>
+
+  <div class="vtabs">
+    <button class="vtab on" id="vtC" onclick="view('c')">候选人视角</button>
+    <button class="vtab" id="vtI" onclick="view('i')">面试官视角</button>
+  </div>
+
+  <!-- ===== 候选人视角 ===== -->
+  <div id="paneC">
+    <div class="cand-card">
+
+      <!-- ① 选择岗位类别 -->
+      <div class="tstep">
+        <div class="th"><span class="tn">1</span><b>选择岗位类别</b><span>决定关键词标签池与材料要求</span></div>
+        <div class="radio-cards" data-radiogroup id="catGroup">
+          <div class="radio-card" data-val="design" onclick="CX.pick(this);setCat(this)"><b>视觉设计</b><span>建议提交：作品集 PDF / 源文件截图</span></div>
+          <div class="radio-card" data-val="ops" onclick="CX.pick(this);setCat(this)"><b>新媒体运营</b><span>建议提交：账号数据截图 / 内容链接</span></div>
+          <div class="radio-card" data-val="fe" onclick="CX.pick(this);setCat(this)"><b>前端开发</b><span>建议提交：仓库链接 / 项目截图</span></div>
+          <div class="radio-card" data-val="be" onclick="CX.pick(this);setCat(this)"><b>后端开发</b><span>建议提交：架构文档 / 压测报告</span></div>
+          <div class="radio-card" data-val="pm" onclick="CX.pick(this);setCat(this)"><b>产品经理</b><span>建议提交：需求文档 / 数据看板</span></div>
+          <div class="radio-card" data-val="film" onclick="CX.pick(this);setCat(this)"><b>影视编导</b><span>建议提交：成片视频 / 分镜脚本</span></div>
+        </div>
+      </div>
+
+      <!-- ② 提交材料 -->
+      <div class="tstep">
+        <div class="th"><span class="tn">2</span><b>提交材料</b><span>文件 / 链接 / 自述，至少提供一项</span></div>
+        <div class="field">
+          <label>上传成果文件（支持 PDF / 图片 / 视频 / 压缩包 / 文档，可多选）</label>
+          <input type="file" id="upFile" multiple accept=".pdf,.png,.jpg,.mp4,.zip,.docx,.md" onchange="addFiles(this)">
+          <div class="fchips" id="fchips"></div>
+        </div>
+        <div class="field">
+          <label>作品集 / 仓库链接</label>
+          <input class="in" id="urlIn" placeholder="https:// 作品集、GitHub 仓库或在线文档链接">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>项目自述</label>
+          <textarea id="introIn" placeholder="用 3-5 句话说明最有代表性的项目、你的角色与产出…"></textarea>
+        </div>
+      </div>
+
+      <!-- ③ 开始分析 -->
+      <div class="tstep">
+        <div class="th"><span class="tn">3</span><b>开始分析</b><span>模拟引擎约 3 秒完成，全程本地运行</span></div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <button class="btn btn-pri" id="goBtn" onclick="startAnalyze()">开始 AI 分析</button>
+          <button class="btn btn-ghost" onclick="restoreDraft()">恢复草稿</button>
+          <span style="font-size:12px;color:var(--gray-l)">试用通道仅本地模拟，不上传服务器、不生成正式档案。</span>
+        </div>
+        <div id="progBox" style="display:none;margin-top:18px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--amber-deep);font-weight:600;margin-bottom:12px"><span class="dots"><i>●</i><i>●</i><i>●</i></span>分析进行中…</div>
+          <div class="pstage">
+            <div class="pitem" id="pi1"><span class="pi">1</span>材料接收与格式校验</div>
+            <div class="pitem" id="pi2"><span class="pi">2</span>版面解析与项目切分</div>
+            <div class="pitem" id="pi3"><span class="pi">3</span>能力关键词提取</div>
+            <div class="pitem" id="pi4"><span class="pi">4</span>证据锚点定位与结果生成</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 分析结果（候选人） -->
+    <div class="cand-card" id="resCard" style="display:none;margin-top:16px">
+      <div class="card-h"><h3>分析结果</h3><span class="note-ai">模拟分析引擎 · 演示用，真实系统由后端模型生成</span><span class="more" id="resMeta"></span></div>
+      <div id="resBody"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)">
+        <button class="btn btn-ghost" onclick="resetTry()">重新试用</button>
+        <button class="btn btn-pri" onclick="view('i')">切换到面试官视角</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 面试官视角 ===== -->
+  <div id="paneI" style="display:none">
+    <div class="cand-card">
+      <div class="card-h"><h3>候选人成果报告（试用）</h3><span class="more">与候选人端同一份结果</span></div>
+      <div id="resBodyI">
+        <div style="text-align:center;padding:34px 10px;color:var(--gray-l);font-size:13px">候选人尚未完成分析<br><span style="font-size:12px">请先切换到候选人视角，上传材料并运行分析。</span></div>
+      </div>
+    </div>
+
+    <div class="cand-card" id="evalCard" style="display:none;margin-top:16px">
+      <div class="card-h"><h3>面试官评估</h3><span class="more">试用通道 · 意见仅本地演示</span></div>
+      <div class="field">
+        <label>能力判断（三档）</label>
+        <div class="rate-g">
+          <button class="rbtn" onclick="CX.rate(this,'能力判断')">符合岗位要求</button>
+          <button class="rbtn" onclick="CX.rate(this,'能力判断')">部分符合</button>
+          <button class="rbtn on" onclick="CX.rate(this,'能力判断')">证据不足待核实</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>评价意见</label>
+        <textarea placeholder="结合关键词标签与证据锚点，给出你的独立判断；试用通道不要求引用证据。"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="saveDraft()">保存草稿</button>
+        <button class="btn btn-pri" onclick="CX.toast('评估已提交，报告与意见已归档')">提交评估</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 试用通道：模拟分析引擎（页内 JS，按岗位类别模板 + 文件类型生成） ===== */
+var CAT = '';
+var FILES = [];
+var RUNNING = false;
+var EMPTY_I = '';
+
+var CATS = {
+  design: { name: '视觉设计', req: '建议提交作品集 PDF 与源文件截图',
+    kws: ['品牌视觉系统', '视觉规范', '版式设计', '动效表达', '色彩体系', '图标与插画'],
+    evs: ['主视觉与标识系统', '版式与字体规范页', '线上线下应用延展'],
+    checks: ['团队协作项目中的个人贡献范围', '作品是否已实际落地应用'],
+    match: '作品方向与品牌设计类岗位高度匹配，建议补充真实业务数据后进入正式评审。' },
+  ops: { name: '新媒体运营', req: '建议提交账号数据截图与内容链接',
+    kws: ['内容策划', '数据运营', '用户增长', '短视频剪辑', '平台算法理解', '私域转化'],
+    evs: ['爆款内容拆解与复盘', '账号后台数据截图', '选题排期与投放记录'],
+    checks: ['账号归属与个人实际操作范围', '粉丝与转化数据的统计口径'],
+    match: '内容方法链较完整，建议核实账号运营周期与数据来源后进入正式评审。' },
+  fe: { name: '前端开发', req: '建议提交仓库链接与项目截图',
+    kws: ['组件化', '性能优化', '工程规范', '可视化', '交互实现', '状态管理'],
+    evs: ['核心组件源码结构', '性能指标前后对比', '工程化配置与规范文档'],
+    checks: ['仓库提交记录中的个人占比', '项目是否为线上真实业务'],
+    match: '工程实现类证据充分，建议面试追问性能优化的量化收益与难点取舍。' },
+  be: { name: '后端开发', req: '建议提交架构文档与压测报告',
+    kws: ['高并发', '数据库设计', '接口规范', '缓存策略', '微服务', '稳定性保障'],
+    evs: ['接口设计与数据模型文档', '压测报告与指标曲线', '系统架构与部署图'],
+    checks: ['架构方案是否为个人独立设计', '线上流量与压测数据真实性'],
+    match: '架构与稳定性证据链完整，建议核实高并发场景的真实量级与个人职责。' },
+  pm: { name: '产品经理', req: '建议提交需求文档与数据看板',
+    kws: ['需求分析', '数据驱动', '流程设计', '商业化', '用户研究', '项目推进'],
+    evs: ['需求文档与高保真原型', '上线后数据看板截图', '版本迭代与复盘记录'],
+    checks: ['文档产出归属与跨职能分工', '关键指标的业务归因口径'],
+    match: '文档与数据意识良好，建议核实负责模块范围与指标提升的真实归因。' },
+  film: { name: '影视编导', req: '建议提交成片视频与分镜脚本',
+    kws: ['分镜设计', '叙事节奏', '镜头语言', '调色', '声音设计', '后期剪辑'],
+    evs: ['成片正片片段定位', '分镜脚本与手稿', '调色前后对比帧'],
+    checks: ['成片项目中的个人职责分工', '素材版权与商用授权情况'],
+    match: '叙事与视听语言有个人风格，建议核实成片授权、团队分工与交付情况。' },
+};
+
+function rnd(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
+
+/* ===== 视角切换 ===== */
+function view(v) {
+  document.getElementById('vtC').classList.toggle('on', v === 'c');
+  document.getElementById('vtI').classList.toggle('on', v === 'i');
+  document.getElementById('paneC').style.display = v === 'c' ? '' : 'none';
+  document.getElementById('paneI').style.display = v === 'i' ? '' : 'none';
+  CX.toast(v === 'c' ? '已切换到候选人视角' : '已切换到面试官视角');
+}
+
+/* ===== 岗位类别 ===== */
+function setCat(el) {
+  CAT = el.dataset.val;
+  CX.toast('已选择岗位类别：' + CATS[CAT].name + ' · ' + CATS[CAT].req);
+}
+
+/* ===== 文件选择与可删除小卡 ===== */
+function iconFor(n) {
+  var e = n.indexOf('.') >= 0 ? n.split('.').pop().toLowerCase() : '';
+  if (e === 'pdf') return '📄';
+  if (e === 'png' || e === 'jpg' || e === 'jpeg') return '🖼';
+  if (e === 'mp4') return '🎬';
+  if (e === 'zip') return '🗜';
+  if (e === 'docx') return '📝';
+  if (e === 'md') return '📃';
+  return '📎';
+}
+function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function addFiles(input) {
+  var fs = input.files;
+  if (!fs || !fs.length) return;
+  for (var i = 0; i < fs.length; i++) FILES.push({ name: fs[i].name, size: fs[i].size });
+  input.value = '';
+  renderChips();
+  CX.toast('已添加 ' + fs.length + ' 个文件 · 当前共 ' + FILES.length + ' 个');
+}
+function removeFile(i) {
+  var n = FILES[i].name;
+  FILES.splice(i, 1);
+  renderChips();
+  CX.toast('已移除：' + n);
+}
+function renderChips() {
+  var box = document.getElementById('fchips');
+  if (!FILES.length) { box.innerHTML = '<span style="font-size:12px;color:var(--gray-l)">尚未选择文件</span>'; return; }
+  var h = '';
+  for (var i = 0; i < FILES.length; i++) {
+    h += '<span class="fchip">' + iconFor(FILES[i].name) + '<b style="font-weight:600">' + FILES[i].name + '</b><span class="fs">' + fmtSize(FILES[i].size) + '</span><span class="x" onclick="removeFile(' + i + ')" title="移除">✕</span></span>';
+  }
+  box.innerHTML = h;
+}
+
+/* ===== 分析流程：进度态（每 700ms 点亮一步） ===== */
+function setItem(n, cls) {
+  var el = document.getElementById('pi' + n);
+  el.className = 'pitem' + (cls ? ' ' + cls : '');
+  var pi = el.querySelector('.pi');
+  pi.innerHTML = cls === 'ok' ? '✓' : (cls === 'on' ? '<span class="spin">◌</span>' : n);
+}
+function startAnalyze() {
+  if (RUNNING) return;
+  if (!CAT) { CX.toast('请先选择岗位类别'); return; }
+  var url = document.getElementById('urlIn').value.trim();
+  var intro = document.getElementById('introIn').value.trim();
+  if (!FILES.length && !url && !intro) { CX.toast('请至少上传一个文件，或填写链接 / 项目自述'); return; }
+  RUNNING = true;
+  var go = document.getElementById('goBtn');
+  go.disabled = true;
+  go.innerHTML = '<span class="spin">◌</span> 分析中…';
+  document.getElementById('resCard').style.display = 'none';
+  document.getElementById('progBox').style.display = '';
+  setItem(1, 'on'); setItem(2, ''); setItem(3, ''); setItem(4, '');
+  setTimeout(function () { setItem(1, 'ok'); setItem(2, 'on'); }, 700);
+  setTimeout(function () { setItem(2, 'ok'); setItem(3, 'on'); }, 1400);
+  setTimeout(function () { setItem(3, 'ok'); setItem(4, 'on'); }, 2100);
+  setTimeout(function () { setItem(4, 'ok'); }, 2800);
+  setTimeout(function () { finish(url, intro); }, 3400);
+}
+function finish(url, intro) {
+  var html = buildReport(url, intro);
+  document.getElementById('resBody').innerHTML = html;
+  document.getElementById('resBodyI').innerHTML = html;
+  document.getElementById('resCard').style.display = '';
+  document.getElementById('evalCard').style.display = '';
+  var go = document.getElementById('goBtn');
+  go.disabled = false;
+  go.textContent = '重新分析';
+  RUNNING = false;
+  CX.toast('分析完成 · 已生成模拟报告（演示数据）');
+}
+
+/* ===== 模拟报告生成 ===== */
+function buildReport(url, intro) {
+  var c = CATS[CAT];
+  var kwN = Math.min(6, 4 + Math.floor(FILES.length / 2));
+  var kws = '';
+  for (var i = 0; i < kwN; i++) kws += '<span class="tag tag-amber">' + c.kws[i] + ' ×' + rnd(1, 4) + '</span>';
+  var evs = '';
+  for (var j = 0; j < 3; j++) {
+    evs += '<div class="evid"><span class="tag tag-amber">PDF 第 ' + rnd(8, 30) + ' 页</span><div style="flex:1">' + c.evs[j] + ' · 相关证据</div><span class="note-ai">AI 定位</span></div>';
+  }
+  var chk = '';
+  for (var m = 0; m < 2; m++) {
+    chk += '<div class="evid"><span class="tag tag-amber">待核实</span><div style="flex:1">' + c.checks[m] + '</div><button class="btn btn-ghost btn-sm" data-chk="' + FLOW.esc(c.checks[m]) + '" onclick="tryAskSupply(this)">发起补充</button></div>';
+  }
+  var extra = (url ? ' · 含链接' : '') + (intro ? ' · 含自述' : '');
+  document.getElementById('resMeta').textContent = '岗位类别：' + c.name + ' · 材料：' + FILES.length + ' 个文件' + extra;
+  return ''
+    + '<div class="field"><label>能力关键词标签（' + kwN + ' 个 · 按材料量生成）</label><div class="kws">' + kws + '</div></div>'
+    + '<div class="field"><label>证据锚点（3 条 · 模拟定位）</label>' + evs + '</div>'
+    + '<div class="field"><label>待核实信息（2 条）</label>' + chk + '</div>'
+    + '<div class="field" style="margin-bottom:0"><label>岗位匹配建议</label><div class="in" style="height:auto;padding:12px 14px;background:var(--amber-bg);border-color:var(--amber-line);color:var(--deep);line-height:1.7">' + c.match + '</div></div>';
+}
+
+/* ===== 重置 ===== */
+function resetTry() {
+  CAT = ''; FILES = [];
+  renderChips();
+  document.getElementById('upFile').value = '';
+  document.getElementById('urlIn').value = '';
+  document.getElementById('introIn').value = '';
+  var cards = document.querySelectorAll('#catGroup .radio-card');
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove('on');
+  document.getElementById('resCard').style.display = 'none';
+  document.getElementById('evalCard').style.display = 'none';
+  document.getElementById('progBox').style.display = 'none';
+  document.getElementById('resBodyI').innerHTML = EMPTY_I;
+  var go = document.getElementById('goBtn');
+  go.disabled = false;
+  go.textContent = '开始 AI 分析';
+  CX.toast('已重置 · 可重新选择岗位类别试用');
+}
+
+renderChips();
+EMPTY_I = document.getElementById('resBodyI').innerHTML;
+
+/* ===== 草稿：真实写入本机 localStorage，可完整回填（含分析结果与评估意见） ===== */
+function saveDraft() {
+  var rate = document.querySelector('#evalCard .rbtn.on');
+  var ta = document.querySelector('#evalCard textarea');
+  var d = {
+    cat: CAT,
+    files: FILES.slice(),
+    url: document.getElementById('urlIn').value,
+    intro: document.getElementById('introIn').value,
+    rate: rate ? rate.textContent.trim() : '',
+    comment: ta ? ta.value : '',
+    report: document.getElementById('resBody').innerHTML,
+    meta: document.getElementById('resMeta').textContent,
+    t: new Date().toISOString().slice(0, 16).replace('T', ' ')
+  };
+  if (!d.cat && !d.files.length && !d.url && !d.intro && !d.comment) {
+    CX.toast('当前没有可保存的内容 · 请先选择岗位类别或提交材料');
+    return;
+  }
+  try {
+    FLOW.store.set('tryDraft', d);
+  } catch (e) {
+    CX.toast('草稿保存失败：内容过大（文件较多），本机存储已满');
+    return;
+  }
+  FLOW.note('tryDraft', { cat: d.cat || '未选', files: d.files.length, rate: d.rate });
+  CX.toast('草稿已保存 · ' + (d.cat ? CATS[d.cat].name : '未选类别')
+    + ' · ' + d.files.length + ' 个文件 · ' + d.t);
+}
+function restoreDraft() {
+  var d = FLOW.store.get('tryDraft', null);
+  if (!d) { CX.toast('本机暂无草稿可恢复 · 可先填写内容后点「保存草稿」'); return; }
+  if (d.cat && CATS[d.cat]) {
+    var card = document.querySelector('#catGroup .radio-card[data-val="' + d.cat + '"]');
+    if (card) { CX.pick(card); setCat(card); }
+  }
+  FILES = (d.files || []).slice();
+  renderChips();
+  document.getElementById('urlIn').value = d.url || '';
+  document.getElementById('introIn').value = d.intro || '';
+  if (d.report) {
+    document.getElementById('resBody').innerHTML = d.report;
+    document.getElementById('resBodyI').innerHTML = d.report;
+    document.getElementById('resMeta').textContent = d.meta || '';
+    document.getElementById('resCard').style.display = '';
+    document.getElementById('evalCard').style.display = '';
+    document.getElementById('progBox').style.display = '';
+    for (var i = 1; i <= 4; i++) setItem(i, 'ok');
+    var go = document.getElementById('goBtn');
+    go.disabled = false; go.textContent = '重新分析';
+  }
+  var ta = document.querySelector('#evalCard textarea');
+  if (ta) ta.value = d.comment || '';
+  var btns = document.querySelectorAll('#evalCard .rbtn');
+  btns.forEach(function (b) { b.classList.toggle('on', b.textContent.trim() === d.rate); });
+  CX.toast('草稿已恢复 · ' + (d.cat ? CATS[d.cat].name : '未选类别')
+    + ' · ' + (d.files || []).length + ' 个文件 · 保存于 ' + (d.t || '—'));
+}
+
+/* ===== 第二十四轮 · 草稿自动保存与加载即回填（输入即防抖存；重置清草稿；视角持久） ===== */
+function saveDraftSilent(){
+  var rate = document.querySelector('#evalCard .rbtn.on');
+  var ta = document.querySelector('#evalCard textarea');
+  var d = {
+    cat: CAT, files: FILES.slice(),
+    url: document.getElementById('urlIn').value,
+    intro: document.getElementById('introIn').value,
+    rate: rate ? rate.textContent.trim() : '',
+    comment: ta ? ta.value : '',
+    report: document.getElementById('resBody').innerHTML,
+    meta: document.getElementById('resMeta').textContent,
+    t: new Date().toISOString().slice(0, 16).replace('T', ' ')
+  };
+  if (!d.cat && !d.files.length && !d.url && !d.intro && !d.comment && !d.report) { FLOW.store.set('tryDraft', null); return; }
+  try { FLOW.store.set('tryDraft', d); } catch (e) { }
+}
+var _dt0 = null;
+function queueDraft(){ clearTimeout(_dt0); _dt0 = setTimeout(saveDraftSilent, 400); }
+['urlIn', 'introIn'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('input', queueDraft); });
+(function () {
+  var ta = document.querySelector('#evalCard textarea');
+  if (ta) ta.addEventListener('input', queueDraft);
+  document.querySelectorAll('#evalCard .rbtn').forEach(function (b) { b.addEventListener('click', queueDraft); });
+})();
+var _setCatT0 = setCat;
+setCat = function (el) { _setCatT0(el); FLOW.setState('cat', CAT); queueDraft(); };
+var _addFilesT0 = addFiles;
+addFiles = function (inp) { _addFilesT0(inp); queueDraft(); };
+var _removeFileT0 = removeFile;
+removeFile = function (i) { _removeFileT0(i); queueDraft(); };
+var _finishT0 = finish;
+finish = function (url, intro) { _finishT0(url, intro); saveDraftSilent(); };
+var _resetTryT0 = resetTry;
+resetTry = function () { _resetTryT0(); FLOW.store.set('tryDraft', null); FLOW.setState('cat', ''); };   /* 重置即清草稿 */
+var _viewT0 = view;
+view = function (v) { _viewT0(v); FLOW.setState('view', v); };
+/* 加载即回填：视角 + 草稿（静默，不弹 toast） */
+(function autoRestore(){
+  var v = FLOW.getState('view', 'c');
+  if (v === 'i') {
+    document.getElementById('vtC').classList.remove('on');
+    document.getElementById('vtI').classList.add('on');
+    document.getElementById('paneC').style.display = 'none';
+    document.getElementById('paneI').style.display = '';
+  }
+  var d = FLOW.store.get('tryDraft', null);
+  if (!d || typeof d !== 'object') return;
+  if (d.cat && CATS[d.cat]) {
+    var card = document.querySelector('#catGroup .radio-card[data-val="' + d.cat + '"]');
+    if (card) {
+      document.querySelectorAll('#catGroup .radio-card').forEach(function (c) { c.classList.remove('on'); });
+      card.classList.add('on');
+      CAT = d.cat;
+    }
+  }
+  FILES = (d.files || []).slice();
+  renderChips();
+  document.getElementById('urlIn').value = d.url || '';
+  document.getElementById('introIn').value = d.intro || '';
+  if (d.report) {
+    document.getElementById('resBody').innerHTML = d.report;
+    document.getElementById('resBodyI').innerHTML = d.report;
+    document.getElementById('resMeta').textContent = d.meta || '';
+    document.getElementById('resCard').style.display = '';
+    document.getElementById('evalCard').style.display = '';
+    document.getElementById('progBox').style.display = '';
+    for (var i = 1; i <= 4; i++) setItem(i, 'ok');
+    var go = document.getElementById('goBtn');
+    go.disabled = false; go.textContent = '重新分析';
+  }
+  var ta = document.querySelector('#evalCard textarea');
+  if (ta && d.comment) ta.value = d.comment;
+  var btns = document.querySelectorAll('#evalCard .rbtn');
+  if (d.rate) btns.forEach(function (b) { b.classList.toggle('on', b.textContent.trim() === d.rate); });
+})();
+
+/* ===== 报告卡「发起补充」真实交互（替换死 toast，不改 DOM 结构/样式） =====
+   FLOW.modal(补充要求 textarea，校验非空) → 报告下方追加一条「补充请求」记录（复用 .evid 条目样式）+ store('tryAsk') 持久 + toast；重复点击去重
+   持久口径：store('tryAsk') 为权威列表；加载/分析/恢复草稿后 renderTryAsk 回填，已发起项按钮禁用并标「已发起」 */
+function tryAskTime() { var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function tryAskList() { var a = FLOW.store.get('tryAsk', []); return Array.isArray(a) ? a : []; }
+function renderTryAsk() {
+  var list = tryAskList().filter(function (r) { return r.cat === CAT; });   /* 仅回填当前岗位类别的补充请求，避免跨类别串台 */
+  var req = {};
+  list.forEach(function (r) { req[r.check] = 1; });
+  ['#resBody', '#resBodyI'].forEach(function (sel) {
+    var box = document.querySelector(sel); if (!box) return;
+    box.querySelectorAll('[data-ask-id]').forEach(function (n) {           /* 先清掉不属于当前类别的旧追加记录 */
+      var id = n.getAttribute('data-ask-id');
+      if (!list.some(function (r) { return r.id === id; })) n.remove();
+    });
+    list.forEach(function (r) {
+      if (box.querySelector('[data-ask-id="' + r.id + '"]')) return;
+      var node = document.createElement('div'); node.className = 'evid'; node.setAttribute('data-ask-id', r.id);
+      node.innerHTML = '<span class="tag tag-amber">补充请求</span><div style="flex:1"><b style="font-weight:600">' + FLOW.esc(r.check) + '</b>'
+        + '<div style="font-size:12px;color:var(--gray-l);margin-top:3px">' + FLOW.esc(r.req) + ' · ' + FLOW.esc(r.t) + '</div></div><span class="note-ai">已发送</span>';
+      box.appendChild(node);
+    });
+    box.querySelectorAll('.evid button[data-chk]').forEach(function (b) {
+      if (req[b.getAttribute('data-chk')]) { b.disabled = true; b.textContent = '已发起'; }
+    });
+  });
+}
+function tryAskSupply(btn) {
+  var chk = btn.getAttribute('data-chk') || '';
+  if (tryAskList().some(function (r) { return r.cat === CAT && r.check === chk; })) { CX.toast('该条已发起补充请求，未重复添加'); return; }
+  FLOW.modal({
+    title: '发起补充请求',
+    intro: '需要候选人补充：' + FLOW.esc(chk) + '。试用通道仅本地模拟，不进入正式招聘流程。',
+    fields: [{ key: 'req', label: '补充要求', type: 'textarea', req: true, ph: '说明需要补充的具体材料、格式与用途…' }],
+    okText: '发送请求',
+    validate: function (vals) { return vals.req ? null : '请填写补充要求后发送'; },
+    onOk: function (vals) {
+      var arr = tryAskList().slice();
+      arr.unshift({ id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), cat: CAT, check: chk, req: vals.req, t: tryAskTime() });
+      FLOW.store.set('tryAsk', arr.slice(0, 40));
+      renderTryAsk();
+      CX.toast('补充请求已发送至候选人端 · 已记录在报告下方，刷新不丢');
+    }
+  });
+}
+var _tryFinishT0 = finish;
+finish = function (url, intro) { _tryFinishT0(url, intro); renderTryAsk(); };
+var _tryRestoreT0 = restoreDraft;
+restoreDraft = function () { _tryRestoreT0(); renderTryAsk(); };
+renderTryAsk();   /* 加载即回填（autoRestore 已渲染报告，此处补挂已发起的补充请求） */
+</script>
+</body>
+</html>

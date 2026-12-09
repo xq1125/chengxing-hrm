@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>招聘决策汇总 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 页面内补充样式 ===== */
+.decs{display:flex;flex-direction:column;gap:10px}
+.decs .radio-card{display:flex;gap:10px;align-items:flex-start}
+.decs .radio-card input{accent-color:var(--ink);width:15px;height:15px;margin-top:2px;flex:none;pointer-events:none}
+.decs .radio-card .tx b{margin-bottom:2px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:10px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.item .tx{flex:1;font-size:13.5px;color:var(--deep)}
+.item .tx small{display:block;font-size:12px;color:var(--gray-l);margin-top:2px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--gray-l);background:var(--line-2);border-radius:8px;padding:10px 14px;margin:12px 0}
+.meta b{color:var(--deep);font-weight:600}
+.rule{display:flex;gap:8px;font-size:12.5px;color:var(--gray);margin-bottom:8px;line-height:1.5}
+.rule i{font-style:normal;color:var(--amber-deep);font-weight:700;flex:none}
+.note-bar{display:flex;gap:8px;align-items:center;background:var(--white);border:1px dashed var(--line);border-radius:var(--r-md);padding:12px 16px;font-size:12.5px;color:var(--gray-l)}
+/* ===== 折行巡检：一个词 / 一条操作不拆成两行 ===== */
+.tb .ops{white-space:nowrap}
+.tb .ops a:hover{text-decoration:underline;color:var(--amber-deep)}
+.tb td.num{white-space:nowrap}
+.meta b{white-space:nowrap}
+.decs .radio-card .tx b{white-space:nowrap}
+.item .tx small{min-width:0}
+/* 校验错误态（复用 login / candidate-submit 页 .err 模式） */
+.field .in.err,.field textarea.err,.field select.err{border-color:var(--red)}
+.field .in.err:focus,.field textarea.err:focus{border-color:var(--red)}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="decision">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+
+<div class="page-h">
+  <h1>招聘决策汇总</h1>
+  <span class="tag tag-amber"><span class="dot" style="background:var(--amber)"></span>待决策</span>
+  <div class="sub">张一可 · 高级视觉设计师 · 当前负责人 韩女士 · 品牌设计中心</div>
+  <div class="right">
+    <button class="btn btn-ghost btn-sm" onclick="FLOW.histDrawer('评审台')" title="本板块明细操作历史 · 含撤销与清空">🕘 操作历史</button>
+    <a class="btn btn-ghost btn-sm" href="review.html">查看评审过程</a>
+    <button class="btn btn-ghost btn-sm" onclick="CX.toast('决策记录已导出（含各角色独立意见）')">导出决策记录</button>
+  </div>
+</div>
+
+<div class="grid g-21">
+  <div>
+    <div class="card">
+      <div class="card-h"><h3>多角色评审结果</h3><span class="more">保留独立意见 · 不做加权合分</span></div>
+      <table class="tb">
+        <tr><th style="width:150px">角色</th><th style="width:130px">结论</th><th>意见摘要</th><th style="width:86px">引用证据</th></tr>
+        <tr>
+          <td>HR 初筛<br><span style="font-size:12px;color:var(--gray-l)">韩女士 · 11-24</span></td>
+          <td><span class="tag tag-green">通过</span></td>
+          <td>经验方向与岗位匹配，材料完整，沟通表达清晰，建议进入专业评审。</td>
+          <td class="num">2 处</td>
+        </tr>
+        <tr>
+          <td>业务负责人<br><span style="font-size:12px;color:var(--gray-l)">李一明 · 11-25</span></td>
+          <td><span class="tag tag-info">建议进入下一轮</span></td>
+          <td>品牌视觉与规范构建能力符合团队需要，落地案例需面试进一步确认。</td>
+          <td class="num">3 处</td>
+        </tr>
+        <tr>
+          <td>专业面试官<br><span style="font-size:12px;color:var(--gray-l)">陈建宏 · 11-26</span></td>
+          <td><span class="tag tag-amber">部分能力待确认</span></td>
+          <td>主视觉与规范手册判断为符合 / 部分符合；项目执行落地缺少个人贡献边界证明。</td>
+          <td class="num">4 处</td>
+        </tr>
+      </table>
+      <div style="font-size:12px;color:var(--gray-l);margin-top:10px">三方意见无冲突项；分歧集中在「个人实际贡献范围」，需面试追问后确认。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>评审共识</h3><span class="note-ai">AI 汇总 · 可修正</span></div>
+      <div class="list">
+        <div class="item"><span class="tag tag-green">共识 1</span><div class="tx">具备相关品牌视觉项目经验<small>三方一致：项目方向、视觉语言与高级视觉设计师岗位需求匹配</small></div></div>
+        <div class="item"><span class="tag tag-green">共识 2</span><div class="tx">有实际交付成果<small>规范手册与应用延展材料完整，可定位到作品集第 18 / 22 页</small></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>待确认问题</h3><span class="more">2 项</span></div>
+      <div class="list">
+        <div class="item"><span class="tag tag-amber">贡献范围</span><div class="tx">个人实际贡献范围<small>4 人团队协作，规范手册与延展设计的具体分工需面试确认</small></div><button class="btn btn-ghost btn-sm" onclick="CX.toast('已加入面试提纲：请说明你在规范手册中的具体分工')">面试追问</button></div>
+        <div class="item"><span class="tag tag-amber">落地证明</span><div class="tx">部分项目落地证明<small>自述已实际应用，缺少上线记录或业务方确认材料</small></div><button class="btn btn-ghost btn-sm" onclick="CX.toast('补充请求已发送至候选人端')">发起补充</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>面试反馈</h3><span class="more">记录留痕</span></div>
+      <div class="tl">
+        <div class="ev on"><div class="h">初面记录：作品讲解清晰，对规范体系有系统性认识</div><div class="m">陈建宏 · 2026-11-26 15:00 · 用时 45 分钟</div></div>
+        <div class="ev"><div class="h">追问结果：说明个人负责手册第 15–24 页，协作边界基本清楚</div><div class="m">陈建宏 · 2026-11-26 15:32</div></div>
+        <div class="ev"><div class="h">后续建议：补充上线物料清单与业务方确认，再定录用结论</div><div class="m">韩女士 · 2026-11-26 16:10</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="addFeedback()">添加反馈记录</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-h"><h3>招聘决策</h3><span class="more">由人作出</span></div>
+      <div data-radiogroup class="decs">
+        <label class="radio-card" onclick="CX.pick(this);CX.toast('已选择决策方向：进入下一轮')"><input type="radio" name="decision"><span class="tx"><b>进入下一轮</b><span>能力基本符合，安排下一轮面试或终面</span></span></label>
+        <label class="radio-card on" onclick="CX.pick(this);CX.toast('已选择决策方向：待补充材料')"><input type="radio" name="decision" checked><span class="tx"><b>待补充材料</b><span>存在证据缺口，需候选人补充落地证明</span></span></label>
+        <label class="radio-card" onclick="CX.pick(this);CX.toast('已选择决策方向：建议录用')"><input type="radio" name="decision"><span class="tx"><b>建议录用</b><span>各方一致认可，证据充分</span></span></label>
+        <label class="radio-card" onclick="CX.pick(this);CX.toast('已选择决策方向：结束招聘流程')"><input type="radio" name="decision"><span class="tx"><b>结束招聘流程</b><span>能力或意愿不匹配，归档并说明原因</span></span></label>
+      </div>
+      <div class="field" style="margin-top:14px"><label>决策说明 <b>*</b></label><textarea>专业评审与业务评审均认可品牌视觉与规范构建能力；项目执行落地的个人贡献与上线证明尚缺证据，先请候选人补充材料后再进入终面。</textarea></div>
+      <div class="meta"><span>决策人 <b>韩女士 · HR 负责人</b></span><span>决策时间 <b>2026-11-26</b></span><span>流程阶段 <b>专业评审后</b></span></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="CX.toast('决策草稿已保存，未提交')">保存</button>
+        <button class="btn btn-pri" onclick="confirmDecision()">确认决策</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>决策原则</h3></div>
+      <div class="rule"><i>01</i><span>保留各角色独立意见，汇总不覆盖原始判断，不做单一匹配分数。</span></div>
+      <div class="rule"><i>02</i><span>AI 可总结共识与分歧、生成追问建议，但录用决策必须由人作出。</span></div>
+      <div class="rule"><i>03</i><span>决策结论、理由、决策人与时间全程留痕，可回溯审计。</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>后续动作</h3></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-pri" style="justify-content:center" onclick="sendSupplyReq()">发送补充材料请求</button>
+        <a class="btn btn-ghost" style="justify-content:center" href="candidates.html">返回候选人详情</a>
+      </div>
+      <div style="font-size:12px;color:var(--gray-l);margin-top:10px">候选人撤回材料授权后，原始作品将停止可见并按规定清理。</div>
+    </div>
+  </div>
+</div>
+
+<div class="note-bar">
+  <span class="tag tag-amber">数据关系</span>
+  <span>本页汇总 review.html 各角色提交的能力评价、证据引用与评审总结；评审意见修改后同步刷新共识与待确认问题，决策结果回写候选人流程阶段。</span>
+</div>
+
+</div></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 面试反馈真保存（新增）：FLOW.modal 校验非空 → 克隆现有条目 markup 追加到反馈列表下方 + FLOW.note 留痕 ===== */
+function fbWho(){
+  var r = localStorage.getItem('cx-role') || 'hr';
+  return ({ hr:'韩女士', hrbp:'沈亦白', biz:'张一鸣', interviewer:'陈建宏' })[r] || '韩女士';
+}
+function fbTime(){
+  var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function fbAppend(text, meta, quiet){
+  var tl = document.querySelector('.tl');
+  if (!tl) return;
+  var src = tl.querySelector('.ev');
+  var node = src ? src.cloneNode(true) : document.createElement('div');
+  if (!src) node.className = 'ev';
+  node.classList.remove('on');
+  var h = node.querySelector('.h'), m = node.querySelector('.m');
+  if (h) h.textContent = text; else node.textContent = text;
+  if (m) m.textContent = meta;
+  tl.appendChild(node);
+  if (!quiet) {
+    node.classList.add('on');
+    setTimeout(function () { node.classList.remove('on'); }, 1600);
+    node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+function addFeedback(){
+  var m = FLOW.modal({
+    title: '添加面试反馈 · 张一可',
+    draft: 'decision-fb',
+    fields: [{ key: 'text', label: '反馈内容', type: 'textarea', req: true, ph: '记录本轮面试的观察、追问结果与后续建议…' }],
+    okText: '保存反馈',
+    validate: function (vals, d) {
+      var ta = d.querySelector('[data-f="text"]');
+      if (!vals.text) { if (ta) { ta.classList.add('err'); ta.focus(); } return '请输入面试反馈后保存'; }
+      if (ta) ta.classList.remove('err');
+      return null;
+    },
+    onOk: function (vals) {
+      var meta = fbWho() + ' · ' + fbTime();
+      fbAppend(vals.text, meta);
+      FLOW.note('decision-feedback', { cand: '张一可', text: vals.text, who: fbWho() });
+      FLOW.bump({ iv_done: 1 });   /* 指标联动：提交评审反馈 → 已面试 +1 */
+      FLOW.logAdd({ action:'提交面试反馈', target:'张一可', detail:'招聘决策汇总 · 岗位「高级视觉设计师」· ' + fbWho() + ' 提交：' + vals.text.slice(0, 40) + (vals.text.length > 40 ? '…' : ''), undoable: false });
+      CX.toast('反馈已保存并同步至评审记录');
+    }
+  });
+  var ta = m.el.querySelector('[data-f="text"]');
+  if (ta) ta.addEventListener('input', function () { ta.classList.remove('err'); });
+}
+/* ===== 加载即回填：已保存的面试反馈按留痕顺序重新追加到时间线（note 为 unshift，正序=倒序读） ===== */
+(function replayFeedback(){
+  var arr = FLOW.store.get('decision-feedback', []);
+  if (!Array.isArray(arr)) return;
+  arr.slice().reverse().forEach(function (n) {
+    if (n && n.text) fbAppend(n.text, (n.who || '') + ' · ' + (n.t || '').slice(5, 16), true);
+  });
+})();
+
+/* ===== 招聘决策单选 + 决策说明输入：FLOW.setState 页面命名空间持久，加载即回填 ===== */
+(function wireDecision(){
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.decs .radio-card'));
+  var ta = document.querySelector('.field textarea');
+  var saved = parseInt(FLOW.getState('dec', -1), 10);
+  if (saved >= 0 && cards[saved]) {
+    cards.forEach(function (c) {
+      c.classList.remove('on');
+      var i = c.querySelector('input'); if (i) i.checked = false;
+    });
+    cards[saved].classList.add('on');
+    var ci = cards[saved].querySelector('input'); if (ci) ci.checked = true;
+  }
+  var note = FLOW.getState('decNote', '');
+  if (note && ta && document.activeElement !== ta) ta.value = note;
+  var t0 = null;
+  cards.forEach(function (c, i) { c.addEventListener('click', function () { FLOW.setState('dec', i); }); });
+  if (ta) ta.addEventListener('input', function () {
+    clearTimeout(t0);
+    t0 = setTimeout(function () { FLOW.setState('decNote', ta.value); }, 400);   /* 输入即防抖存，不抢光标 */
+  });
+})();
+
+/* ===== 「确认决策」「发送补充材料请求」真实交互（替换死 toast，不改 DOM 结构/样式） =====
+   确认决策 → 校验已选决策项 → 页头决策状态 tag 改结果（录用 tag-green / 淘汰 tag-red / 暂停·待补充 tag-gray / 进入下一轮 tag-amber）+ store('decResult') + logAdd(可撤回) + bump + toast
+   发送补充材料请求 → FLOW.modal(对象 select + 说明) → 待确认问题对应行追加「已请求补充」tag-amber + store('decSupply') + logAdd(可撤回)
+   持久口径：store 为镜像、oplog 重放为权威（replayVal 跳过 undone）；加载回填 + cx-undo 即时回滚 */
+function replayVal(key, dflt) { var arr = FLOW.logList(), v = dflt; for (var i = arr.length - 1; i >= 0; i--) { var e = arr[i]; if (e && e.undoKey === key && !e.undone) v = e.next; } return v; }
+var DEC_MAP = [
+  { label: '进入下一轮', cls: 'tag-amber', dot: 'var(--amber)' },
+  { label: '待补充材料', cls: 'tag-gray', dot: 'var(--gray-l)' },
+  { label: '录用', cls: 'tag-green', dot: 'var(--green)' },
+  { label: '淘汰', cls: 'tag-red', dot: 'var(--red)' }
+];
+function decHeader() { return document.querySelector('.page-h .tag'); }
+function setDecHeader(label, cls, dot) { var t = decHeader(); if (!t) return; t.className = 'tag ' + cls; t.innerHTML = '<span class="dot" style="background:' + dot + '"></span>' + FLOW.esc(label); }
+function resetDecHeader() { setDecHeader('待决策', 'tag-amber', 'var(--amber)'); }
+function qCard() { var h = Array.prototype.filter.call(document.querySelectorAll('.card-h h3'), function (x) { return x.textContent.trim() === '待确认问题'; })[0]; return h ? h.closest('.card') : null; }
+function txLine(tx) { return (tx.childNodes[0] ? tx.childNodes[0].textContent : tx.textContent).trim(); }
+function supplyTargets() { var c = qCard(); if (!c) return []; return Array.prototype.map.call(c.querySelectorAll('.item .tx'), txLine).filter(Boolean); }
+function markSupply(obj) {
+  var c = qCard(); if (!c) return;
+  c.querySelectorAll('.item').forEach(function (it) { var tx = it.querySelector('.tx'); if (tx && txLine(tx) === obj && !it.querySelector('[data-supply]')) { var tg = document.createElement('span'); tg.className = 'tag tag-amber'; tg.setAttribute('data-supply', '1'); tg.textContent = '已请求补充'; it.appendChild(tg); } });
+}
+function clearSupply() { var c = qCard(); if (c) c.querySelectorAll('[data-supply]').forEach(function (t) { t.remove(); }); }
+function confirmDecision() {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.decs .radio-card')), sel = -1;
+  cards.forEach(function (c, i) { var inp = c.querySelector('input'); if (inp && inp.checked) sel = i; });
+  if (sel < 0) { CX.toast('请先选择决策方向，再确认决策'); return; }
+  var r = DEC_MAP[sel]; if (!r) return;
+  var t = fbTime(), who = fbWho();
+  setDecHeader(r.label, r.cls, r.dot);
+  FLOW.store.set('decResult', { idx: sel, label: r.label, cls: r.cls, dot: r.dot, t: t, who: who });
+  FLOW.bump({ sc_done: 1 });   /* 指标联动：确认决策 → 已筛选 +1（撤回按 m 自动扣回） */
+  FLOW.logAdd({ action: '确认决策', target: '张一可 · 高级视觉设计师', detail: r.label + ' · 决策人 ' + who + ' · ' + t, undoable: true, undoKey: 'decResult', next: { idx: sel, label: r.label, cls: r.cls, dot: r.dot }, m: { sc_done: 1 } });
+  CX.toast('决策已确认：' + r.label + ' · 决策人 ' + who + ' · 已持久保存，可在「🕘 操作记录（全系统）」撤回');
+}
+function sendSupplyReq() {
+  var opts = supplyTargets();
+  if (!opts.length) { CX.toast('本页暂无待确认问题，无需发送补充请求'); return; }
+  var m = FLOW.modal({
+    title: '发送补充材料请求 · 张一可',
+    intro: '选择需要候选人补充的事项并写明要求；提交后该事项标记「已请求补充」，写入本板块操作历史、可撤销。',
+    fields: [
+      { key: 'obj', label: '补充对象', type: 'select', req: true, options: opts },
+      { key: 'note', label: '补充说明', type: 'textarea', req: true, ph: '说明需要补充的材料、格式与截止时间…' }
+    ],
+    okText: '发送请求',
+    validate: function (vals, d) {
+      if (!vals.obj) return '请选择补充对象';
+      var ta = d.querySelector('[data-f="note"]');
+      if (!vals.note) { if (ta) { ta.classList.add('err'); ta.focus(); } return '请填写补充说明'; }
+      if (ta) ta.classList.remove('err');
+      return null;
+    },
+    onOk: function (vals) {
+      var arr = FLOW.store.get('decSupply', []); if (!Array.isArray(arr)) arr = [];
+      if (arr.indexOf(vals.obj) < 0) arr.push(vals.obj);
+      FLOW.store.set('decSupply', arr);
+      FLOW.logAdd({ action: '发送补充材料请求', target: '张一可 · ' + vals.obj, detail: '招聘决策汇总 · 岗位「高级视觉设计师」· 补充事项「' + vals.obj + '」· 要求：' + vals.note.slice(0, 30), undoable: true, undoKey: 'decSupply:' + vals.obj, next: vals.obj });
+      markSupply(vals.obj);
+      CX.toast('补充材料请求已发送至候选人端（' + vals.obj + '）· 已持久保存，可在「🕘 操作记录（全系统）」撤回');
+    }
+  });
+  var ta = m.el.querySelector('[data-f="note"]');
+  if (ta) ta.addEventListener('input', function () { ta.classList.remove('err'); });
+}
+function applyDecState() {
+  var v = replayVal('decResult', null);
+  if (v && v.label) setDecHeader(v.label, v.cls, v.dot); else resetDecHeader();
+  clearSupply();
+  var arr = FLOW.store.get('decSupply', []);
+  if (Array.isArray(arr)) arr.forEach(function (obj) { if (replayVal('decSupply:' + obj, null)) markSupply(obj); });
+}
+applyDecState();
+window.addEventListener('cx-undo', function (e) {
+  var d = e && e.detail; if (!d || !d.undoKey) return;
+  if (d.undoKey === 'decResult' || d.undoKey.indexOf('decSupply:') === 0) applyDecState();
+});
+
+/* ===== 板块「操作历史」（FLOW.histDrawer('评审台')）的撤销接线 =====
+   flow.js 的 histUndo 只标 hist:评审台 的 undone，不碰系统操作记录；这里把同一条动作在 oplog 里也标为已撤回，
+   再转投页面既有的 cx-undo 通道——页内状态即时回滚，刷新后按重放回填也不会复活。 */
+window.addEventListener('cx-hundo', function (ev) {
+  var d = ev && ev.detail; if (!d || d.mod !== '评审台' || !d.entry) return;
+  var k = d.entry, list = FLOW.logList();
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i];
+    if (!x.undone && x.action === k.action && (x.target || '') === (k.target || '')) { FLOW.logUndo(i); break; }
+  }
+  try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: k })); } catch (e) { }
+});
+</script>
+</body>
+</html>

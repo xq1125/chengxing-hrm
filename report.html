@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>工作报告 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 页面内补充样式（仅本页） ===== */
+.page-h .sub{flex:1;min-width:0}
+/* 周期 tabs（卡内作用域，页内 repTab 切换） */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tab-btn{padding:10px 18px;font-size:14px;color:var(--gray);cursor:pointer;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;user-select:none;background:none;font-family:var(--font)}
+.tab-btn:hover{color:var(--deep)}
+.tab-btn.on{color:var(--ink);border-bottom-color:var(--amber);font-weight:700}
+/* 周期元信息行 */
+.rep-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:13px;color:var(--gray)}
+.rep-meta .p-name{font-size:16px;font-weight:800;color:var(--deep)}
+.rep-meta .p-range{background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber-deep);border-radius:999px;padding:2px 12px;font-weight:600;font-variant-numeric:tabular-nums}
+.rep-meta .p-gen{margin-left:auto;font-size:12.5px;color:var(--gray-l);font-variant-numeric:tabular-nums}
+.rep-note{font-size:12.5px;color:var(--gray-l);margin:-6px 0 14px}
+/* AI 摘要段 */
+.rep-sum{border:1px solid var(--amber-line);background:var(--amber-bg);border-radius:8px;padding:16px 18px;font-size:14px;color:#5F5F5F;line-height:1.9;margin-bottom:20px}
+.rep-sum b{color:var(--amber-deep)}
+.rep-sec{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--deep);font-weight:700;margin:22px 0 12px}
+.rep-sec::before{content:"";width:3px;height:15px;background:var(--amber);border-radius:2px}
+.rep-sec small{font-weight:400;font-size:12.5px;color:var(--gray-l)}
+.rep-sec .more{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--gray-l)}
+/* 六指标卡（.stat .v 即 30px） */
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mgrid .stat{margin-bottom:0}
+.mgrid .stat .v{font-size:30px}
+/* 本期 vs 上期 对比条（双色 growbar：琥珀=本期 · 古铜=上期） */
+.cmp-row{margin-bottom:14px}
+.cmp-row .cn{font-size:13.5px;color:var(--deep);font-weight:600;margin-bottom:6px}
+.cmp-line{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.cmp-line .cl{width:44px;font-size:12.5px;color:var(--gray-l);flex:none}
+.cmp-line .cb{flex:1;height:12px;background:var(--line-2);border-radius:999px;overflow:hidden}
+.cmp-line .cb i{display:block;height:100%;border-radius:999px}
+.cmp-line .cv{width:86px;text-align:right;font-size:13px;color:var(--deep);font-variant-numeric:tabular-nums;flex:none}
+.cmp-legend{display:flex;gap:16px;font-size:12.5px;color:var(--gray-l);margin-top:4px}
+.cmp-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+/* 风险提示（琥珀框） */
+.risk{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--amber-line);background:var(--amber-bg);border-radius:8px;padding:13px 16px;margin-bottom:12px;font-size:13.5px;color:#5F5F5F;line-height:1.75}
+.risk:last-child{margin-bottom:0}
+.risk .tag{flex:none;margin-top:2px}
+.risk b{color:var(--amber-deep)}
+/* 下期建议 */
+.nxt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:13px 16px;margin-bottom:12px;background:var(--white);font-size:13.5px;color:var(--deep);line-height:1.75}
+.nxt:last-child{margin-bottom:0}
+.nxt .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700;margin-top:1px}
+.nxt small{display:block;color:var(--gray-l);margin-top:3px}
+/* 底部操作条 */
+.rep-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rep-foot .rf-note{margin-right:auto;font-size:12.5px;color:var(--gray-l);line-height:1.6}
+/* 口径说明 */
+.calm-text{font-size:13.5px;color:var(--gray);line-height:2}
+.calm-text b{color:var(--deep)}
+@media (max-width:1000px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.mgrid{grid-template-columns:1fr}.rep-meta .p-gen{margin-left:0}}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="report">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+
+<div class="page-h">
+  <h1>工作报告</h1>
+  <span class="tag tag-amber"><span class="dot" style="background:var(--amber)"></span>自动汇总</span>
+  <div class="sub">触达与回复来自智聘执行明细，评审进度来自评审台，成果解析量来自「候选人与作品」；切换周期查看对应口径</div>
+  <div class="right"><a class="btn btn-ghost btn-sm" href="ai.html" onclick="CX.toast('正在进入「智聘中心」查看执行明细')">查看执行明细 →</a></div>
+</div>
+
+<!-- ===== 报告主体：周期 tabs + AI 摘要 + 六指标 + 对比条 ===== -->
+<div class="card">
+  <div class="tabs" id="repTabs">
+    <span class="tab-btn" data-k="daily" onclick="repTab(this)">日报</span>
+    <span class="tab-btn on" data-k="weekly" onclick="repTab(this)">周报</span>
+    <span class="tab-btn" data-k="monthly" onclick="repTab(this)">月报</span>
+    <span class="tab-btn" data-k="quarterly" onclick="repTab(this)">季报</span>
+    <span class="tab-btn" data-k="yearly" onclick="repTab(this)">年报</span>
+  </div>
+  <div class="rep-meta">
+    <span class="p-name" id="repName">周报</span>
+    <span class="p-range" id="repRange">2026 年第 48 周（11-25 ~ 12-01）</span>
+    <span class="p-gen" id="repGen">生成时间 2026-12-01 09:30 · 品牌设计中心</span>
+  </div>
+  <div class="rep-note" id="repNote" style="display:none"></div>
+
+  <div class="rep-sum"><span class="note-ai"><span class="dots"><i>●</i><i>●</i><i>●</i></span> AI 摘要 · 由执行数据自动汇总</span><div style="margin-top:8px" id="repSum"></div></div>
+
+  <div class="rep-sec">关键指标<small>本期口径 · 均含人工确认结果</small><span class="more">共 6 项</span></div>
+  <div class="mgrid" id="repMetrics"></div>
+
+  <div class="rep-sec">本期 vs 上期对比<small>琥珀 = 本期 · 古铜 = 上期</small></div>
+  <div id="repCmp"></div>
+  <div class="cmp-legend"><span><i style="background:var(--amber)"></i>本期</span><span><i style="background:var(--info)"></i>上期</span></div>
+</div>
+
+<!-- ===== 风险提示 + 下期建议 ===== -->
+<div class="grid g2">
+  <div class="card" style="margin-bottom:0">
+    <div class="card-h"><h3>风险提示</h3><span class="more">需 HR 判断 · 不自动执行</span></div>
+    <div id="repRisk"></div>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="card-h"><h3>下期建议</h3><span class="more">确认后转为智聘计划动作</span></div>
+    <div id="repNext"></div>
+  </div>
+</div>
+
+<!-- ===== 成果材料分析（自 ai.html 报告 tab 迁入） + 指标口径说明 ===== -->
+<div class="grid g2" style="margin-top:24px">
+  <div class="card" style="margin-bottom:0">
+    <div class="card-h"><h3>成果材料分析</h3><span class="more">近 30 天 · 原智聘中心报告迁入</span></div>
+    <table class="tb">
+      <tr><th>指标</th><th style="width:90px">数值</th><th>说明</th></tr>
+      <tr><td>材料提交率</td><td class="num"><b>92%</b></td><td>75 位候选人中 69 位提交项目成果</td></tr>
+      <tr><td>AI 解析成功率</td><td class="num"><b>96%</b></td><td>6 份解析失败，可重新上传或人工补充</td></tr>
+      <tr><td>待核实比例</td><td class="num"><b style="color:var(--amber-deep)">31%</b></td><td>贡献范围或落地证明缺少证据的材料占比</td></tr>
+      <tr><td>平均补充时长</td><td class="num"><b>1.8 天</b></td><td>自发起补充请求至候选人回传</td></tr>
+    </table>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="card-h"><h3>指标口径说明</h3></div>
+    <div class="calm-text">
+      全部指标以近 6 个月真实招聘流程数据为<b>基线口径</b>，仅呈现现状与分布，<b>不预设虚构的提升比例</b>（如"效率提升 50%"）。<br>
+      · 招聘周期 = 首次投递至 offer 发出的自然日；<br>
+      · 转化率按上一阶段人数计算，样本 &lt; 10 的阶段不展示比率；<br>
+      · 待核实比例 = 评审中标记"待核实"的证据条目 / 全部证据条目；<br>
+      · 协作类指标（评审耗时、任务处理）在评审完成数 ≥ 20 后纳入报告。
+    </div>
+  </div>
+</div>
+
+<!-- ===== 底部操作 ===== -->
+<div class="card rep-foot" style="margin-top:24px;margin-bottom:0">
+  <span class="rf-note">报告由系统于每日 09:30 自动生成 · 历史报告保留最近 12 期</span>
+  <button class="btn btn-ghost" onclick="copySum()">📋 复制摘要</button>
+  <button class="btn btn-ghost" onclick="exportPdf()">📄 导出 PDF</button>
+  <a class="btn btn-pri" id="repBack" href="workbench.html" onclick="CX.toast('正在返回工作台')">← 返回工作台</a>
+</div>
+
+</div></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 报告数据（按周期；季报/年报复用月报数字并改标题口径） ===== */
+var REPDATA = {
+  daily: { name:'日报', range:'2026-12-01（今日）', cur:'今日', prev:'昨日', gen:'生成时间 2026-12-01 09:30 · 品牌设计中心',
+    sum:'今日 4 个智聘计划共触达 <b>46</b> 人，收到回复 <b>12</b> 人（回复率 <b>26%</b>），AI 生成初筛建议 <b>8</b> 条、HR 已采纳 <b>3</b> 条；成果材料解析 <b>12</b> 份，安排面试 <b>2</b> 场（待确认）。整体节奏正常，动效类证据缺口是今日主要问题。',
+    m:[['触达量','46','人','4 个岗位计划'],['回复率','26','%','较昨日 +2pt'],['初筛通过率','35','%','AI 建议口径'],['成果解析量','12','份','PDF/视频自动切分'],['评审进度','8/10','场','今日面试完成'],['异常待处理','2','条','解析异常 1 条']],
+    cmp:[['触达量',46,38,'46 人','38 人'],['回复率',26,24,'26%','24%'],['初筛通过率',35,31,'35%','31%']],
+    risk:[['动效类证据缺口大','今日 6 位候选人仅 1 位提供成片链接，建议在打招呼话术中固定附送「作品集引导」，减少后续追问成本。'],
+      ['初筛拒绝率上升','拒绝率较昨日 +4pt，主要来自「商业落地 ≥ 1」；建议抽查 3 条被拒样本，确认规则是否过严。']],
+    next:[['补齐动效证据','向 5 位候选人发起成片补充请求，截止明日 12:00。'],
+      ['确认 5 条待处理建议','含 2 条「建议不通过」，需人工确认后才生效。'],
+      ['复核额度使用','高级视觉设计师额度已用 92%，建议明日提至 60 条。']] },
+  weekly: { name:'周报', range:'2026 年第 48 周（11-25 ~ 12-01）', cur:'本周', prev:'上周', gen:'生成时间 2026-12-01 09:30 · 品牌设计中心',
+    sum:'本周触达 <b>214</b> 人，回复率 <b>26%</b>，初筛通过率 <b>38%</b>，成果解析 <b>89</b> 份，评审按时完成 <b>86%</b>。较上周触达 +15%、回复率 +3pt；AI 建议共 63 条，HR 采纳 45 条（采纳率 71%），未采纳反馈已回流至规则调整。',
+    m:[['触达量','214','人','4 个岗位计划'],['回复率','26','%','较上周 +3pt'],['初筛通过率','38','%','需 HR 采纳'],['成果解析量','89','份','含 6 份异常'],['评审进度','86','%','按时完成率'],['异常待处理','5','条','证据缺口为主']],
+    cmp:[['触达量',214,186,'214 人','186 人'],['回复率',26,23,'26%','23%'],['初筛通过率',38,34,'38%','34%']],
+    risk:[['动效类岗位证据缺口大','本周 23 人未提供动效成片，建议在作品集要求中明确「至少 1 条可播放链接」，并在打招呼话术尾部附引导。'],
+      ['初筛拒绝率连续两周上升','拒绝率 29% → 33%，规则「商业落地 ≥ 1」可能过滤掉潜力候选人；建议对内容运营与视觉设计分别复核阈值。']],
+    next:[['规则复核会','与 李一明 过一遍视觉设计岗 5 条能力维度与初筛规则的对应关系。'],
+      ['暂停计划处置','内容运营计划已暂停 4 天，需确认 HC 后恢复或关闭，避免额度浪费。'],
+      ['采纳率提升','把本周 18 条未采纳原因归类，补充 2 条自定义规则。']] },
+  monthly: { name:'月报', range:'2026 年 11 月（11-01 ~ 11-30）', cur:'本月', prev:'上月', gen:'生成时间 2026-12-01 09:30 · 品牌设计中心',
+    sum:'本月触达 <b>902</b> 人，回复率 <b>24%</b>，初筛通过率 <b>36%</b>，成果解析 <b>361</b> 份，评审按时完成 <b>81%</b>。4 个岗位共产生 <b>268</b> 条 AI 建议，采纳 <b>189</b> 条；渠道结构中 BOSS直聘占 58%、51智聘 21%、实习僧 12%、内推与官网 9%。',
+    m:[['触达量','902','人','4 个岗位计划'],['回复率','24','%','较上月 -1pt'],['初筛通过率','36','%','采纳后口径'],['成果解析量','361','份','异常 21 份'],['评审进度','81','%','按时完成率'],['异常待处理','14','条','待人工核实']],
+    cmp:[['触达量',902,815,'902 人','815 人'],['回复率',24,25,'24%','25%'],['初筛通过率',36,33,'36%','33%']],
+    risk:[['内容运营渠道回复率偏低','该岗回复率仅 17%，低于均值 7pt；疑似 JD 与渠道人群不匹配，建议改投实习僧并调整话术。'],
+      ['待确认建议积压','月内出现 3 次积压峰值（最高 18 条），说明确认节奏跟不上触达节奏，建议每日固定 2 个确认时段。']],
+    next:[['渠道预算重排','按回复率重排 4 个岗位的每日额度，低效渠道降 30%。'],
+      ['规则版本化','把本月 6 次规则改动做成版本记录，便于回溯命中率变化。'],
+      ['人才库沉淀','未通过但有亮点的 42 人建议进入人才库雷达画像。']] },
+  quarterly: { base:'monthly', name:'季报', range:'2026 年 Q4（10-01 ~ 12-31 · 进行中）', cur:'本季', prev:'上季',
+    note:'季报为进行中口径：当前复用本月数据，季度结束（12-31）后自动生成完整季报。' },
+  yearly: { base:'monthly', name:'年报', range:'2026 年（01-01 ~ 12-31 · 进行中）', cur:'本年', prev:'上年',
+    note:'年报为进行中口径：当前复用本月数据，年度结束（12-31）后自动生成完整年报。' }
+};
+
+/* ===== 渲染 ===== */
+var curRep = 'weekly';
+function repData(k){
+  var r = REPDATA[k];
+  if (r.base) {
+    var b = REPDATA[r.base], o = {};
+    for (var x in b) o[x] = b[x];
+    o.name = r.name; o.range = r.range; o.cur = r.cur; o.prev = r.prev; o.note = r.note;
+    return o;
+  }
+  return r;
+}
+function renderRep(){
+  var r = repData(curRep);
+  document.getElementById('repName').textContent = r.name;
+  document.getElementById('repRange').textContent = r.range;
+  document.getElementById('repGen').textContent = r.gen;
+  var note = document.getElementById('repNote');
+  note.textContent = r.note || '';
+  note.style.display = r.note ? '' : 'none';
+  document.getElementById('repSum').innerHTML = r.sum;
+  document.getElementById('repMetrics').innerHTML = r.m.map(function(x){
+    return '<div class="stat"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '<small>' + x[2] + '</small></div><div class="d">' + x[3] + '</div></div>';
+  }).join('');
+  document.getElementById('repCmp').innerHTML = r.cmp.map(function(c){
+    var mx = Math.max(c[1], c[2]) || 1;
+    return '<div class="cmp-row"><div class="cn">' + c[0] + '</div>'
+      + '<div class="cmp-line"><span class="cl">' + r.cur + '</span><div class="cb"><i class="growbar" style="width:' + Math.round(c[1] / mx * 100) + '%;background:var(--amber)"></i></div><span class="cv">' + c[3] + '</span></div>'
+      + '<div class="cmp-line"><span class="cl">' + r.prev + '</span><div class="cb"><i class="growbar" style="width:' + Math.round(c[2] / mx * 100) + '%;background:var(--info)"></i></div><span class="cv">' + c[4] + '</span></div>'
+      + '</div>';
+  }).join('');
+  document.getElementById('repRisk').innerHTML = r.risk.map(function(x){
+    return '<div class="risk"><span class="tag tag-amber">风险</span><div><b>' + x[0] + '。</b>' + x[1] + '</div></div>';
+  }).join('');
+  document.getElementById('repNext').innerHTML = r.next.map(function(x, i){
+    return '<div class="nxt"><span class="n">' + (i + 1) + '</span><div><b>' + x[0] + '</b><small>' + x[1] + '</small></div></div>';
+  }).join('');
+}
+function repTab(el){
+  document.querySelectorAll('#repTabs .tab-btn').forEach(function(b){ b.classList.remove('on'); });
+  el.classList.add('on');
+  curRep = el.dataset.k;
+  FLOW.setState('repK', curRep);   /* 周期选择持久：无 URL 参数进入时停在上次看的周期 */
+  renderRep();
+  CX.toast('已切换周期：' + REPDATA[curRep].name + ' · 数据口径见页尾说明');
+}
+/* ===== 底部操作（真实化）：复制摘要 = FLOW.copy 当前周期全文；导出 PDF = FLOW.print 调起打印（另存为 PDF） ===== */
+function repPlain(h) { return String(h == null ? '' : h).replace(/<[^>]+>/g, ''); }
+function copySum(){
+  var r = repData(curRep);
+  var t = ['承星 HRM 工作报告 · ' + r.name, r.range + ' · ' + r.gen, ''];
+  if (r.note) t.push('【口径说明】' + r.note, '');
+  t.push('【AI 摘要】', repPlain(r.sum), '', '【关键指标】');
+  r.m.forEach(function (x) { t.push('· ' + x[0] + '：' + x[1] + x[2] + '（' + x[3] + '）'); });
+  t.push('', '【' + r.cur + ' vs ' + r.prev + '】');
+  r.cmp.forEach(function (c) { t.push('· ' + c[0] + '：' + r.cur + ' ' + c[3] + ' / ' + r.prev + ' ' + c[4]); });
+  t.push('', '【风险提示】');
+  r.risk.forEach(function (x) { t.push('· ' + x[0] + '。' + x[1]); });
+  t.push('', '【下期建议】');
+  r.next.forEach(function (x, i) { t.push((i + 1) + '. ' + x[0] + '：' + x[1]); });
+  FLOW.copy(t.join('\n'), '已复制「' + r.name + '」摘要全文');
+}
+function exportPdf(){
+  var r = repData(curRep);
+  var h = '<h1>承星 HRM 工作报告 · ' + r.name + '</h1>'
+    + '<div class="muted">' + r.range + ' · ' + r.gen + '</div>';
+  if (r.note) h += '<p class="muted">' + r.note + '</p>';
+  h += '<h2>AI 摘要</h2><p>' + r.sum + '</p>';
+  h += '<h2>关键指标</h2><table><tr><th>指标</th><th>数值</th><th>口径</th></tr>'
+    + r.m.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + x[2] + '</td><td>' + x[3] + '</td></tr>'; }).join('') + '</table>';
+  h += '<h2>' + r.cur + ' vs ' + r.prev + '</h2><table><tr><th>指标</th><th>' + r.cur + '</th><th>' + r.prev + '</th></tr>'
+    + r.cmp.map(function (c) { return '<tr><td>' + c[0] + '</td><td>' + c[3] + '</td><td>' + c[4] + '</td></tr>'; }).join('') + '</table>';
+  h += '<h2>风险提示</h2>' + r.risk.map(function (x) { return '<p><b>' + x[0] + '。</b>' + x[1] + '</p>'; }).join('');
+  h += '<h2>下期建议</h2>' + r.next.map(function (x, i) { return '<p>' + (i + 1) + '. <b>' + x[0] + '</b>：' + x[1] + '</p>'; }).join('');
+  FLOW.print(h, '工作报告 · ' + r.name);
+}
+/* ===== 返回按钮按来源：?from=ai → 智聘中心；from=workbench 或缺省 → 工作台 ===== */
+(function initBack(){
+  var m = /[?&]from=([^&#]+)/.exec(location.search);
+  var from = m ? decodeURIComponent(m[1]).replace(/\+/g, ' ').toLowerCase() : '';
+  var b = document.getElementById('repBack');
+  if (from === 'ai') {
+    b.href = 'ai.html';
+    b.textContent = '← 返回智聘中心';
+    b.setAttribute('onclick', "CX.toast('正在返回「智聘中心」· 执行明细与初筛建议在这里')");
+  } else {
+    b.href = 'workbench.html';
+    b.textContent = '← 返回工作台';
+    b.setAttribute('onclick', "CX.toast('正在返回工作台')");
+  }
+})();
+/* ===== 初始化：URL 参数 ?period=日报|周报|月报|季报|年报 自动切 tab（无参数默认周报） ===== */
+var PERIOD_ALIAS = {
+  '日报':'daily', '周报':'weekly', '月报':'monthly', '季报':'quarterly', '年报':'yearly',
+  '日':'daily', '周':'weekly', '月':'monthly', '季':'quarterly', '年':'yearly',
+  'daily':'daily', 'weekly':'weekly', 'monthly':'monthly', 'quarterly':'quarterly', 'yearly':'yearly'
+};
+(function initRep(){
+  var m = /[?&]period=([^&#]+)/.exec(location.search);
+  var raw = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')).trim() : '';
+  var key = PERIOD_ALIAS[raw] || PERIOD_ALIAS[raw.toLowerCase()] || '';
+  if (raw && !REPDATA[key]) CX.toast('未识别的周期「' + raw + '」· 已显示周报（支持 日报 / 周报 / 月报 / 季报 / 年报）');
+  if (!raw) key = FLOW.getState('repK', 'weekly');   /* 无 URL 参数：回到上次浏览的周期 */
+  curRep = REPDATA[key] ? key : 'weekly';
+  document.querySelectorAll('#repTabs .tab-btn').forEach(function(b){ b.classList.toggle('on', b.dataset.k === curRep); });
+  renderRep();
+})();
+</script>
+</body>
+</html>

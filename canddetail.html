@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>候选人详情 · 张一可 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ==========================================================================
+   页面级样式（仅本页）—— 照旧稿「简历详情@1x / -2 / -3」三图 1:1 还原
+   核心纠正：大信息板块不用描边卡片。三列各是一个「无边框大白容器 .panel」，
+   容器内部一律用「金色左竖条 + 14px bold 标题」分节，节与节之间用分隔线，
+   panel 内不再出现任何带 border 的卡片（按钮 / tag / 输入框除外）。
+   色板：亮金 #EAB423 系（design.css 变量），禁改 design.css。
+   ========================================================================== */
+
+/* ===== 三列骨架：240 / 1fr / 200，列间 16px ===== */
+.dtl{display:grid;grid-template-columns:240px minmax(0,1fr) 200px;gap:16px;align-items:start}
+.panel{background:#fff;border:0;border-radius:10px;box-shadow:var(--shadow);padding:0;overflow:hidden}
+.p-m{padding:20px 24px}
+.p-r{padding:16px}
+@media (max-width:1100px){.dtl{grid-template-columns:240px minmax(0,1fr)}.p-r{grid-column:1/-1}}
+@media (max-width:820px){.dtl{grid-template-columns:1fr}}
+
+/* ===== 分节标题：金色左竖条 3×14 + 14px bold ===== */
+.sec{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sec::before{content:"";width:3px;height:14px;background:var(--amber);border-radius:2px;flex:none}
+.sec h3{font-size:14px;font-weight:700;color:var(--deep);white-space:nowrap}
+.sec .more{margin-left:auto;font-size:12px;color:var(--gray-l);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.sec .more a{color:var(--amber-deep)}
+/* 节与节之间的分隔线（无边框卡片，只有线） */
+.dsh{border-top:1px dashed var(--line);margin:18px 0}
+.solid{border-top:1px solid var(--line-2);margin:18px 0}
+
+/* ===== 通用文字规范 ===== */
+.lnk{color:var(--amber-deep);cursor:pointer;font-weight:600;font-size:12.5px;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.lbl{font-size:12.5px;color:var(--gray-l);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+/* ==========================================================================
+   左 panel：金色头区 + 基本情况 + AI 人才分析 + 联系方式
+   ========================================================================== */
+.ph{margin:12px 12px 0;border-radius:8px;background:var(--amber);color:var(--deep);padding:16px 14px 10px}
+.ph .prow{display:flex;align-items:center;gap:12px}
+.ph .prow .ava{width:54px;height:54px;font-size:21px;border:2.5px solid var(--white);box-shadow:0 2px 6px rgba(26,26,26,.18);flex:none}
+.ph .pname{font-size:17px;font-weight:800;letter-spacing:.5px;line-height:1.25;white-space:nowrap}
+.ph .intent{display:flex;width:max-content;align-items:center;margin-top:8px;background:var(--deep);color:var(--amber-bg);font-size:11px;line-height:1.6;padding:2px 9px;border-radius:999px;white-space:nowrap;max-width:100%}
+.ph .ptime{font-size:11.5px;margin-top:9px;opacity:.86;white-space:nowrap}
+.ph .pstats{display:flex;border-top:1px solid rgba(26,26,26,.15);margin-top:11px;padding-top:9px}
+.ph .pstats div{flex:1;text-align:center;min-width:0}
+.ph .pstats b{display:block;font-size:18px;font-weight:800;line-height:1.25;white-space:nowrap}
+.ph .pstats span{font-size:11px;opacity:.75;white-space:nowrap}
+.pb{padding:16px 20px 20px}
+/* label-value 行：两列（label 列 + value 列），行间 dashed 分隔，无边框 */
+.krow{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.krow:last-child{border-bottom:0}
+.krow .k{flex:none;width:58px;font-size:12.5px;color:var(--gray-l);white-space:nowrap}
+.krow .v{min-width:0;font-size:13px;font-weight:600;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* AI 人才分析 */
+.score{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.score .big{font-size:28px;font-weight:800;color:var(--deep);line-height:1}
+.score .u{font-size:14px;color:var(--gray);font-weight:600}
+.score .tag{margin-left:4px}
+.score .lnk{margin-left:auto}
+.radar{display:block;margin:4px auto 6px;max-width:200px;width:100%}
+.lgd{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--gray);margin-bottom:10px}
+.lgd i{margin-right:4px;vertical-align:1px}
+.dimrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 0}
+.dimrow .lbl{font-size:12.5px;color:var(--deep);font-weight:700;white-space:nowrap}
+.dimrow .q{display:inline-flex;width:14px;height:14px;border-radius:50%;background:var(--line-2);color:var(--gray-l);font-size:10px;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.dimrow .q:hover{color:var(--amber-deep);background:var(--amber-bg)}
+
+/* ==========================================================================
+   中 panel：简历操作 / 六段步骤条 / 五 tab / tab 内容 / 底部按钮行
+   ========================================================================== */
+.opsrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.opsrow .olbl{font-size:13px;color:var(--gray);white-space:nowrap}
+.f-select{cursor:pointer;height:36px;padding:0 12px;font-size:13px;white-space:nowrap}
+.f-select:hover{border-color:var(--ink);color:var(--deep)}
+.opsbtns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+/* 六段步骤条（无边框，节间 dashed 分隔） */
+.steps{margin:0}
+.step .t{font-size:12.5px}
+.step .bar{margin:0 6px}
+/* 五 tab：整条 1px 分隔线 + 选中金色下划线 */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 -24px 18px;padding:0 24px}
+.tab-btn{position:relative;padding:10px 16px;cursor:pointer;font-size:13.5px;color:var(--gray);background:none;border:0;font-family:var(--font);white-space:nowrap}
+.tab-btn:hover{color:var(--deep)}
+.tab-btn.on{color:var(--deep);font-weight:700}
+.tab-btn.on::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:2.5px;background:var(--amber);border-radius:2px}
+/* 子 tab（在线简历/附件简历、跟进历史/收藏记录） */
+.subtabs{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.sub-btn{height:32px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--white);font-size:13px;color:var(--deep);cursor:pointer;font-family:var(--font);white-space:nowrap}
+.sub-btn:hover{border-color:var(--ink)}
+.sub-btn.on{background:var(--amber);border-color:#E4E4E4;color:var(--deep);font-weight:700}
+.sub-acts{margin-left:auto;display:flex;gap:2px}
+.ic2{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray);background:none;border:0;font-size:14px}
+.ic2:hover{background:var(--line-2);color:var(--deep)}
+/* 个人简介 / 求职意向：两列 label:value 纯文本网格，无边框无卡 */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 16px;font-size:13px}
+.pf{display:flex;gap:6px;min-width:0}
+.pf span{color:var(--gray-l);flex:none;font-size:12.5px}
+.pf b{color:var(--deep);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 工作 / 项目经历条目：一行三要素 + 职责缩进，条目间 dashed 分隔 */
+.xitem{padding:12px 0;border-bottom:1px dashed var(--line)}
+.xitem:first-of-type{padding-top:2px}
+.xitem:last-of-type{border-bottom:0}
+.xhead{display:flex;gap:6px 26px;flex-wrap:wrap;font-size:13.5px}
+.xhead i{font-style:normal;color:var(--gray-l);font-size:12.5px}
+.xhead b{color:var(--deep);font-weight:600;margin-left:5px;white-space:nowrap}
+.xduty{display:flex;margin-top:8px;font-size:13px;color:var(--gray);line-height:1.9}
+.xduty em{font-style:normal;color:var(--gray-l);font-weight:600;flex:none;white-space:nowrap}
+.xduty .xx{flex:1;min-width:0}
+/* 跟进消息 / 跟进状态 行 */
+.frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px}
+.frow .flbl{color:var(--gray-l);font-size:12.5px;white-space:nowrap}
+.frow .fval{color:var(--deep);font-weight:600;white-space:nowrap}
+.frow select.f-select{background:var(--white);border:1px solid var(--line);border-radius:8px;font-family:var(--font);color:var(--deep);height:32px}
+.frow select.f-select:focus{outline:none;border-color:var(--ink)}
+/* 跟进记录箭头步骤条（七段，当前「跟进中」亮金） */
+.fsteps{display:flex;align-items:stretch;margin:4px 0 16px}
+.fstep{flex:1;display:flex;align-items:center;justify-content:center;height:34px;font-size:12.5px;cursor:pointer;background:var(--line-2);color:var(--gray-l);margin-right:-9px;padding:0 16px 0 24px;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.fstep:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:14px}
+.fstep:last-child{margin-right:0}
+.fstep.done{background:var(--amber-bg);color:var(--amber-deep);font-weight:600}
+.fstep.cur{background:var(--amber);color:var(--deep);font-weight:700}
+.fstep:hover{filter:brightness(.96)}
+/* 跟进信息记录：左事件右备注两列；备注=无边框琥珀色块 */
+.ftev{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:start;padding:2px 0 14px}
+.ftev .h{font-size:14px;color:var(--deep);font-weight:700;margin:2px 0}
+.ftev .m{font-size:12.5px;color:var(--gray)}
+.ftev .t{font-size:11.5px;color:var(--gray-l)}
+.notecard{display:inline-block;background:var(--amber-bg);border:0;border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--deep);line-height:1.75;max-width:420px;margin-top:2px}
+@media (max-width:900px){.ftev{grid-template-columns:1fr}}
+/* 聊天记录表：保留琥珀表头，去掉外框，表格线用浅灰横线 */
+.tbw{overflow-x:auto}
+.chat-tb{min-width:620px}
+.chat-tb th{background:#EAEAEA;color:var(--deep);font-weight:700;border-bottom:1px solid #E4E4E4;padding:0 10px}
+.chat-tb td{border-bottom:1px solid var(--line-2);padding:0 10px}
+.chat-tb input.chk{accent-color:var(--amber-deep);width:15px;height:15px;cursor:pointer}
+.star{cursor:pointer;font-size:15px;color:var(--gray-l);user-select:none;line-height:1}
+.star:hover{color:var(--amber-deep)}
+.star.on{color:var(--amber)}
+/* 批量操作条（勾选后浮现，无边框色块） */
+.batchbar{display:none;align-items:center;gap:10px;background:var(--amber-bg);border:0;border-radius:8px;padding:5px 12px;font-size:13px;color:var(--amber-deep);font-weight:600;white-space:nowrap}
+.batchbar.show{display:flex}
+/* 分页 */
+.pager{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;color:var(--gray);flex-wrap:wrap}
+.pg-btn{min-width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--white);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--deep);font-size:12.5px;padding:0 8px;font-family:var(--font)}
+.pg-btn:hover{border-color:var(--ink)}
+.pg-btn.on{background:var(--amber);border-color:#E4E4E4;color:var(--deep);font-weight:700}
+.pg-btn.gap{border:0;background:none;cursor:default;color:var(--gray-l)}
+.pager select.f-select{height:30px;background:var(--white);border:1px solid var(--line);border-radius:6px;font-family:var(--font);color:var(--deep)}
+.pager .goto{width:52px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12.5px;font-family:var(--font);color:var(--deep);background:var(--white)}
+.pager .goto:focus{outline:none;border-color:var(--ink)}
+/* 底部操作按钮行 */
+.botrow{display:flex;gap:10px;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+/* 附件简历：无边框行式条目 */
+.att{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.att:first-of-type{padding-top:2px}
+.att:last-of-type{border-bottom:0}
+.att .fi{width:34px;height:34px;border-radius:8px;background:var(--amber-bg);border:0;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.att b{font-size:13.5px;color:var(--deep);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att .am{font-size:11.5px;color:var(--gray-l);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att .ao{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+/* HR 评价：无边框条目 + dashed 分隔 */
+.ritem{padding:14px 0;border-bottom:1px dashed var(--line)}
+.ritem:first-of-type{padding-top:2px}
+.ritem:last-of-type{border-bottom:0}
+.ritem .rh{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ritem .rh b{font-size:13.5px;color:var(--deep);white-space:nowrap}
+.ritem .rh .rl{font-size:12px;color:var(--gray-l);white-space:nowrap}
+.ritem .rb{font-size:13px;color:var(--gray);line-height:1.75}
+.ritem .rc{margin-top:10px;font-size:12.5px;color:var(--gray-l);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* 作品案例：无边框条目 + dashed 分隔 */
+.witem{padding:14px 0;border-bottom:1px dashed var(--line)}
+.witem:first-of-type{padding-top:2px}
+.witem:last-of-type{border-bottom:0}
+.witem .wt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.witem .wt b{font-size:14px;color:var(--deep);white-space:nowrap}
+.witem .wd{font-size:12.5px;color:var(--gray);margin:8px 0 12px;line-height:1.7}
+.witem .wa{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.witem .wm{margin-left:auto;font-size:11.5px;color:var(--gray-l);white-space:nowrap}
+
+/* ==========================================================================
+   右 panel：其他候选人（行式小卡，行间 1px 浅线，无边框小卡）
+   ========================================================================== */
+.p-r .f-input{height:32px;font-size:12.5px;margin-bottom:10px;padding:0 10px}
+.p-r .f-input input{border:0;outline:0;background:transparent;font:inherit;color:var(--deep);width:100%;min-width:0}
+.p-r .f-input input::placeholder{color:var(--gray-l)}
+.p-r .f-select{margin-bottom:6px;height:32px;font-size:12.5px}
+.oc-row{display:flex;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line-2);cursor:pointer;border-radius:6px}
+.oc-row:last-child{border-bottom:0}
+.oc-row:hover{background:var(--amber-bg)}
+.oc-t{min-width:0}
+.oc-t b{font-size:13px;color:var(--deep);display:block;line-height:1.35}
+.oc-t .line{font-size:11px;color:var(--gray-l);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-t .tag{font-size:10.5px;padding:0 7px;margin-top:4px;line-height:1.7}
+.p-r .foot{border-top:1px solid var(--line-2);margin-top:8px;padding-top:10px;text-align:center}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="canddetail">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+
+<div class="dtl">
+
+  <!-- ==================== 左 panel（240px）：金色头区 + 基本情况 + AI 人才分析 + 联系方式 ==================== -->
+  <div class="panel p-l">
+
+    <div class="ph">
+      <div class="prow">
+        <span class="ava ava-1">张</span>
+        <div class="pname">张一可</div>
+      </div>
+      <span class="intent">意向 · 高级视觉设计师</span>
+      <div class="ptime">投递时间：2026-11-13 20:41</div>
+      <div class="pstats">
+        <div><b>待定</b><span>评估状态</span></div>
+        <div><b>2次</b><span>应聘次数</span></div>
+        <div><b>硕士</b><span>学历</span></div>
+      </div>
+    </div>
+
+    <div class="pb">
+      <div class="sec"><h3>基本情况</h3></div>
+      <div class="krow"><span class="k">性别</span><span class="v">女</span></div>
+      <div class="krow"><span class="k">年龄</span><span class="v">28岁</span></div>
+      <div class="krow"><span class="k">电话</span><span class="v num">138****2076</span></div>
+      <div class="krow"><span class="k">邮箱</span><span class="v num">zhangyike@mail.com</span></div>
+      <div class="krow"><span class="k">评估状态</span><span class="v">储备待定</span></div>
+
+      <div class="dsh"></div>
+
+      <div class="sec"><h3>AI 人才分析</h3><span class="more"><span class="note-ai">模拟引擎 · 仅供参考</span></span></div>
+      <div class="score">
+        <span class="big">7</span><span class="u">分</span>
+        <span class="tag tag-amber">高价值人才</span>
+        <a class="lnk" onclick="whyScore()">依据 ▸</a>
+      </div>
+      <!-- 五维雷达：中心(70,60) 半径45，顶点预计算 -->
+      <svg class="radar drawin" viewBox="-16 -4 172 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五维能力雷达图">
+        <g stroke="var(--line)" fill="none" stroke-width="1">
+          <polygon points="70,15 112.8,46.1 96.4,96.4 43.6,96.4 27.2,46.1"/>
+          <polygon points="70,26.3 102.1,49.6 89.8,87.3 50.2,87.3 37.9,49.6"/>
+          <polygon points="70,37.5 91.4,53.1 83.2,78.2 56.8,78.2 48.6,53.1"/>
+          <polygon points="70,48.8 80.7,56.5 76.6,69.1 63.4,69.1 59.3,56.5"/>
+        </g>
+        <g stroke="var(--line)" stroke-width="1">
+          <line x1="70" y1="60" x2="70" y2="15"/>
+          <line x1="70" y1="60" x2="112.8" y2="46.1"/>
+          <line x1="70" y1="60" x2="96.4" y2="96.4"/>
+          <line x1="70" y1="60" x2="43.6" y2="96.4"/>
+          <line x1="70" y1="60" x2="27.2" y2="46.1"/>
+        </g>
+        <!-- 高水平人才平均（虚线基准） -->
+        <polygon points="70,30.8 97.8,51 87.2,83.7 52.8,83.7 42.2,51" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <!-- 应聘者数据（亮金多边形） -->
+        <polygon points="70,24 100,50.3 84.6,80 54.1,81.8 37.9,49.6" fill="#EAB423" fill-opacity=".35" stroke="var(--amber-deep)" stroke-width="1.5"/>
+        <g fill="var(--amber-deep)">
+          <circle cx="70" cy="24" r="2"/><circle cx="100" cy="50.3" r="2"/><circle cx="84.6" cy="80" r="2"/><circle cx="54.1" cy="81.8" r="2"/><circle cx="37.9" cy="49.6" r="2"/>
+        </g>
+        <g font-size="8.5" fill="var(--gray)">
+          <text x="70" y="7" text-anchor="middle">学历水平</text>
+          <text x="22" y="48" text-anchor="end">工作经验</text>
+          <text x="42" y="112" text-anchor="middle">职位等级</text>
+          <text x="98" y="112" text-anchor="middle">公司背景</text>
+          <text x="118" y="48" text-anchor="start">综合能力</text>
+        </g>
+      </svg>
+      <div class="lgd">
+        <span><i class="dot" style="background:var(--amber)"></i>应聘者数据</span>
+        <span><i class="dot" style="background:var(--ink)"></i>高水平人才平均</span>
+      </div>
+      <div class="dimrow">
+        <span class="lbl">优势</span><span class="q" onclick="whyStrength()">?</span>
+        <span class="tag tag-green">学历</span><span class="tag tag-green">经验</span>
+      </div>
+      <div class="dimrow">
+        <span class="lbl">风险</span><span class="q" onclick="whyRisk()">?</span>
+        <span class="tag tag-red">跳槽频繁</span><span class="tag tag-red">通勤距离</span>
+      </div>
+
+      <div class="dsh"></div>
+
+      <div class="sec"><h3>联系方式</h3></div>
+      <div class="krow"><span class="k">应聘岗位</span><span class="v">高级视觉设计师</span></div>
+      <div class="krow"><span class="k">简历来源</span><span class="v">内推</span></div>
+      <div class="krow"><span class="k">跟进 HR</span><span class="v">韩女士</span></div>
+      <div class="krow"><span class="k">联系方式</span><span class="v"><a class="lnk" id="contactLink" onclick="revealContactAll()">查看完整 ›</a></span></div>
+    </div>
+
+  </div>
+
+  <!-- ==================== 中 panel（1fr）：简历操作 / 步骤条 / 五 tab / 内容 / 底部按钮 ==================== -->
+  <div class="panel p-m">
+
+    <!-- ① 简历操作 -->
+    <div class="sec"><h3>简历操作</h3><span class="more">原件与材料已授权 · 访问留痕</span></div>
+    <div class="opsrow">
+      <span class="olbl">简历状态：</span>
+      <div class="f-select" id="rsSel" onclick="openRsMenu(event)">储备待定 ▾</div>
+      <div class="opsbtns">
+        <button class="btn btn-pri" onclick="actInvite()">发送面试邀请</button>
+        <button class="btn btn-ghost" onclick="actCheckin()">面试签到</button>
+        <button class="btn btn-ghost" onclick="actResched()">面试调整</button>
+        <button class="btn btn-ghost" onclick="actCancel()">面试取消</button>
+        <button class="btn btn-ghost" onclick="actPlan()">添加跟进计划</button>
+        <button class="btn btn-ghost" onclick="openMoreMenu(event)">更多 ▾</button>
+      </div>
+    </div>
+
+    <!-- ② 六段步骤条 -->
+    <div class="dsh"></div>
+    <div class="steps">
+      <div class="step done"><span class="n">✓</span><span class="t">简历初筛</span><span class="bar"></span></div>
+      <div class="step done"><span class="n">✓</span><span class="t">筛选通过</span><span class="bar"></span></div>
+      <div class="step cur"><span class="n">3</span><span class="t">待面试</span><span class="bar"></span></div>
+      <div class="step"><span class="n">4</span><span class="t">已面试</span><span class="bar"></span></div>
+      <div class="step"><span class="n">5</span><span class="t">拟录用</span><span class="bar"></span></div>
+      <div class="step"><span class="n">6</span><span class="t">待入职</span></div>
+    </div>
+
+    <!-- ③ 五 tab -->
+    <div class="dsh"></div>
+    <div class="tabs">
+      <button class="tab-btn on" onclick="CX.tab(this,'resume')">简历详情</button>
+      <button class="tab-btn" onclick="CX.tab(this,'follow')">跟进记录</button>
+      <button class="tab-btn" onclick="CX.tab(this,'chat')">聊天记录</button>
+      <button class="tab-btn" onclick="CX.tab(this,'hr')">HR评价</button>
+      <button class="tab-btn" onclick="CX.tab(this,'works')">作品案例</button>
+    </div>
+
+    <!-- ④ tab 内容区 -->
+
+    <!-- ===== 简历详情：子tab + 个人简介 + 求职意向 + 工作经历 + 项目经历 + 底部按钮 ===== -->
+    <div data-tabpane="resume">
+      <div class="subtabs">
+        <button class="sub-btn on" onclick="subTab(this,'rsub','online')">在线简历</button>
+        <button class="sub-btn" onclick="subTab(this,'rsub','file')">附件简历</button>
+        <div class="sub-acts">
+          <span class="ic2" title="收藏" onclick="favCand(this)">☆</span>
+          <span class="ic2" title="发消息" onclick="msgCand()">💬</span>
+          <span class="ic2" title="编辑" onclick="fieldNote()">✎</span>
+        </div>
+      </div>
+
+      <!-- 在线简历 -->
+      <div data-grp="rsub" data-subpane="online">
+        <div class="sec"><h3>个人简介</h3><span class="more">简历解析 · 人工修正留痕</span></div>
+        <div class="pgrid">
+          <div class="pf"><span>姓名：</span><b>张一可</b></div>
+          <div class="pf"><span>年龄：</span><b>28岁</b></div>
+          <div class="pf"><span>籍贯：</span><b>湖北武汉</b></div>
+          <div class="pf"><span>电话：</span><b>138****2076</b></div>
+          <div class="pf"><span>毕业时间：</span><b>2018-06</b></div>
+          <div class="pf"><span>性别：</span><b>女</b></div>
+          <div class="pf"><span>学历：</span><b>硕士</b></div>
+          <div class="pf"><span>现居地：</span><b>杭州西湖</b></div>
+          <div class="pf"><span>邮箱：</span><b>zhangyike@mail.com</b></div>
+          <div class="pf"><span>工作时间：</span><b>2020-07</b></div>
+        </div>
+
+        <div class="dsh"></div>
+        <div class="sec"><h3>求职意向</h3></div>
+        <div class="pgrid">
+          <div class="pf"><span>期望职位：</span><b>高级视觉设计师</b></div>
+          <div class="pf"><span>期望薪资：</span><b>18000元--25000元</b></div>
+          <div class="pf"><span>意向城市：</span><b>北京</b></div>
+          <div class="pf"><span>工作类型：</span><b>全职</b></div>
+          <div class="pf"><span>期望行业：</span><b>互联网/科技/文创</b></div>
+        </div>
+
+        <div class="dsh"></div>
+        <div class="sec"><h3>工作经历</h3><span class="more">2 段 · 共 5 年</span></div>
+        <div class="xitem">
+          <div class="xhead">
+            <span><i>工作时间：</i><b>2023年6月--2025年9月</b></span>
+            <span><i>职务：</i><b>高级视觉设计师</b></span>
+            <span><i>单位名称：</i><b>杨帆科技有限公司</b></span>
+          </div>
+          <div class="xduty"><em>工作经历：</em><div class="xx">1.负责产品业务线品牌视觉整体升级，覆盖 APP/B 端中台与发布会主视觉。<br>2.主导视觉规范手册编写（第 15–24 页），推动线上线下物料统一落地。<br>3.对接市场部推广物料需求，支持 4 场大型活动的视觉执行与搭建验收。</div></div>
+        </div>
+        <div class="xitem">
+          <div class="xhead">
+            <span><i>工作时间：</i><b>2020年7月--2023年5月</b></span>
+            <span><i>职务：</i><b>视觉设计师</b></span>
+            <span><i>单位名称：</i><b>星野文化传媒有限公司</b></span>
+          </div>
+          <div class="xduty"><em>工作经历：</em><div class="xx">1.承担线下活动主视觉与延展物料设计，累计交付 30+ 场活动视觉方案。<br>2.负责展览搭建对接与现场视觉执行，把控印刷工艺与材质落地效果。<br>3.参与文创周边系列视觉延展，覆盖包装与陈列物料并已实际投产。</div></div>
+        </div>
+
+        <div class="dsh"></div>
+        <div class="sec"><h3>项目经历</h3><span class="more">3 个 · 含证据锚点</span></div>
+        <div class="xitem">
+          <div class="xhead">
+            <span><i>项目名称：</i><b>某品牌视觉升级</b></span>
+            <span><i>担任角色：</i><b>视觉设计负责人</b></span>
+            <span><i>项目时间：</i><b>2025年3月--2025年9月</b></span>
+          </div>
+          <div class="xduty"><em>项目内容：</em><div class="xx">企业品牌整体视觉升级：品牌标识延展、视觉规范手册与应用物料落地。<a class="ev-link" href="evidence.html">证据定位 · PDF 第 12 页</a></div></div>
+        </div>
+        <div class="xitem">
+          <div class="xhead">
+            <span><i>项目名称：</i><b>文创周边视觉延展</b></span>
+            <span><i>担任角色：</i><b>独立设计</b></span>
+            <span><i>项目时间：</i><b>2024年6月--2024年8月</b></span>
+          </div>
+          <div class="xduty"><em>项目内容：</em><div class="xx">为品牌客户完成文创周边系列视觉延展，覆盖包装与陈列物料，已投产销售。<a class="ev-link" href="evidence.html">证据定位 · 实拍 14 张</a></div></div>
+        </div>
+        <div class="xitem">
+          <div class="xhead">
+            <span><i>项目名称：</i><b>红点设计概念奖参赛包</b></span>
+            <span><i>担任角色：</i><b>团队协作</b></span>
+            <span><i>项目时间：</i><b>2025年1月--2025年4月</b></span>
+          </div>
+          <div class="xduty"><em>项目内容：</em><div class="xx">负责展板视觉与作品呈现，个人贡献范围待核实。<span class="tag tag-amber" style="margin-left:6px">待核实</span></div></div>
+        </div>
+
+        <!-- ⑤ 底部操作按钮行 -->
+        <div class="botrow">
+          <button class="btn btn-pri" onclick="dlResume()">下载简历</button>
+          <button class="btn btn-pri" onclick="printResume()">打印简历</button>
+          <button class="btn btn-pri" style="margin-left:auto" onclick="addFriend(this)">添加好友</button>
+        </div>
+      </div>
+
+      <!-- 附件简历 -->
+      <div data-grp="rsub" data-subpane="file" style="display:none">
+        <div class="sec"><h3>附件简历（4）</h3><span class="more">候选人提交并授权 · 访问留痕</span></div>
+        <div class="att">
+          <span class="fi">📄</span>
+          <div style="min-width:0"><b>张一可-高级视觉设计师-简历.pdf</b><div class="am">486KB · 2 页 · 2026-11-13 投递时提交</div></div>
+          <div class="ao"><button class="btn btn-ghost btn-sm" onclick="CX.openModal('resumeModal')">预览</button><button class="btn btn-amber btn-sm" onclick="attDl(this)">下载</button></div>
+        </div>
+        <div class="att">
+          <span class="fi">🎨</span>
+          <div style="min-width:0"><b>作品集-品牌视觉升级.pdf</b><div class="am">12.4MB · 50 页 · 含证据锚点 3 处</div></div>
+          <div class="ao"><a class="btn btn-ghost btn-sm" href="evidence.html">预览</a><button class="btn btn-amber btn-sm" onclick="attDl(this)">下载</button></div>
+        </div>
+        <div class="att">
+          <span class="fi">📦</span>
+          <div style="min-width:0"><b>文创周边-实物实拍.zip</b><div class="am">36.2MB · 14 张实拍图</div></div>
+          <div class="ao"><button class="btn btn-ghost btn-sm" onclick="zipPreview(this)">预览</button><button class="btn btn-amber btn-sm" onclick="attDl(this)">下载</button></div>
+        </div>
+        <div class="att">
+          <span class="fi">🏆</span>
+          <div style="min-width:0"><b>红点奖参赛作品集.pdf <span class="tag tag-amber" style="margin-left:6px">待核实</span></b><div class="am">8.1MB · 个人贡献范围需候选人补充获奖名单</div></div>
+          <div class="ao"><button class="btn btn-ghost btn-sm" onclick="askSupply(this)">发起补充</button><button class="btn btn-amber btn-sm" onclick="attDl(this)">下载</button></div>
+        </div>
+        <div style="font-size:12px;color:var(--gray-l);margin-top:6px">附件为候选人提交的原始材料，仅用于本次招聘评估；解析字段与原件不一致时，以原件为准。</div>
+      </div>
+    </div>
+
+    <!-- ===== 跟进记录 ===== -->
+    <div data-tabpane="follow" style="display:none">
+      <div class="subtabs">
+        <button class="sub-btn on" onclick="subTab(this,'fsub','hist')">跟进历史</button>
+        <button class="sub-btn" onclick="subTab(this,'fsub','fav')">跟进收藏记录</button>
+        <div class="sub-acts">
+          <span class="ic2" title="收藏当前跟进" onclick="favFollow(this)">☆</span>
+          <span class="ic2" title="导出" onclick="exportFollow()">⬆</span>
+          <span class="ic2" title="编辑" onclick="editFollowTab()">✎</span>
+        </div>
+      </div>
+
+      <div data-grp="fsub" data-subpane="hist">
+        <div class="sec"><h3>跟进消息</h3></div>
+        <div class="frow">
+          <span class="flbl">跟进人员：</span>
+          <select class="f-select" onchange="followWho(this)">
+            <option>韩女士</option>
+            <option>HRBP 李总</option>
+            <option>设计主管 刘总</option>
+          </select>
+          <span class="flbl" style="margin-left:22px">跟进时间：</span><b class="fval num">2026年12月1日</b>
+          <span class="flbl" style="margin-left:22px">跟进备注：</span><b class="fval">无</b>
+          <a class="lnk" style="margin-left:12px" onclick="editNote(this)">编辑</a>
+        </div>
+
+        <div class="dsh"></div>
+        <div class="sec"><h3>跟进状态</h3></div>
+        <div class="frow">
+          <span class="flbl">筛选情况：</span>
+          <select class="f-select" onchange="filterState(this)">
+            <option>初筛通过</option>
+            <option>未筛选</option>
+            <option>复筛通过</option>
+            <option>已淘汰</option>
+          </select>
+          <span class="flbl" style="margin-left:22px">面试情况：</span>
+          <select class="f-select" onchange="intvState(this)">
+            <option>待面试</option>
+            <option>已面试</option>
+            <option>面试取消</option>
+          </select>
+          <span class="flbl" style="margin-left:22px">面试状态：</span><b class="fval">复试未开始</b>
+          <span class="flbl" style="margin-left:22px">面试时间：</span><b class="fval">待安排</b>
+        </div>
+
+        <div class="dsh"></div>
+        <div class="sec"><h3>跟进记录</h3><span class="more">当前阶段：跟进中</span></div>
+        <div class="fsteps">
+          <div class="fstep done" data-t="简历筛选" onclick="fstepGo(this)">简历筛选</div>
+          <div class="fstep cur" data-t="跟进中" onclick="fstepGo(this)">跟进中</div>
+          <div class="fstep" data-t="面试邀约" onclick="fstepGo(this)">面试邀约</div>
+          <div class="fstep" data-t="待邀约" onclick="fstepGo(this)">待邀约</div>
+          <div class="fstep" data-t="初步面试" onclick="fstepGo(this)">初步面试</div>
+          <div class="fstep" data-t="主管面试" onclick="fstepGo(this)">主管面试</div>
+          <div class="fstep" data-t="录取发放" onclick="fstepGo(this)">录取发放</div>
+        </div>
+
+        <div style="font-size:12.5px;color:var(--gray-l);margin:2px 0 12px">跟进信息记录</div>
+        <div class="tl">
+          <div class="ev on">
+            <div class="ftev">
+              <div>
+                <div class="t num">2026年11月15日 09:12</div>
+                <div class="h">筛选简历</div>
+                <div class="m">跟进人：HR 韩女士</div>
+              </div>
+              <div><span class="lbl">流程备注：</span><br><span class="notecard">该候选人非常优秀，简历与承星科技该岗位 HC 的需求重合度极高：5 年品牌与视觉经验、作品集含 2 个企业落地项目。建议上级部门尽快发起面试流程。</span></div>
+            </div>
+          </div>
+          <div class="ev">
+            <div class="ftev">
+              <div>
+                <div class="t num">2026年11月18日 16:44</div>
+                <div class="h">简历通过</div>
+                <div class="m">跟进人：HR 韩女士 / HRBP 李总 / 设计主管 刘总</div>
+              </div>
+              <div><span class="lbl">流程备注：</span><b class="fval" style="font-size:13px">无</b></div>
+            </div>
+          </div>
+          <div class="ev">
+            <div class="ftev">
+              <div>
+                <div class="t num">2026年11月24日 10:20</div>
+                <div class="h">预约面试</div>
+                <div class="m">跟进人：HR 韩女士 / HRBP 李总 / 设计主管 刘总</div>
+              </div>
+              <div><span class="lbl">流程备注：</span><b class="fval" style="font-size:13px">无</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="botrow">
+          <button class="btn btn-pri btn-sm" onclick="actTransfer()">转交筛选</button>
+          <button class="btn btn-pri btn-sm" onclick="actInvite()">面试邀请</button>
+          <button class="btn btn-danger btn-sm" onclick="actReject()">淘汰简历</button>
+          <button class="btn btn-pri btn-sm" onclick="actNext()">下次跟进</button>
+          <button class="btn btn-pri btn-sm" style="margin-left:auto" onclick="actPlan()">添加跟进计划</button>
+        </div>
+      </div>
+
+      <div data-grp="fsub" data-subpane="fav" style="display:none">
+        <div class="sec"><h3>跟进收藏记录（2）</h3><span class="more">收藏的跟进节点与备注</span></div>
+        <div class="tl">
+          <div class="ev on">
+            <div class="ftev">
+              <div>
+                <div class="t num">2026年11月15日 09:12 · 收藏人：韩女士</div>
+                <div class="h">筛选简历 · 初筛评语</div>
+                <div class="m">跟进人：HR 韩女士</div>
+              </div>
+              <div><span class="notecard">该候选人非常优秀，简历与岗位 HC 需求重合度极高，建议尽快发起面试流程。</span></div>
+            </div>
+          </div>
+          <div class="ev">
+            <div class="ftev">
+              <div>
+                <div class="t num">2026年11月24日 10:20 · 收藏人：HRBP 李总</div>
+                <div class="h">预约面试 · 沟通要点</div>
+                <div class="m">跟进人：HR 韩女士 / HRBP 李总</div>
+              </div>
+              <div><span class="notecard">候选人确认期望薪资 18k–25k、最快两周到岗；初面重点追问品牌规范类经验深度与红点奖个人贡献。</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="manageFav()">管理收藏</button></div>
+      </div>
+    </div>
+
+    <!-- ===== 聊天记录 ===== -->
+    <div data-tabpane="chat" style="display:none">
+      <div class="sec"><h3>全部聊天记录</h3>
+        <span class="more">
+          <span class="ic2" title="收藏筛选" onclick="chatFavFilter(this)">☆</span>
+          <span class="ic2" title="导出" onclick="chatExport()">⬆</span>
+          <span class="ic2" title="备注" onclick="chatNote()">✎</span>
+        </span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn btn-pri btn-sm" onclick="chatAll()">全选记录</button>
+        <div class="f-select" id="chatFilterSel" onclick="openChatFilter(event)">筛选 ▾</div>
+        <div class="batchbar" id="chatBatch">已选 <span id="chatSelN">0</span> 条
+          <button class="btn btn-amber btn-sm" onclick="batchFwd()">批量转发</button>
+          <button class="btn btn-ghost btn-sm" onclick="batchClear()">批量清空</button>
+          <a class="lnk" onclick="clearChatSel()">取消选择</a>
+        </div>
+      </div>
+      <div class="tbw">
+        <table class="tb chat-tb" id="chatTb">
+          <thead>
+            <tr>
+              <th style="width:38px"><input type="checkbox" class="chk" id="chatAllChk" onchange="chatAll()" aria-label="全选"></th>
+              <th style="width:38px">收藏</th>
+              <th>对话时间</th>
+              <th>跟进状态</th>
+              <th>跟进人</th>
+              <th>聊天详情</th>
+              <th>转发操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-st="简历筛选">
+              <td><input type="checkbox" class="chk" onchange="chkOne(this)"></td>
+              <td><span class="star" onclick="star(this)" title="收藏此条记录">☆</span></td>
+              <td class="num">2026年11月24日 10:20:31</td>
+              <td>简历筛选</td>
+              <td>HR 韩女士 / HRBP 李总</td>
+              <td><a class="lnk" onclick="chatDetail(this)">对话详情</a></td>
+              <td><a class="lnk" onclick="chatFwd(this)">转发</a></td>
+            </tr>
+            <tr data-st="简历评估">
+              <td><input type="checkbox" class="chk" onchange="chkOne(this)"></td>
+              <td><span class="star" onclick="star(this)" title="收藏此条记录">☆</span></td>
+              <td class="num">2026年11月20日 14:05:22</td>
+              <td>简历评估</td>
+              <td>HR 韩女士 / 设计主管 刘总</td>
+              <td><a class="lnk" onclick="chatDetail(this)">对话详情</a></td>
+              <td><a class="lnk" onclick="chatFwd(this)">转发</a></td>
+            </tr>
+            <tr data-st="简历筛选">
+              <td><input type="checkbox" class="chk" onchange="chkOne(this)"></td>
+              <td><span class="star on" onclick="star(this)" title="已收藏，点击取消">★</span></td>
+              <td class="num">2026年11月18日 16:19:16</td>
+              <td>简历筛选</td>
+              <td>韩女士</td>
+              <td><a class="lnk" onclick="chatDetail(this)">对话详情</a></td>
+              <td><a class="lnk" onclick="chatFwd(this)">转发</a></td>
+            </tr>
+            <tr data-st="简历评估">
+              <td><input type="checkbox" class="chk" onchange="chkOne(this)"></td>
+              <td><span class="star" onclick="star(this)" title="收藏此条记录">☆</span></td>
+              <td class="num">2026年11月15日 09:11:55</td>
+              <td>简历评估</td>
+              <td>设计主管 刘总</td>
+              <td><a class="lnk" onclick="chatDetail(this)">对话详情</a></td>
+              <td><a class="lnk" onclick="chatFwd(this)">转发</a></td>
+            </tr>
+            <tr data-st="简历评估">
+              <td><input type="checkbox" class="chk" onchange="chkOne(this)"></td>
+              <td><span class="star" onclick="star(this)" title="收藏此条记录">☆</span></td>
+              <td class="num">2026年11月14日 12:10:10</td>
+              <td>简历评估</td>
+              <td>HRBP 李总</td>
+              <td><a class="lnk" onclick="chatDetail(this)">对话详情</a></td>
+              <td><a class="lnk" onclick="chatFwd(this)">转发</a></td>
+            </tr>
+            <tr data-st="简历筛选">
+              <td><input type="checkbox" class="chk" onchange="chkOne(this)"></td>
+              <td><span class="star" onclick="star(this)" title="收藏此条记录">☆</span></td>
+              <td class="num">2026年11月13日 20:41:09</td>
+              <td>简历筛选</td>
+              <td>韩女士</td>
+              <td><a class="lnk" onclick="chatDetail(this)">对话详情</a></td>
+              <td><a class="lnk" onclick="chatFwd(this)">转发</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="botrow">
+        <button class="btn btn-pri btn-sm" onclick="dlChat()">下载</button>
+        <button class="btn btn-pri btn-sm" onclick="fwdAll()">转发</button>
+        <button class="btn btn-pri btn-sm" onclick="clearAll()">清空</button>
+        <div class="pager">
+          <button class="pg-btn" onclick="pgGo(this,'上一页')">‹</button>
+          <button class="pg-btn on" onclick="pgGo(this,'第 1 页')">1</button>
+          <button class="pg-btn" onclick="pgGo(this,'第 2 页')">2</button>
+          <button class="pg-btn" onclick="pgGo(this,'第 3 页')">3</button>
+          <span class="pg-btn gap">…</span>
+          <button class="pg-btn" onclick="pgGo(this,'第 14 页')">14</button>
+          <button class="pg-btn" onclick="pgGo(this,'下一页')">›</button>
+          <select class="f-select" onchange="pgSize(this)">
+            <option>06条/页</option>
+            <option>12条/页</option>
+            <option>24条/页</option>
+          </select>
+          <span>前往</span><input class="goto" id="pgGoto" placeholder="1" onkeydown="if(event.key==='Enter')gotoPg()">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HR评价 ===== -->
+    <div data-tabpane="hr" style="display:none">
+      <div class="sec"><h3>评审意见（3）</h3><span class="more">保留各方独立意见，不做加权总分</span></div>
+
+      <div class="ritem">
+        <div class="rh"><span class="ava ava-s ava-1">韩</span><b>韩女士 · HR 负责人</b><span class="tag tag-green">初筛通过</span><span class="rl num">初筛 · 2026-11-15 09:12</span></div>
+        <div class="rb">5 个项目中 2 个为企业实际落地项目，材料完整度高于同批候选人；自媒体运营体现独立交付能力。建议进入业务评审，重点确认品牌规范类经验深度。</div>
+        <div class="rc"><span class="lbl">引用证据：</span><a class="ev-link" href="evidence.html">品牌视觉升级 · 手册第 15–24 页</a><a class="ev-link" href="evidence.html">自媒体后台数据截图</a></div>
+      </div>
+
+      <div class="ritem">
+        <div class="rh"><span class="ava ava-s ava-4">李</span><b>李一明 · 业务负责人（设计中心总监）</b><span class="tag tag-info">建议进入专业评审</span><span class="rl num">业务评审 · 2026-11-24 16:05</span></div>
+        <div class="rb">品牌主视觉与规范延展与我们当前业务匹配度高，落地实拍材料可信。存疑两点：动态视觉作品缺失；红点奖项目中个人贡献范围不清晰，需专业面试追问。</div>
+        <div class="rc"><span class="lbl">引用证据：</span><a class="ev-link" href="evidence.html">PDF 第 12 页 品牌主视觉</a><a class="ev-link" href="evidence.html">应用实拍 图 3</a><span style="color:var(--amber-deep);white-space:nowrap">待追问：动效能力、竞赛个人贡献</span></div>
+      </div>
+
+      <div class="ritem">
+        <div class="rh"><span class="ava ava-s ava-2">陈</span><b>陈建宏 · 专业面试官（资深设计专家）</b><span class="tag tag-gray">待评审</span><span class="rl">专业面试 · 未开始</span></div>
+        <div class="rb" style="color:var(--gray-l)">尚未提交评审意见。评审任务已于 2026-11-25 分配，建议围绕视觉规范构建与项目执行落地两项能力查看原始作品。</div>
+        <div class="rc"><button class="btn btn-ghost btn-sm" onclick="urgeReview(this)">催办评审</button><a class="btn btn-ghost btn-sm" href="review.html">进入评审工作台</a></div>
+      </div>
+
+      <div class="botrow">
+        <button class="btn btn-pri" onclick="startReview()">发起评审</button>
+        <a class="btn btn-ghost" href="decision.html">查看决策汇总</a>
+        <a class="btn btn-ghost" style="margin-left:auto" href="aireport.html">查看解析报告</a>
+      </div>
+    </div>
+
+    <!-- ===== 作品案例 ===== -->
+    <div data-tabpane="works" style="display:none">
+      <div class="sec"><h3>作品与成果案例（5）</h3><span class="more"><a href="outcomes.html">进入成果评估 ›</a></span></div>
+
+      <div class="witem">
+        <div class="wt"><b>某品牌视觉升级</b><span class="tag">企业工作项目</span><span class="tag tag-gray">团队协作</span><span class="tag tag-green">已落地有成效</span></div>
+        <div class="wd">企业品牌视觉整体升级，负责品牌标识延展与视觉规范手册（第 15–24 页），成果已应用于线上线下物料。</div>
+        <div class="wa"><a class="btn btn-ghost btn-sm" href="evidence.html">证据定位</a><a class="btn btn-amber btn-sm" href="aireport.html">AI 解析报告</a><span class="wm">PDF 50 页 · 截图 6 张</span></div>
+      </div>
+
+      <div class="witem">
+        <div class="wt"><b>文创周边视觉延展</b><span class="tag">个人商业实践</span><span class="tag tag-gray">独立完成</span><span class="tag tag-green">已落地有成效</span></div>
+        <div class="wd">为品牌客户完成文创周边系列视觉延展，覆盖包装与陈列物料，已实际投产销售。</div>
+        <div class="wa"><a class="btn btn-ghost btn-sm" href="evidence.html">证据定位</a><a class="btn btn-amber btn-sm" href="aireport.html">AI 解析报告</a><span class="wm">实物照片 14 张</span></div>
+      </div>
+
+      <div class="witem">
+        <div class="wt"><b>自媒体运营 · 2.3 万粉</b><span class="tag">个人商业实践</span><span class="tag tag-gray">独立完成</span><span class="tag tag-green">已解析</span></div>
+        <div class="wd">独立运营设计类账号，负责选题、封面视觉与内容排版，10 个月沉淀 2.3 万粉丝与 3 次品牌合作。</div>
+        <div class="wa"><a class="btn btn-ghost btn-sm" href="evidence.html">证据定位</a><a class="btn btn-amber btn-sm" href="aireport.html">AI 解析报告</a><span class="wm">后台数据截图 · 封面合集</span></div>
+      </div>
+
+      <div class="witem">
+        <div class="wt"><b>红点奖参赛作品集</b><span class="tag">竞赛与获奖作品</span><span class="tag tag-gray">团队协作</span><span class="tag tag-amber">待核实</span></div>
+        <div class="wd">参与 2025 红点设计概念奖参赛包，负责展板视觉与作品呈现，个人贡献范围需核实。</div>
+        <div class="wa"><a class="btn btn-ghost btn-sm" href="evidence.html">证据定位</a><button class="btn btn-ghost btn-sm" onclick="askSupply(this)">发起补充</button><span class="wm">获奖证书待验证</span></div>
+      </div>
+
+      <div class="witem">
+        <div class="wt"><b>品牌概念设计（课程）</b><span class="tag">课程与概念作品</span><span class="tag tag-gray">独立完成</span><span class="tag tag-info">概念练习</span></div>
+        <div class="wd">课程阶段的完整品牌概念项目，含调研、视觉系统与提案，未投入实际商业使用。</div>
+        <div class="wa"><a class="btn btn-ghost btn-sm" href="evidence.html">证据定位</a><button class="btn btn-amber btn-sm" onclick="startParse(this)">发起解析</button><span class="wm">概念提案 · 未落地</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== 右 panel（200px）：其他候选人 ==================== -->
+  <div class="panel p-r">
+    <div class="sec"><h3>其他候选人</h3><span class="more" style="cursor:pointer">🔍</span></div>
+    <div class="f-input"><span style="color:var(--gray-l)">🔍</span><input id="ocQ" placeholder="搜索姓名" autocomplete="off" oninput="filterOc()"></div>
+    <div class="f-select" id="ocSel" onclick="openOcMenu(event)">推荐候选人 ▾</div>
+    <div id="ocList">
+      <div class="oc-row" data-nm="王雨桐" data-st="待定" data-fav="1" onclick="ocGo('王雨桐')"><span class="ava ava-s ava-2">王</span><div class="oc-t"><b>王雨桐</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-amber">待定</span></div></div>
+      <div class="oc-row" data-nm="陈思远" data-st="已筛选" data-fav="0" onclick="ocGo('陈思远')"><span class="ava ava-s ava-3">陈</span><div class="oc-t"><b>陈思远</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-info">已筛选</span></div></div>
+      <div class="oc-row" data-nm="刘可欣" data-st="跟进" data-fav="1" onclick="ocGo('刘可欣')"><span class="ava ava-s ava-4">刘</span><div class="oc-t"><b>刘可欣</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-green">跟进</span></div></div>
+      <div class="oc-row" data-nm="赵一凡" data-st="待定" data-fav="0" onclick="ocGo('赵一凡')"><span class="ava ava-s ava-5">赵</span><div class="oc-t"><b>赵一凡</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-amber">待定</span></div></div>
+      <div class="oc-row" data-nm="李承宇" data-st="已筛选" data-fav="0" onclick="ocGo('李承宇')"><span class="ava ava-s ava-1">李</span><div class="oc-t"><b>李承宇</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-info">已筛选</span></div></div>
+      <div class="oc-row" data-nm="沈亦白" data-st="跟进" data-fav="0" onclick="ocGo('沈亦白')"><span class="ava ava-s ava-2">沈</span><div class="oc-t"><b>沈亦白</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-green">跟进</span></div></div>
+      <div class="oc-row" data-nm="林知远" data-st="淘汰" data-fav="0" onclick="ocGo('林知远')"><span class="ava ava-s ava-3">林</span><div class="oc-t"><b>林知远</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-red">淘汰</span></div></div>
+      <div class="oc-row" data-nm="周雨眠" data-st="淘汰" data-fav="0" onclick="ocGo('周雨眠')"><span class="ava ava-s ava-4">周</span><div class="oc-t"><b>周雨眠</b><span class="line">3年工龄 · UX设计</span><span class="tag tag-red">淘汰</span></div></div>
+    </div>
+    <div class="foot"><a class="lnk" href="candidates.html">查看全部候选人 ›</a></div>
+  </div>
+
+</div>
+
+</div></div></div>
+
+<!-- 简历状态下拉（自制 .menu） -->
+<div class="menu" id="rsMenu" data-static>
+  <a onclick="pickRs(this)">简历通过</a>
+  <a onclick="pickRs(this)">简历淘汰</a>
+  <a onclick="pickRs(this)">储备待定</a>
+  <a onclick="pickRs(this)">正在跟进</a>
+</div>
+
+<!-- 聊天记录筛选下拉 -->
+<div class="menu" id="chatFilterMenu" data-static>
+  <a onclick="pickChatFilter(this)">全部</a>
+  <a onclick="pickChatFilter(this)">简历筛选</a>
+  <a onclick="pickChatFilter(this)">简历评估</a>
+</div>
+
+<!-- 右栏其他候选人下拉 -->
+<div class="menu" id="ocMenu" data-static>
+  <a onclick="pickOc(this)">推荐候选人</a>
+  <a onclick="pickOc(this)">我的收藏</a>
+  <a onclick="pickOc(this)">历史跟进</a>
+</div>
+
+<!-- 简历原件查看器（保留现有功能） -->
+<div class="modal" id="resumeModal" style="width:720px">
+  <div class="hd"><h3>简历原件 · 张一可.pdf（2 页 · 486KB）</h3><span style="font-size:11.5px;color:var(--gray-l);margin-left:12px">候选人提交 · 原件只读</span><span class="x" onclick="CX.closeModal('resumeModal')">✕</span></div>
+  <div class="bd">
+    <div class="pdf" style="max-height:52vh;overflow-y:auto">
+      <div class="pg" style="height:230px;flex-direction:column;gap:8px;align-items:flex-start;padding:18px 22px">
+        <div style="font-size:15px;font-weight:800;color:var(--deep)">张一可 · 视觉设计师</div>
+        <div style="font-size:11px;color:var(--gray)">138****2076 · 547953519@gmail.com · 北京 · 硕士 · 6 年经验</div>
+        <div style="width:100%;height:1px;background:var(--line);margin:6px 0"></div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink)">工作经历</div>
+        <div style="font-size:11px;color:var(--gray);line-height:1.7">杨帆科技 · UX 高级设计师（2023.06–2025.09）<br>负责品牌视觉升级与产品推广物料设计，主导视觉规范手册编写…<br>星野文化传媒 · 视觉设计师（2020.07–2023.05）<br>承担线下活动主视觉与延展物料设计，累计交付 30+ 场活动视觉方案…</div>
+        <div class="no">第 1 页</div>
+      </div>
+      <div class="pg" style="height:230px;flex-direction:column;gap:8px;align-items:flex-start;padding:18px 22px">
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink)">项目经历 · 技能 · 作品链接</div>
+        <div style="font-size:11px;color:var(--gray);line-height:1.7">某品牌视觉升级（2025.03–2025.09）：视觉规范手册与物料延展<br>自媒体设计账号（2024.01–至今）：10 个月 2.3 万粉<br>作品：zhangyike.design · Behance/站酷主页 · 红点奖参赛作品集<br>技能：Figma / PS / AI / AE / 品牌系统设计</div>
+        <div class="no">第 2 页</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--gray-l);margin-top:10px">原件为候选人提交并授权的材料，访问已记录；解析字段与原件不一致时，以原件为准并支持人工修正。</div>
+  </div>
+  <div class="ft"><button class="btn btn-ghost" onclick="CX.closeModal('resumeModal')">关闭</button><button class="btn btn-ghost" onclick="dlOriginal()">下载原件</button><a class="btn btn-pri" href="evidence.html" style="color:var(--deep)">查看成果材料</a></div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script>
+/* ===== 自制下拉菜单通用定位（静态 .menu） ===== */
+function openMenuAt(id, triggerEl){
+  var m = document.getElementById(id);
+  var r = triggerEl.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px';
+  m.style.left = r.left + 'px';
+  document.querySelectorAll('.menu[data-static]').forEach(function(x){ if(x !== m) x.classList.remove('show'); });
+  m.classList.toggle('show');
+}
+/* ===== 简历状态下拉 ===== */
+function openRsMenu(e){ openMenuAt('rsMenu', e.currentTarget); }
+function pickRs(el){
+  var v = el.textContent.trim();
+  document.getElementById('rsSel').textContent = v + ' ▾';
+  document.getElementById('rsMenu').classList.remove('show');
+  rsApply(v);
+}
+/* ===== 聊天记录筛选下拉 ===== */
+function openChatFilter(e){ openMenuAt('chatFilterMenu', e.currentTarget); }
+function pickChatFilter(el){
+  var v = el.textContent.trim();
+  document.getElementById('chatFilterMenu').classList.remove('show');
+  var n = 0;
+  document.querySelectorAll('#chatTb tbody tr').forEach(function(r){
+    var ok = (v === '全部' || r.dataset.st === v);
+    r.style.display = ok ? '' : 'none';
+    if(ok) n++;
+  });
+  document.getElementById('chatFilterSel').textContent = (v === '全部' ? '筛选' : v) + ' ▾';
+  updBatch();
+  CX.toast('聊天记录已筛选：' + v + '（' + n + ' 条）');
+}
+/* ===== 聊天记录：全选 / 勾选 / 批量条 ===== */
+function chatAll(){
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#chatTb tbody input.chk'));
+  var visible = boxes.filter(function(b){ return b.closest('tr').style.display !== 'none'; });
+  var all = visible.length && visible.every(function(b){ return b.checked; });
+  boxes.forEach(function(b){ b.checked = !all; });
+  var h = document.getElementById('chatAllChk');
+  if(h) h.checked = !all;
+  updBatch();
+  CX.toast(all ? '已取消全选' : '已全选 ' + visible.length + ' 条聊天记录');
+}
+function updBatch(){
+  var n = document.querySelectorAll('#chatTb tbody input.chk:checked').length;
+  var bar = document.getElementById('chatBatch');
+  bar.classList.toggle('show', n > 0);
+  document.getElementById('chatSelN').textContent = n;
+  var h = document.getElementById('chatAllChk');
+  if(h) h.checked = n > 0 && n === document.querySelectorAll('#chatTb tbody input.chk').length;
+}
+function chkOne(el){
+  updBatch();
+  var n = document.querySelectorAll('#chatTb tbody input.chk:checked').length;
+  CX.toast(el.checked ? '已选中该条聊天记录，当前共 ' + n + ' 条' : '已取消选中该条聊天记录');
+}
+function clearChatSel(){
+  document.querySelectorAll('#chatTb input.chk').forEach(function(b){ b.checked = false; });
+  updBatch();
+  CX.toast('已取消选择');
+}
+/* ===== 聊天记录：星标收藏 ===== */
+function star(el){
+  el.classList.toggle('on');
+  var on = el.classList.contains('on');
+  el.textContent = on ? '★' : '☆';
+  el.title = on ? '已收藏，点击取消' : '收藏此条记录';
+  starSync(el, on);
+}
+/* ===== 聊天记录：分页 ===== */
+function pgGo(el, label){
+  if(el.classList.contains('gap')) return;
+  pgStep(el, label);
+}
+function gotoPg(){
+  var v = document.getElementById('pgGoto').value.trim();
+  if(!v) return;
+  pgGoto(v);
+  document.getElementById('pgGoto').value = '';
+}
+/* ===== 子tab切换（在线简历/附件简历、跟进历史/收藏记录） ===== */
+function subTab(btn, grp, name){
+  var box = btn.closest('.subtabs');
+  box.querySelectorAll('.sub-btn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.querySelectorAll('[data-grp="' + grp + '"]').forEach(function(p){
+    p.style.display = (p.dataset.subpane === name) ? '' : 'none';
+  });
+}
+/* ===== 跟进记录：箭头步骤条 ===== */
+function fstepGo(el){
+  fstepApply(el);
+}
+/* ===== 右栏其他候选人：下拉 + 真过滤 ===== */
+function openOcMenu(e){ openMenuAt('ocMenu', e.currentTarget); }
+function pickOc(el){
+  var v = el.textContent.trim();
+  document.getElementById('ocSel').textContent = v + ' ▾';
+  document.getElementById('ocMenu').classList.remove('show');
+  var n = 0;
+  document.querySelectorAll('#ocList .oc-row').forEach(function(r){
+    var ok = v === '推荐候选人' ? true
+      : v === '我的收藏' ? r.dataset.fav === '1'
+      : (r.dataset.st === '跟进' || r.dataset.st === '已筛选');
+    r.style.display = ok ? '' : 'none';
+    if(ok) n++;
+  });
+  CX.toast('已切换为「' + v + '」：共 ' + n + ' 位候选人');
+}
+/* ===== 右栏搜索过滤 + 点击反馈 ===== */
+function filterOc(){
+  var q = (document.getElementById('ocQ').value || '').trim();
+  document.querySelectorAll('#ocList .oc-row').forEach(function(r){
+    r.style.display = (!q || r.dataset.nm.indexOf(q) > -1) ? '' : 'none';
+  });
+}
+function ocGo(nm){
+  ocGoReal(nm);
+}
+/* ===== 点击空白关闭静态下拉 ===== */
+document.addEventListener('click', function(e){
+  document.querySelectorAll('.menu[data-static]').forEach(function(m){
+    if(m.classList.contains('show') && !m.contains(e.target) && !e.target.closest('.f-select')) m.classList.remove('show');
+  });
+});
+</script>
+<!-- 真实交互引擎 + 候选人数据集（新增引用，不改 DOM 结构与样式） -->
+<script src="assets/flow.js"></script>
+<script src="assets/canddata.js"></script>
+<script>
+/* =====================================================================
+   canddetail 真实交互层（新增代码）
+   依赖：assets/flow.js（FLOW）· assets/canddata.js（CANDDATA）
+   约束：不改动 DOM 结构与样式，不改动已跑通逻辑；仅新增页内函数
+   ===================================================================== */
+
+/* ---------- 0 · 公共工具 ---------- */
+function cid() { return window.CANDDATA ? CANDDATA.idFromUrl() : 'zhang'; }
+function cd() { return (window.CANDDATA && CANDDATA.get(cid())) || {}; }
+function cdName() { return cd().name || '张一可'; }
+function cdPos() { return cd().pos || '高级视觉设计师'; }
+function cdHr() { return cd().hr || 'HR 韩女士'; }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function nowStr() { var d = new Date(); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function dayStr(off) { var d = new Date(Date.now() + (off || 0) * 864e5); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function slotOpts() {
+  var out = [];
+  for (var i = 1; i <= 3; i++) { var d = new Date(Date.now() + i * 864e5); var s = (d.getMonth() + 1) + '月' + d.getDate() + '日'; out.push(s + ' 10:00', s + ' 14:00', s + ' 16:30'); }
+  out.push('待定 · 由候选人自选'); return out;
+}
+function logAct(kind, detail) {
+  var o = { 操作: kind, 候选人: cdName(), 操作人: cdHr() };
+  for (var k in (detail || {})) o[k] = detail[k];
+  FLOW.note('cand:' + cid() + ':' + kind, o);
+}
+function tlAdd(title, meta) { FLOW.timelineAdd('.tl', { title: title, meta: meta }); }
+function act(title, meta, msg, kind) { tlAdd(title, meta); logAct(kind || 'action', { 事项: title, 详情: meta }); if (msg) CX.toast(msg); }
+function closeMenus() { document.querySelectorAll('.menu[data-static]').forEach(function (m) { m.classList.remove('show'); }); }
+function fvalAfter(row, label) {
+  if (!row) return null; var out = null;
+  Array.prototype.forEach.call(row.children, function (el, i, all) {
+    if (el.classList.contains('flbl') && el.textContent.trim() === label) out = all[i + 1] || null;
+  });
+  return out;
+}
+function setStatus(txt, cls) {
+  var sel = document.getElementById('rsSel'); if (sel) sel.textContent = txt + ' ▾';
+  var v = null;
+  document.querySelectorAll('.krow').forEach(function (el) { var k = el.querySelector('.k'); if (k && k.textContent.trim() === '评估状态') v = el.querySelector('.v'); });
+  if (v) { v.className = 'tag ' + (cls || 'tag-gray'); v.textContent = txt; }
+  var b = document.querySelector('.pstats > div:first-child b'); if (b) b.textContent = txt;
+}
+function bubble(who, txt, mine, time) {
+  return '<div style="display:flex;margin:0 0 12px;' + (mine ? 'justify-content:flex-end' : '') + '">'
+    + '<div style="max-width:80%;min-width:0">'
+    + '<div style="font-size:11.5px;color:var(--gray-l);margin-bottom:4px;' + (mine ? 'text-align:right' : '') + '">' + FLOW.esc(who) + (time ? ' · ' + FLOW.esc(time) : '') + '</div>'
+    + '<div style="background:' + (mine ? 'var(--amber)' : 'var(--line-2)') + ';border:1px solid var(--line);color:var(--deep);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.75">' + txt + '</div>'
+    + '</div></div>';
+}
+function kv(k, v) { return '<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px"><span style="flex:none;width:96px;color:var(--gray-l)">' + k + '</span><span style="color:var(--deep)">' + v + '</span></div>'; }
+
+var PEOPLE = [
+  { t: '李一明', d: '业务负责人 · 设计中心总监', r: '业务', cls: 'tag-info' },
+  { t: '陈建宏', d: '专业面试官 · 资深设计专家', r: '面试官', cls: 'tag-gray' },
+  { t: '刘总', d: '设计主管 · 用人部门', r: '用人部门', cls: 'tag-amber' },
+  { t: '李总', d: 'HRBP · 组织与编制', r: 'HRBP', cls: 'tag-info' },
+  { t: '韩女士', d: 'HR 负责人 · 本岗位跟进人', r: 'HR', cls: 'tag-green' }
+];
+
+/* ---------- A · 简历操作 ---------- */
+function actInvite() {
+  FLOW.modal({
+    title: '发送面试邀请 · ' + cdName(),
+    draft: 'cd-invite-' + cid(),
+    intro: '邀约将同时发送给候选人与全部面试官，候选人确认后简历进入「待面试」。',
+    fields: [
+      { key: 'time', label: '面试时间', type: 'select', options: slotOpts(), req: true },
+      { key: 'form', label: '面试形式', type: 'radio', options: ['视频面试', '线下面试', '电话面试'], value: '视频面试', req: true },
+      { key: 'who', label: '面试官', type: 'checks', options: PEOPLE.map(function (p) { return p.t; }), value: ['李一明', '陈建宏'], req: true, hint: '至少选择一位，系统将同步其日程' },
+      { key: 'note', label: '备注', type: 'textarea', ph: '补充说明（如作品集讲解时长、到场路线），随邀约一并发出' }
+    ],
+    okText: '发送邀约',
+    validate: function (v) { return v.who && v.who.length ? '' : '请至少选择一位面试官'; },
+    onOk: function (v) {
+      setStatus('待面试', 'tag-amber');
+      bumpM({ fu_done: 1 });   /* 指标联动：邀约 → 已跟进 +1 */
+      act('发送面试邀请 · ' + v.form, v.time + ' · 面试官 ' + v.who.join('/') + ' · ' + (v.note || '无备注'), '邀约已发送，候选人确认后进入待面试', 'invite');
+    }
+  });
+}
+function actCheckin() {
+  FLOW.modal({
+    title: '面试签到 · ' + cdName(),
+    draft: 'cd-checkin-' + cid(),
+    fields: [
+      { key: 'way', label: '签到方式', type: 'radio', options: ['前台扫码', '电话确认'], value: '前台扫码', req: true },
+      { key: 'time', label: '签到时间', type: 'text', value: nowStr(), req: true },
+      { key: 'note', label: '现场备注', type: 'textarea', ph: '如到场状态、携带材料、迟到说明' }
+    ],
+    okText: '确认签到',
+    onOk: function (v) {
+      setStatus('已面试', 'tag-green');
+      bumpM({ iv_done: 1, iv_un: -1 });   /* 指标联动：签到完成面试 → 已面试 +1、未面试 -1 */
+      act('面试签到 · ' + v.way, v.time + (v.note ? ' · ' + v.note : ''), '已签到，面试流程已同步至面试官', 'checkin');
+    }
+  });
+}
+function actResched() {
+  FLOW.modal({
+    title: '面试调整 · ' + cdName(),
+    draft: 'cd-resched-' + cid(),
+    intro: '改约将同步通知候选人与全部面试官，原时间自动释放。',
+    fields: [
+      { key: 'time', label: '新面试时间', type: 'select', options: slotOpts(), req: true },
+      { key: 'why', label: '调整原因', type: 'select', options: ['面试官日程冲突', '候选人申请改期', '会议室/设备调整', '材料待补充', '其他'], req: true },
+      { key: 'note', label: '补充说明', type: 'textarea', ph: '需同步给候选人与面试官的信息' }
+    ],
+    okText: '确认改约',
+    onOk: function (v) {
+      setStatus('待面试', 'tag-amber');
+      act('面试调整 → ' + v.time, '原因：' + v.why + (v.note ? ' · ' + v.note : ''), '面试已改约至 ' + v.time + '，候选人与面试官均已通知', 'resched');
+    }
+  });
+}
+function actCancel() {
+  FLOW.modal({
+    title: '面试取消 · ' + cdName(),
+    draft: 'cd-cancel-' + cid(),
+    intro: '取消后简历状态变为「已取消」，并通知候选人与全部面试官。',
+    danger: true, okText: '确认取消面试',
+    fields: [
+      { key: 'why', label: '取消原因', type: 'select', options: ['岗位关闭', '候选人放弃', '时间冲突', '其他'], req: true },
+      { key: 'note', label: '说明', type: 'textarea', req: true, ph: '必填：将写入跟进记录并同步人才库' }
+    ],
+    validate: function (v) { return v.note ? '' : '请填写取消说明'; },
+    onOk: function (v) {
+      setStatus('已取消', 'tag-gray');
+      bumpM({ sc_done: 1 });   /* 指标联动：终止（取消面试） → 已筛选 +1 */
+      act('面试取消 · ' + v.why, v.note + ' · ' + nowStr(), '面试已取消，已通知候选人与面试官', 'cancel');
+    }
+  });
+}
+function actPlan() {
+  FLOW.modal({
+    title: '添加跟进计划 · ' + cdName(),
+    draft: 'cd-plan-' + cid(),
+    fields: [
+      { key: 'date', label: '跟进日期', type: 'date', value: dayStr(3), req: true },
+      { key: 'item', label: '跟进事项', type: 'select', options: ['回访面试结果', '补充材料确认', '薪资与到岗沟通', 'offer 意向确认', '常规维护'], req: true },
+      { key: 'remind', label: '提醒方式', type: 'checks', options: ['站内消息', '邮件', '短信', '日历提醒'], value: ['站内消息', '日历提醒'], req: true },
+      { key: 'note', label: '计划说明', type: 'textarea', ph: '本次跟进要达成的结论' }
+    ],
+    okText: '创建计划',
+    validate: function (v) { return v.remind && v.remind.length ? '' : '请至少选择一种提醒方式'; },
+    onOk: function (v) {
+      FLOW.note('followups', { cand: cdName(), 日期: v.date, 事项: v.item, 提醒: v.remind.join('/'), 说明: v.note || '' });
+      act('跟进计划 · ' + v.item, v.date + ' · 提醒：' + v.remind.join('/') + (v.note ? ' · ' + v.note : ''), '跟进计划已创建：' + v.date + ' 提醒' + v.item, 'plan');
+    }
+  });
+}
+function openMoreMenu(e) {
+  var btn = e.currentTarget;
+  var m = document.getElementById('moreMenu');
+  if (!m) {
+    m = document.createElement('div');
+    m.className = 'menu'; m.id = 'moreMenu'; m.setAttribute('data-static', '');
+    m.innerHTML = '<a onclick="favCand()">☆ 收藏候选人</a><a onclick="movePool()">📥 移入人才库</a><a onclick="dlResume()">🖨 导出简历 PDF</a>';
+    document.body.appendChild(m);
+  }
+  setTimeout(function () { openMenuAt('moreMenu', btn); }, 0);
+}
+function movePool() {
+  FLOW.modal({
+    title: '移入人才库 · ' + cdName(),
+    draft: 'cd-pool-' + cid(),
+    intro: '候选人将进入人才库画像，授权数据保留 90 天，可随时再发现。',
+    fields: [
+      { key: 'pool', label: '人才库分类', type: 'select', options: ['高潜储备池', '设计岗位人才池', '产品岗位人才池', '校招储备', '离职回流'], value: '高潜储备池', req: true },
+      { key: 'tag', label: '人才标签', type: 'checks', options: ['高价值人才', '可继续评估', '需人工复核', '本地优先', '内推来源'], value: [cd().aiTag || '高价值人才'] },
+      { key: 'note', label: '入库说明', type: 'textarea', ph: '记录入库理由，供后续岗位再发现使用' }
+    ],
+    okText: '确认移入',
+    onOk: function (v) {
+      closeMenus();
+      act('移入人才库 · ' + v.pool, (v.tag || []).join('/') + ' · ' + (v.note || '无说明'), '已移入人才库 · 可在人才库查看', 'pool');
+    }
+  });
+}
+
+/* ---------- B · 简历详情 ---------- */
+function favKey() { return 'favs'; }
+function favCand(el) {
+  var nm = cdName();
+  var on = !FLOW.store.has(favKey(), nm);
+  FLOW.store.toggle(favKey(), nm);
+  var ic = document.querySelector('.sub-acts .ic2[title="收藏"]');
+  if (ic) { ic.textContent = on ? '★' : '☆'; ic.title = on ? '已收藏，点击取消' : '收藏'; }
+  var row = document.querySelector('#ocList .oc-row[data-nm="' + nm + '"]');
+  if (row) { row.dataset.fav = on ? '1' : '0'; if (window.filterOc) filterOc(); }
+  closeMenus();
+  logAct('fav', { 状态: on ? '收藏' : '取消收藏' });
+  CX.toast(on ? '已收藏候选人 ' + nm + '，可在右栏「我的收藏」中查看' : '已取消收藏 ' + nm);
+}
+function msgCand() {
+  var cs = (cd().chats || []).slice(0, 3);
+  var body = '<div class="sec"><h3>最近沟通</h3></div><div id="msgFlow">'
+    + (cs.length ? cs.map(function (c) { return bubble(c.who || cdHr(), FLOW.esc(c.sum), false, c.time); }).join('') : '<div class="lbl">暂无历史沟通记录</div>')
+    + '</div><div class="dsh"></div>'
+    + '<div class="field"><label>发送消息给 ' + FLOW.esc(cdName()) + '</label><textarea id="msgBox" placeholder="输入沟通内容，发送后写入聊天记录留痕"></textarea></div>';
+  FLOW.drawer({
+    title: '站内沟通 · ' + cdName(), width: 480, body: body,
+    foot: '<button class="btn btn-pri" onclick="sendMsg()">发送消息</button><button class="btn btn-ghost" onclick="CX.closeAll()">关闭</button>'
+  });
+}
+function sendMsg() {
+  var ta = document.getElementById('msgBox'); if (!ta) return;
+  var v = ta.value.trim(); if (!v) { CX.toast('请输入消息内容'); return; }
+  var flow = document.getElementById('msgFlow');
+  if (flow) flow.insertAdjacentHTML('beforeend', bubble(cdHr(), FLOW.esc(v), true, nowStr()));
+  ta.value = '';
+  FLOW.clearState('msgDraft');   /* 发送成功即清草稿 */
+  FLOW.note('chatSend:' + cid(), { 候选人: cdName(), 内容: v });
+  act('站内沟通 · 发送消息', v.slice(0, 40), '消息已发送，沟通记录已留痕', 'msg');
+}
+function fieldNote() {
+  var pf = Array.prototype.slice.call(document.querySelectorAll('[data-subpane="online"] .pf'));
+  var AI = ['期望职位：', '期望薪资：', '意向城市：', '期望行业：', '工作类型：'];
+  var body = '<div class="sec"><h3>字段来源</h3></div>'
+    + pf.map(function (el) {
+      var s = el.querySelector('span'), b = el.querySelector('b'); if (!s || !b) return '';
+      var lab = s.textContent.trim();
+      var src = AI.indexOf(lab) >= 0 ? '<span class="tag tag-amber">候选人填写</span>' : '<span class="tag tag-green">原件解析</span>';
+      return kv(lab.replace(/[:：]/g, ''), src + ' <span style="color:var(--gray)">' + FLOW.esc(b.textContent.trim()) + '</span>');
+    }).join('')
+    + '<div class="dsh"></div><div class="sec"><h3>留痕规则</h3></div>'
+    + '<div style="font-size:13px;color:var(--gray);line-height:1.9">'
+    + '① 在线简历字段由简历原件解析生成，与原件不一致时<b style="color:var(--deep)">以原件为准</b>；<br>'
+    + '② 人工修正需填写修正理由，系统记录修改人、修改时间与修改前后值；<br>'
+    + '③ 求职意向类字段由候选人自主填写，HR 侧只读，变更需候选人在候选人端确认；<br>'
+    + '④ 联系方式仅对招聘协作成员可见，每次查看写入访问日志。</div>'
+    + '<div style="margin-top:14px"><button class="btn btn-pri btn-sm" onclick="logFix()">登记一次人工修正</button></div>';
+  FLOW.drawer({ title: '在线简历字段说明', width: 480, body: body });
+}
+function logFix() {
+  FLOW.note('fix:' + cid(), { 候选人: cdName(), 说明: '人工修正申请已提交，待原件复核' });
+  act('人工修正登记', nowStr() + ' · ' + cdHr(), '修正记录已留痕，原件复核后生效', 'fix');
+  CX.closeAll();
+}
+function resumeText() {
+  var L = [];
+  L.push(cdName() + ' · ' + cdPos());
+  L.push('应聘部门：' + (cd().dept || '品牌设计中心') + ' · 简历来源：' + (cd().channel || '内推') + ' · 跟进 HR：' + cdHr());
+  L.push('导出时间：' + nowStr() + ' · 承星 HRM 候选人详情页');
+  L.push('');
+  L.push('【个人简介 / 求职意向】');
+  document.querySelectorAll('[data-subpane="online"] .pf').forEach(function (el) {
+    var s = el.querySelector('span'), b = el.querySelector('b');
+    if (s && b) L.push(s.textContent.trim() + b.textContent.trim());
+  });
+  L.push('');
+  L.push('【经历明细】');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-subpane="online"] .xitem'), function (x, i) {
+    var head = Array.prototype.slice.call(x.querySelectorAll('.xhead span')).map(function (s) { return s.textContent.replace(/\s+/g, ' ').trim(); }).join('　');
+    L.push((i + 1) + '. ' + head);
+    var d = x.querySelector('.xduty');
+    if (d) {
+      var em = d.querySelector('em'), xx = d.querySelector('.xx');
+      L.push('   ' + (em ? em.textContent.trim() : '') + (xx ? xx.textContent.replace(/\s+/g, ' ').trim() : ''));
+    }
+    L.push('');
+  });
+  L.push('【附件清单】');
+  document.querySelectorAll('.att').forEach(function (a) {
+    var b = a.querySelector('b'), m = a.querySelector('.am');
+    L.push('· ' + (b ? b.textContent.replace(/\s+/g, ' ').trim() : '') + ' — ' + (m ? m.textContent.trim() : ''));
+  });
+  return L.join('\n');
+}
+function resumeHtml() {
+  var h = '<h1>' + FLOW.esc(cdName()) + ' · ' + FLOW.esc(cdPos()) + '</h1>'
+    + '<div class="muted">应聘部门：' + FLOW.esc(cd().dept || '品牌设计中心') + ' · 简历来源：' + FLOW.esc(cd().channel || '内推') + ' · 跟进 HR：' + FLOW.esc(cdHr()) + ' · 导出：' + nowStr() + '</div>';
+  h += '<h2>个人简介 / 求职意向</h2><table>';
+  var pf = Array.prototype.slice.call(document.querySelectorAll('[data-subpane="online"] .pf'));
+  for (var i = 0; i < pf.length; i += 2) {
+    var a = pf[i].querySelector('span'), ab = pf[i].querySelector('b');
+    var b2 = pf[i + 1] ? pf[i + 1].querySelector('span') : null, bb = pf[i + 1] ? pf[i + 1].querySelector('b') : null;
+    h += '<tr><td style="width:120px" class="muted">' + (a ? FLOW.esc(a.textContent.trim()) : '') + '</td><td>' + (ab ? FLOW.esc(ab.textContent.trim()) : '') + '</td><td style="width:120px" class="muted">' + (b2 ? FLOW.esc(b2.textContent.trim()) : '') + '</td><td>' + (bb ? FLOW.esc(bb.textContent.trim()) : '') + '</td></tr>';
+  }
+  h += '</table>';
+  h += '<h2>经历明细</h2>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-subpane="online"] .xitem'), function (x, k) {
+    var head = Array.prototype.slice.call(x.querySelectorAll('.xhead span')).map(function (s) { return FLOW.esc(s.textContent.replace(/\s+/g, ' ').trim()); }).join('　');
+    var d = x.querySelector('.xduty .xx');
+    h += '<p><b>' + (k + 1) + '. ' + head + '</b><br><span class="muted">' + (d ? FLOW.esc(d.textContent.replace(/\s+/g, ' ').trim()) : '') + '</span></p>';
+  });
+  h += '<h2>附件清单</h2><table><tr><th>文件</th><th>说明</th></tr>';
+  document.querySelectorAll('.att').forEach(function (a) {
+    var b = a.querySelector('b'), m = a.querySelector('.am');
+    h += '<tr><td>' + (b ? FLOW.esc(b.textContent.replace(/\s+/g, ' ').trim()) : '') + '</td><td>' + (m ? FLOW.esc(m.textContent.trim()) : '') + '</td></tr>';
+  });
+  h += '</table><p class="muted">本件由承星 HRM 导出，原件与材料已获候选人授权，访问与导出行为均已留痕。</p>';
+  return h;
+}
+/* 真实 PDF 简历：当前候选人 .pf 字段 + 工作经历 + 项目经历 + 教育，A4 版式（flow.js pdf 内置样式 h1/h2/.kv/table/.tag/.foot） */
+var INTENT_LAB = { '期望职位': 1, '期望薪资': 1, '意向城市': 1, '工作类型': 1, '期望行业': 1 };
+function pfPairs() {
+  var out = [];
+  document.querySelectorAll('[data-subpane="online"] .pf').forEach(function (el) {
+    var s = el.querySelector('span'), b = el.querySelector('b');
+    if (s && b) out.push([s.textContent.trim().replace(/[:：]$/, ''), b.textContent.trim()]);
+  });
+  return out;
+}
+function resumePdfHtml() {
+  var r = cd(), E = FLOW.esc, pairs = pfPairs();
+  var intro = pairs.filter(function (p) { return !INTENT_LAB[p[0]]; });
+  var intent = pairs.filter(function (p) { return INTENT_LAB[p[0]]; });
+  var h = '<h1>' + E(cdName()) + ' · ' + E(cdPos()) + '</h1>'
+    + '<div class="sub">' + E(r.dept || '品牌设计中心') + ' · 应聘岗位：' + E(r.pos || cdPos()) + ' · 简历来源：' + E(r.channel || '内推') + ' · 跟进 HR：' + E(cdHr()) + '</div>';
+  h += '<h2>个人简介</h2><div class="kv">' + intro.map(function (p) { return '<div><span>' + E(p[0]) + '</span>' + E(p[1]) + '</div>'; }).join('') + '</div>';
+  h += '<h2>求职意向</h2><div class="kv">' + intent.map(function (p) { return '<div><span>' + E(p[0]) + '</span>' + E(p[1]) + '</div>'; }).join('') + '</div>';
+  h += '<h2>工作经历</h2><table><tr><th style="width:23%">工作时间</th><th style="width:22%">职务 / 单位</th><th>主要职责</th></tr>';
+  (r.exps || []).forEach(function (x) {
+    h += '<tr><td>' + E(x.time) + '</td><td>' + E(x.title) + '<br><span style="color:#8C8C8C">' + E(x.co) + '</span></td><td><ul>'
+      + (x.duties || []).map(function (d) { return '<li>' + E(d) + '</li>'; }).join('') + '</ul></td></tr>';
+  });
+  h += '</table>';
+  h += '<h2>项目经历</h2><table><tr><th style="width:26%">项目名称</th><th>内容与角色</th><th style="width:24%">标签 / 状态</th></tr>';
+  (r.projs || []).forEach(function (p) {
+    h += '<tr><td><b>' + E(p.n) + '</b></td><td>' + E(p.m) + '</td><td>'
+      + (p.t || []).map(function (t) { return '<span class="tag">' + E(t) + '</span>'; }).join('') + '<br>' + E(p.st || '') + '</td></tr>';
+  });
+  h += '</table>';
+  h += '<h2>教育背景</h2><div class="kv"><div><span>学历</span>' + E(r.edu || '—') + '</div><div><span>毕业时间</span>' + E(r.grad || '—') + '</div><div><span>开始工作时间</span>' + E(r.work || '—') + '</div></div>';
+  h += '<div class="foot">本简历由承星 HRM 候选人档案导出 · 材料已授权仅用于本次招聘评估 · 导出与访问行为已留痕 · 导出时间 ' + E(nowStr()) + '</div>';
+  return h;
+}
+function dlResume() {
+  FLOW.pdf(resumePdfHtml(), cdName() + '-' + cdPos() + '-简历.pdf');
+  logAct('resume-download', { 文件: cdName() + '-' + cdPos() + '-简历.pdf' });
+}
+function printResume() { FLOW.print(resumeHtml(), cdName() + ' · ' + cdPos() + ' 简历'); logAct('resume-print', { 方式: '打印 / 导出 PDF' }); closeMenus(); }
+/* 原件页文本 → 真实 PDF（内容取 resumeModal 原件页文本，不再产出 .txt 冒充） */
+function pgText(pg) {
+  var html = pg.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p)>/gi, '\n');
+  var tmp = document.createElement('div'); tmp.innerHTML = html;
+  return (tmp.textContent || '').split('\n').map(function (s) { return s.trim(); })
+    .filter(function (s) { return s && !/^第 \d+ 页$/.test(s); });
+}
+function dlOriginal() {
+  var pgs = Array.prototype.slice.call(document.querySelectorAll('#resumeModal .pg'));
+  var h = '<h1>' + FLOW.esc(cdName()) + ' · 简历原件</h1>'
+    + '<div class="sub">候选人提交并授权 · 原件只读 · 导出 ' + FLOW.esc(nowStr()) + ' · 承星 HRM</div>';
+  pgs.forEach(function (p, i) {
+    h += '<h2>原件第 ' + (i + 1) + ' 页</h2>' + pgText(p).map(function (s) { return '<p>' + FLOW.esc(s) + '</p>'; }).join('');
+  });
+  h += '<div class="foot">本 PDF 由简历原件查看器页面文本导出；原件含排版与图片时以候选人提交文件为准，解析字段与原件不一致时以原件为准。访问与导出行为均已留痕。</div>';
+  FLOW.pdf(h, cdName() + '-简历原件.pdf');
+  logAct('original-download', { 文件: cdName() + ' 简历原件.pdf', 审计: '已记录' });
+}
+function addFriend(btn) {
+  if (btn && btn.disabled) return;
+  FLOW.modal({
+    title: '添加好友 · ' + cdName(),
+    draft: 'cd-friend-' + cid(),
+    intro: '好友申请发送后，候选人确认即可站内直接沟通，申请内容一并留痕。',
+    fields: [{ key: 'msg', label: '申请附言', type: 'textarea', value: '您好，我是承星科技 HR，就「' + cdPos() + '」岗位与您进一步沟通。', ph: '附言将随好友申请发送给候选人' }],
+    okText: '发送申请',
+    onOk: function (v) {
+      FLOW.store.set('friend:' + cid(), { name: cdName(), at: nowStr(), msg: v.msg });
+      if (btn) { btn.textContent = '已申请'; btn.disabled = true; btn.style.opacity = '.55'; }
+      act('添加好友', '附言：' + (v.msg || '无') + ' · ' + nowStr(), '好友申请已发送，候选人确认后可站内沟通', 'friend');
+    }
+  });
+}
+function syncFriendBtn() {
+  var f = FLOW.store.get('friend:' + cid(), null); if (!f) return;
+  document.querySelectorAll('.botrow .btn').forEach(function (b) {
+    if (b.textContent.trim() === '添加好友') { b.textContent = '已申请'; b.disabled = true; b.style.opacity = '.55'; }
+  });
+}
+
+/* ---------- C · 附件简历 ---------- */
+function attName(btn) { var row = btn.closest('.att'); var b = row ? row.querySelector('b') : null; return b ? b.textContent.replace(/\s+/g, ' ').trim() : '附件'; }
+function attMeta(btn) { var row = btn.closest('.att'); var m = row ? row.querySelector('.am') : null; return m ? m.textContent.trim() : ''; }
+/* 附件下载：PDF/DOCX 类走 FLOW.pdf（内容=附件说明+清单）；图片包走真实 CSV 清单，文件名与类型一致，不再产出 .txt 冒充 */
+function attPdfHtml(nm, mt) {
+  var E = FLOW.esc;
+  var h = '<h1>附件材料 · ' + E(nm) + '</h1>'
+    + '<div class="sub">' + E(cdName()) + ' · ' + E(cdPos()) + ' · 导出 ' + E(nowStr()) + ' · 承星 HRM</div>';
+  h += '<h2>附件说明</h2><div class="kv"><div><span>文件</span>' + E(nm) + '</div><div><span>材料信息</span>' + E(mt) + '</div>'
+    + '<div><span>授权状态</span>候选人提交并授权 · 仅用于本次招聘评估</div><div><span>访问留痕</span>下载与预览均已记录</div></div>';
+  h += '<h2>附件清单（' + document.querySelectorAll('.att').length + '）</h2><table><tr><th style="width:42%">文件</th><th>说明</th></tr>';
+  document.querySelectorAll('.att').forEach(function (a) {
+    var b = a.querySelector('b'), m = a.querySelector('.am');
+    h += '<tr><td>' + E(b ? b.textContent.replace(/\s+/g, ' ').trim() : '') + '</td><td>' + E(m ? m.textContent.trim() : '') + '</td></tr>';
+  });
+  h += '</table>';
+  h += '<div class="foot">本 PDF 为附件说明与清单页；原件（含排版与图片）以候选人提交文件为准，解析字段与原件不一致时以原件为准。</div>';
+  return h;
+}
+function attDl(btn) {
+  var nm = attName(btn), mt = attMeta(btn);
+  var clean = nm.replace(/\s*(待核实|待补充)\s*$/, '');
+  var base = clean.replace(/\.(pdf|zip|docx?|txt)$/i, '');
+  if (/\.zip$/i.test(clean)) {
+    var caps = { 1: '门店陈列落地实拍', 2: '包装成品与工艺细节', 3: '展会现场应用延展' };
+    var rows = [];
+    for (var i = 1; i <= 14; i++) rows.push([i, caps[i] || ('实拍图 · 现场与应用延展'), caps[i] ? '已在线预览' : '原图 · 见压缩包']);
+    FLOW.csv(base + '-图片清单.csv', ['序号', '图片说明', '状态'], rows);
+  } else {
+    FLOW.pdf(attPdfHtml(clean, mt), base + '.pdf');
+  }
+  logAct('attach-download', { 文件: nm, 信息: mt });
+  tlAdd('下载附件 · ' + clean, mt + ' · 访问已留痕');
+}
+function zipPreview(btn) {
+  var nm = attName(btn), mt = attMeta(btn);
+  var caps = ['门店陈列落地实拍 · 图 1', '包装成品与工艺细节 · 图 2', '展会现场应用延展 · 图 3'];
+  var body = '<div class="sec"><h3>' + FLOW.esc(nm) + '</h3></div>'
+    + '<div style="font-size:12.5px;color:var(--gray-l);margin-bottom:12px">' + FLOW.esc(mt) + ' · 压缩包内共 14 张，以下为前 3 张实拍预览</div>'
+    + '<div class="pdf">' + caps.map(function (c, i) {
+      return '<div class="pg' + (i === 0 ? ' hl' : '') + '"><span style="font-size:22px">🖼</span><span>' + c + '</span><span class="no">图 ' + (i + 1) + ' / 14</span></div>';
+    }).join('') + '</div>'
+    + '<div class="dsh"></div>'
+    + '<div style="font-size:13px;color:var(--gray);line-height:1.9">压缩包由候选人提交并授权，在线预览仅展示前 3 张；全部原图与拍摄说明请下载原件查看。解析字段与原件不一致时，以原件为准。</div>';
+  FLOW.drawer({
+    title: '压缩包预览 · ' + nm, width: 480, body: body,
+    foot: '<button class="btn btn-pri" onclick="attDl(document.querySelectorAll(\'.att .btn-amber\')[2])">下载全部原图</button><button class="btn btn-ghost" onclick="CX.closeAll()">关闭</button>'
+  });
+  logAct('attach-preview', { 文件: nm, 预览: '前 3 张实拍' });
+}
+function askSupply(el) {
+  var att = el.closest('.att'), wi = el.closest('.witem');
+  var wb = wi ? wi.querySelector('.wt b') : null;
+  var obj = att ? attName(el) : (wb ? wb.textContent.replace(/\s+/g, ' ').trim() : cdName());
+  FLOW.modal({
+    title: '请求补充材料 · ' + obj,
+    draft: 'cd-supply-' + obj,
+    intro: '补充请求将发送至候选人端，并在跟进时间线留痕；候选人上传后自动关联到本条记录。',
+    fields: [
+      { key: 'type', label: '材料类型', type: 'checks', options: ['官方获奖名单', '业务方确认记录', '项目复盘文档', '原始源文件', '后台数据截图', '落地实拍图'], req: true },
+      { key: 'note', label: '说明', type: 'textarea', value: '请上传官方获奖名单或业务方确认记录，用于核实个人贡献范围。', ph: '向候选人说明需要补充什么、用于核实什么' }
+    ],
+    okText: '发送请求',
+    validate: function (v) { return v.type && v.type.length ? '' : '请至少选择一项材料类型'; },
+    onOk: function (v) {
+      var tags = wi ? wi.querySelectorAll('.wt .tag') : (att ? att.querySelectorAll('.tag') : []);
+      var tag = tags.length ? tags[tags.length - 1] : null;
+      if (tag) FLOW.tag(tag, '待补充', 'tag-amber');
+      act('请求补充材料 · ' + obj, v.type.join(' / ') + ' · ' + (v.note || ''), '补充请求已发送至候选人端', 'supply');
+    }
+  });
+}
+
+/* ---------- D · 跟进记录 ---------- */
+function followPane() { return document.querySelector('[data-grp="fsub"][data-subpane="hist"]'); }
+function favPane() { return document.querySelector('[data-grp="fsub"][data-subpane="fav"]'); }
+function followRows() {
+  var box = followPane(); if (!box) return [];
+  return Array.prototype.slice.call(box.querySelectorAll('.tl .ev')).map(function (ev) {
+    var t = ev.querySelector('.t'), h = ev.querySelector('.h'), m = ev.querySelector('.m'), n = ev.querySelector('.notecard') || ev.querySelector('.fval');
+    return { el: ev, time: t ? t.textContent.trim() : nowStr(), title: h ? h.textContent.trim() : '', who: m ? m.textContent.replace(/^跟进人：/, '').trim() : cdHr(), note: n ? n.textContent.trim() : '' };
+  });
+}
+function followWhoSel() { return document.querySelector('[data-subpane="hist"] .frow select.f-select'); }
+function mainFollowRow() { return followRows().filter(function (r) { return r.el.querySelector('.t'); })[0] || followRows()[0]; }
+function followWhoName() { var s = followWhoSel(); return s ? s.value : cdHr(); }
+function followWhoAt(i) { var s = followWhoSel(); return s ? (s.options[i] ? s.options[i].textContent.trim() : s.value) : followWhoName(); }
+function followWhoIdx(nm) {
+  var s = followWhoSel(), k = -1;
+  if (s) Array.prototype.forEach.call(s.options, function (o, i) {
+    if (k < 0 && (o.textContent.trim() === nm || o.textContent.indexOf(nm) >= 0)) k = i;
+  });
+  return k;
+}
+function followSel(i) { return document.querySelectorAll('[data-subpane="hist"] .frow select.f-select')[i]; }
+function followWho(sel) {
+  var who = sel.value;
+  var row = sel.closest('.frow');
+  var tEl = fvalAfter(row, '跟进时间：'), nEl = fvalAfter(row, '跟进备注：');
+  var fs = cd().follows || [];
+  var mine = fs.filter(function (f) { return (f.who || '').indexOf(who) >= 0; });
+  var rec = mine[0] || fs[0] || {};
+  if (tEl && rec.time) tEl.textContent = rec.time;
+  if (nEl) nEl.textContent = rec.note || '无';
+  logAct('follow-who', { 跟进人: who, 记录: rec.title || '该人暂无记录' });
+  CX.toast('跟进人员已切换为「' + who + '」，跟进消息已更新为 ' + (mine[0] ? '「' + mine[0].title + '」' : '该人最近一次跟进'));
+}
+function editNote(a) {
+  var row = a.closest('.frow'); var b = fvalAfter(row, '跟进备注：');
+  var cur = b ? b.textContent.trim() : ''; if (cur === '无') cur = '';
+  FLOW.modal({
+    title: '编辑跟进备注 · ' + cdName(),
+    draft: 'cd-note-' + cid(),
+    fields: [{ key: 'note', label: '跟进备注', type: 'textarea', value: cur, ph: '记录本次沟通结论，保存后同步至跟进时间线' }],
+    okText: '保存备注',
+    onOk: function (v) {
+      if (b) b.textContent = v.note || '无';
+      FLOW.store.set('fnote:' + cid(), { who: followWhoName(), text: v.note || '' });   /* 跟进备注编辑持久：刷新回显 */
+      act('更新跟进备注 · ' + followWhoName(), v.note || '（已清空） · ' + nowStr(), '跟进备注已保存并同步至跟进时间线', 'note');
+    }
+  });
+}
+function editFollowTab() {
+  var r = mainFollowRow(); if (!r || !r.title) { CX.toast('暂无可编辑的跟进记录'); return; }
+  var card = r.el.querySelector('.notecard'), fb = r.el.querySelector('.fval');
+  var cur = card ? card.textContent.trim() : (fb && fb.textContent.trim() !== '无' ? fb.textContent.trim() : '');
+  FLOW.modal({
+    title: '编辑跟进记录 · ' + r.title,
+    draft: 'cd-fnote-' + cid(),
+    intro: '修改内容将同步至流程时间线，并记录修改人与时间。',
+    fields: [{ key: 'note', label: '流程备注', type: 'textarea', value: cur, ph: '填写该节点的跟进结论' }],
+    okText: '保存修改',
+    onOk: function (v) {
+      if (card) card.textContent = v.note;
+      else if (fb) { var d = document.createElement('span'); d.className = 'notecard'; d.textContent = v.note; fb.parentNode.replaceChild(d, fb); }
+      FLOW.store.set('ftabnote:' + cid(), { title: r.title, text: v.note });   /* 跟进记录编辑持久：刷新回显 */
+      act('编辑跟进记录 · ' + r.title, v.note || '（已清空） · 修改人：' + cdHr(), '跟进记录已修改并同步至流程时间线', 'edit');
+    }
+  });
+}
+function filterState(sel) {
+  var v = sel.value;
+  var map = { '初筛通过': ['已筛选', 'tag-green'], '复筛通过': ['已筛选', 'tag-green'], '未筛选': ['待筛选', 'tag-gray'], '已淘汰': ['已淘汰', 'tag-red'] };
+  var m = map[v] || ['已筛选', 'tag-gray'];
+  setStatus(m[0], m[1]);
+  var iv = fvalAfter(sel.closest('.frow'), '面试状态：');
+  if (iv && v === '已淘汰') iv.textContent = '流程终止';
+  act('筛选情况 · ' + v, '跟进人：' + followWhoName() + ' · 简历状态同步为「' + m[0] + '」', '筛选情况已更新为「' + v + '」，流程记录已同步', 'filter');
+}
+function intvState(sel) {
+  var v = sel.value, row = sel.closest('.frow');
+  var st = fvalAfter(row, '面试状态：'), tm = fvalAfter(row, '面试时间：');
+  if (v === '待面试') { setStatus('待面试', 'tag-amber'); if (st) st.textContent = '待安排'; if (tm) tm.textContent = '待安排'; }
+  else if (v === '已面试') { setStatus('已面试', 'tag-green'); if (st) st.textContent = '已完成'; if (tm) tm.textContent = nowStr(); bumpM({ iv_done: 1, iv_un: -1 }); }   /* 指标联动：已面试 +1、未面试 -1 */
+  else { setStatus('已取消', 'tag-gray'); if (st) st.textContent = '已取消'; if (tm) tm.textContent = '已释放'; }
+  act('面试情况 · ' + v, '跟进人：' + followWhoName() + ' · 已同步候选人与面试官', '面试情况已更新为「' + v + '」，已通知候选人与面试官', 'intv');
+}
+function favFollow(el) {
+  var r = mainFollowRow();
+  if (!r || !r.title) { CX.toast('暂无可收藏的跟进记录'); return; }
+  var key = 'favFollows:' + cid();
+  var on = !FLOW.store.has(key, r.title);
+  FLOW.store.toggle(key, r.title);
+  if (el) { el.textContent = on ? '★' : '☆'; el.title = on ? '已收藏当前跟进，点击取消' : '收藏当前跟进'; }
+  if (on) addFavEntry(r); else removeFavEntry(r.title);
+  updFavCount();
+  logAct('fav-follow', { 记录: r.title, 状态: on ? '收藏' : '取消收藏' });
+  CX.toast(on ? '已收藏「' + r.title + '」，可在「跟进收藏记录」查看' : '已取消收藏「' + r.title + '」，记录仍保留在跟进历史中');
+}
+function addFavEntry(r) {
+  var box = favPane() && favPane().querySelector('.tl'); if (!box || !r.el) return;
+  var d = r.el.cloneNode(true); d.dataset.auto = '1';
+  var t = d.querySelector('.t'); if (t) t.textContent = r.time + ' · 收藏人：' + followWhoName();
+  box.insertBefore(d, box.firstChild);
+}
+function removeFavEntry(title) {
+  var box = favPane() && favPane().querySelector('.tl'); if (!box) return;
+  Array.prototype.slice.call(box.querySelectorAll('.ev')).forEach(function (ev) {
+    var h = ev.querySelector('.h');
+    if (ev.dataset.auto === '1' && h && h.textContent.trim().indexOf(title) === 0) ev.remove();
+  });
+}
+function updFavCount() {
+  var box = favPane(); if (!box) return;
+  var h = box.querySelector('.sec h3');
+  if (h) h.textContent = '跟进收藏记录（' + box.querySelectorAll('.tl .ev').length + '）';
+}
+function manageFav() {
+  var box = favPane(); var evs = box ? Array.prototype.slice.call(box.querySelectorAll('.tl .ev')) : [];
+  if (!evs.length) { CX.toast('暂无收藏的跟进记录'); return; }
+  FLOW.pick('管理跟进收藏', evs.map(function (ev, i) {
+    var h = ev.querySelector('.h'), t = ev.querySelector('.t');
+    return { t: h ? h.textContent.trim() : '未命名记录', d: t ? t.textContent.trim() : '', r: '已收藏', cls: 'tag-amber', v: i };
+  }), function (it) {
+    var ev = evs[it.v]; if (!ev) return;
+    var h = ev.querySelector('.h'), title = h ? h.textContent.trim() : '';
+    FLOW.store.toggle('favFollows:' + cid(), title.split(' · ')[0]);
+    ev.remove(); updFavCount();
+    logAct('fav-follow', { 记录: title, 状态: '取消收藏' });
+    CX.toast('已取消收藏「' + title + '」，记录仍保留在跟进历史中');
+  });
+}
+function exportFollow() {
+  var rows = followRows().filter(function (r) { return r.title; }).map(function (r) {
+    return [r.time, r.title, r.who || cdHr(), r.note && r.note !== '无' ? r.note : ''];
+  });
+  if (!rows.length) rows = (cd().follows || []).map(function (f) { return [f.time, f.title, f.who, f.note || '']; });
+  FLOW.csv('跟进记录.csv', ['时间', '事项', '跟进人', '备注'], rows);
+  logAct('export', { 文件: '跟进记录.csv', 条数: rows.length });
+}
+function actTransfer() {
+  FLOW.modal({
+    title: '转交筛选 · ' + cdName(),
+    draft: 'cd-transfer-' + cid(),
+    intro: '转交后由接收人完成专业筛选，原跟进人保留查看权限。',
+    fields: [
+      { key: 'to', label: '转交给', type: 'select', options: PEOPLE.map(function (p) { return p.t; }), value: '刘总', req: true },
+      { key: 'scope', label: '转交范围', type: 'radio', options: ['仅筛选', '筛选 + 面试安排', '全流程'], value: '仅筛选', req: true },
+      { key: 'note', label: '交接说明', type: 'textarea', ph: '需要对方重点判断的内容' }
+    ],
+    okText: '确认转交',
+    onOk: function (v) {
+      var s = followWhoSel(), k = followWhoIdx(v.to);
+      if (s && k >= 0) s.value = s.options[k].value;
+      var row = s && s.closest('.frow');
+      var nEl = fvalAfter(row, '跟进备注：'); if (nEl) nEl.textContent = '已转交 ' + v.to + ' · ' + v.scope;
+      act('转交筛选 → ' + v.to, v.scope + ' · ' + (v.note || '无说明') + ' · ' + nowStr(), '已转交给 ' + v.to + ' 进行' + v.scope, 'transfer');
+    }
+  });
+}
+function actReject() {
+  FLOW.modal({
+    title: '淘汰简历 · ' + cdName(),
+    draft: 'cd-reject-' + cid(),
+    intro: '淘汰为终态操作：状态同步至人才库与候选人列表，且通知候选人。系统不做自动淘汰，需人工确认。',
+    danger: true, okText: '确认淘汰',
+    fields: [
+      { key: 'why', label: '淘汰原因', type: 'select', options: ['岗位关闭', '经验不匹配', '作品落地性不足', '候选人放弃', '背调异常', '其他'], req: true },
+      { key: 'note', label: '补充说明', type: 'textarea', req: true, ph: '必填：将写入跟进记录并同步人才库画像' }
+    ],
+    validate: function (v) { return v.note ? '' : '请填写淘汰说明'; },
+    onOk: function (v) {
+      setStatus('已淘汰', 'tag-red');
+      var fs2 = followSel(1);
+      if (fs2) Array.prototype.forEach.call(fs2.options, function (o) { if (o.textContent.trim() === '已淘汰') fs2.value = o.value; });
+      var iv = fvalAfter(fs2 && fs2.closest('.frow'), '面试状态：'); if (iv) iv.textContent = '流程终止';
+      bumpM({ sc_done: 1 });   /* 指标联动：淘汰 → 已筛选 +1 */
+      act('淘汰简历 · ' + v.why, v.note + ' · 操作人：' + cdHr(), '已淘汰，结果已同步至人才库', 'reject');
+    }
+  });
+}
+function actNext() {
+  FLOW.modal({
+    title: '下次跟进 · ' + cdName(),
+    draft: 'cd-next-' + cid(),
+    fields: [
+      { key: 'date', label: '跟进日期', type: 'date', value: dayStr(3), req: true },
+      { key: 'item', label: '跟进事项', type: 'select', options: ['回访面试结果', '补充材料确认', '薪资与到岗沟通', 'offer 意向确认', '常规维护'], req: true },
+      { key: 'note', label: '备注', type: 'textarea', ph: '本次跟进要点' }
+    ],
+    okText: '记录下次跟进',
+    onOk: function (v) {
+      FLOW.note('followups', { cand: cdName(), 日期: v.date, 事项: v.item, 说明: v.note || '' });
+      act('下次跟进 · ' + v.item, v.date + (v.note ? ' · ' + v.note : ''), '已记录 ' + v.date + ' 跟进：' + v.item, 'next');
+    }
+  });
+}
+function fstepApply(el) {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.fstep'));
+  var i = steps.indexOf(el); if (i < 0) return;
+  if (el.classList.contains('cur')) { CX.toast('当前阶段已是「' + el.dataset.t + '」'); return; }
+  var from = (document.querySelector('.fstep.cur') || {}).dataset || {};
+  FLOW.modal({
+    title: '推进跟进阶段 → ' + el.dataset.t,
+    draft: 'cd-stage-' + cid(),
+    intro: '阶段推进由跟进人确认后写入跟进记录，原「' + (from.t || '跟进中') + '」阶段保留在历史中。',
+    fields: [
+      { key: 'why', label: '阶段确认说明', type: 'textarea', req: true, ph: '如面试官反馈、候选人确认结果' },
+      { key: 'who', label: '确认人', type: 'select', options: PEOPLE.map(function (p) { return p.t; }), value: followWhoName(), req: true }
+    ],
+    okText: '确认推进',
+    validate: function (v) { return v.why ? '' : '请填写阶段确认说明'; },
+    onOk: function (v) {
+      steps.forEach(function (s, k) { s.classList.toggle('done', k < i); s.classList.toggle('cur', k === i); });
+      var more = document.querySelector('[data-subpane="hist"] .sec .more');
+      if (more) more.textContent = '当前阶段：' + el.dataset.t;
+      act('跟进阶段 · ' + el.dataset.t, '由「' + (from.t || '跟进中') + '」推进 · 确认人 ' + v.who + ' · ' + v.why, '跟进阶段已推进至「' + el.dataset.t + '」', 'stage');
+    }
+  });
+}
+function rsApply(v) {
+  var map = { '简历通过': ['已筛选', 'tag-green'], '简历淘汰': ['已淘汰', 'tag-red'], '储备待定': ['储备待定', 'tag-gray'], '正在跟进': ['跟进中', 'tag-amber'] };
+  var m = map[v] || [v, 'tag-gray'];
+  setStatus(v, m[1]);
+  act('简历状态 · ' + v, '操作人：' + cdHr() + ' · ' + nowStr(), '简历状态已更新为「' + v + '」，流程记录已同步', 'status');
+}
+
+/* ---------- E · 聊天记录 ---------- */
+var CHAT_FILTER = '全部', FAV_ONLY = false, PG = { page: 1, size: 6 };
+function chatRows() { return Array.prototype.slice.call(document.querySelectorAll('#chatTb tbody tr')); }
+function chatData(tr) {
+  var i = chatRows().indexOf(tr), cs = cd().chats || [];
+  var c = cs[Math.min(Math.max(i, 0), cs.length - 1)] || {};
+  return {
+    i: i,
+    time: tr.cells[2] ? tr.cells[2].textContent.trim() : '',
+    st: tr.dataset.st || (tr.cells[3] ? tr.cells[3].textContent.trim() : ''),
+    who: tr.cells[4] ? tr.cells[4].textContent.trim() : cdHr(),
+    sum: tr.dataset.sum || c.sum || '沟通记录'
+  };
+}
+function stampChats() {
+  chatRows().forEach(function (r, i) {
+    var cs = cd().chats || [];
+    var c = cs[Math.min(i, cs.length - 1)] || {};
+    if (c.sum) r.dataset.sum = c.sum;
+  });
+}
+function selectedRows() { return chatRows().filter(function (r) { var c = r.querySelector('input.chk'); return c && c.checked; }); }
+function visibleRows() { return chatRows().filter(function (r) { return r.style.display !== 'none'; }); }
+function pgApply() {
+  var rows = chatRows();
+  var vis = rows.filter(function (r) {
+    var okF = (CHAT_FILTER === '全部' || r.dataset.st === CHAT_FILTER);
+    var okS = !FAV_ONLY || !!r.querySelector('.star.on');
+    return okF && okS;
+  });
+  var pages = Math.max(1, Math.ceil(vis.length / PG.size));
+  if (PG.page > pages) PG.page = pages;
+  if (PG.page < 1) PG.page = 1;
+  var from = (PG.page - 1) * PG.size;
+  rows.forEach(function (r) { var k = vis.indexOf(r); r.style.display = (k >= from && k < from + PG.size) ? '' : 'none'; });
+  renderPager(pages);
+  return { vis: vis, pages: pages, from: from };
+}
+function renderPager(pages) {
+  var box = document.querySelector('.pager'); if (!box) return;
+  var btns = Array.prototype.slice.call(box.querySelectorAll('.pg-btn'));
+  if (btns.length < 3) return;
+  var gap = null, plain = [];
+  btns.slice(1, btns.length - 1).forEach(function (b) { if (b.classList.contains('gap')) gap = b; else plain.push(b); });
+  plain.forEach(function (b, i) {
+    var p = i + 1;
+    if (p <= pages && p < plain.length) { b.style.display = ''; b.textContent = String(p); b.classList.toggle('on', p === PG.page); }
+    else if (p === plain.length) { b.style.display = pages > plain.length - 1 ? '' : 'none'; b.textContent = String(pages); b.classList.toggle('on', pages === PG.page); }
+    else b.style.display = 'none';
+  });
+  if (gap) gap.style.display = pages > plain.length ? '' : 'none';
+}
+function pgStep(el, label) {
+  if (el.classList.contains('gap')) return;
+  var st = pgApply(), p = PG.page, txt = String(el.textContent).trim();
+  if (txt === '‹') p = PG.page - 1;
+  else if (txt === '›') p = PG.page + 1;
+  else { var n = parseInt(txt, 10); p = isNaN(n) ? PG.page : n; }
+  if (p < 1 || p > st.pages) { CX.toast('共 ' + st.pages + ' 页 · 无第 ' + p + ' 页数据'); return; }
+  PG.page = p;
+  var r = pgApply(), cnt = Math.max(0, Math.min(PG.size, r.vis.length - (PG.page - 1) * PG.size));
+  CX.toast('已切换至第 ' + PG.page + ' / ' + r.pages + ' 页 · 本页 ' + cnt + ' 条（共 ' + r.vis.length + ' 条）');
+}
+function pgGoto(v) {
+  var st = pgApply(), n = parseInt(String(v).replace(/[^\d]/g, ''), 10);
+  if (isNaN(n) || n < 1) { CX.toast('请输入有效页码 · 共 ' + st.pages + ' 页'); return; }
+  if (n > st.pages) { CX.toast('仅 ' + st.pages + ' 页数据，已定位到第 ' + st.pages + ' 页'); n = st.pages; }
+  PG.page = n; pgApply();
+}
+function pgSize(sel) {
+  var n = parseInt(String(sel.value).replace(/[^\d]/g, ''), 10) || 6;
+  PG.size = n; FLOW.store.set('pageSize', n); PG.page = 1;
+  var r = pgApply();
+  CX.toast('每页显示已切换为 ' + n + ' 条/页 · 共 ' + r.vis.length + ' 条 / ' + r.pages + ' 页');
+}
+function starSync(el, on) {
+  var tr = el.closest('tr'); if (!tr) return;
+  var d = chatData(tr), key = 'chatStars:' + cid(), id = d.time + '|' + d.who;
+  if (FLOW.store.has(key, id) !== on) FLOW.store.toggle(key, id);
+  tr.dataset.sum = d.sum;
+  logAct('chat-star', { 记录: d.time, 状态: on ? '已收藏' : '已取消收藏' });
+  if (FAV_ONLY) pgApply();
+  CX.toast(on ? '已收藏该条聊天记录，当前共收藏 ' + FLOW.store.get(key, []).length + ' 条' : '已取消收藏，记录仍保留在聊天历史中');
+}
+function chatFavFilter(el) {
+  FAV_ONLY = !FAV_ONLY;
+  el.textContent = FAV_ONLY ? '★' : '☆';
+  el.title = FAV_ONLY ? '已按星标筛选，点击显示全部' : '收藏筛选';
+  var r = pgApply();
+  CX.toast(FAV_ONLY ? '已筛选出 ' + r.vis.length + ' 条星标收藏记录' : '已显示全部 ' + r.vis.length + ' 条聊天记录');
+}
+function chatDetail(el) {
+  var tr = el.closest('tr'), d = chatData(tr);
+  var cand = cdName();
+  var turns = [
+    { w: d.who, t: d.sum + '。方便的话请确认一下时间与材料，我这边同步给面试官。', m: false },
+    { w: cand, t: '收到，我看下日程——时间可协商，材料我今天补充上传。', m: true },
+    { w: d.who, t: '好的。另外想确认：到岗时间与期望薪资是否维持此前的判断？', m: false },
+    { w: cand, t: '最快两周到岗，薪资以面试评估为准，区间不变。', m: true }
+  ];
+  var body = '<div class="sec"><h3>' + FLOW.esc(d.st) + ' · ' + FLOW.esc(d.time) + '</h3></div>'
+    + '<div style="font-size:12.5px;color:var(--gray-l);margin-bottom:14px">跟进人：' + FLOW.esc(d.who) + ' · 摘要：' + FLOW.esc(d.sum) + '</div>'
+    + turns.map(function (x) { return bubble(x.w, FLOW.esc(x.t), x.m, ''); }).join('')
+    + '<div class="dsh"></div><div style="font-size:12px;color:var(--gray-l);line-height:1.8">对话内容由候选人与跟进人在站内沟通中产生，原始记录只读；转发与备注操作均写入留痕。</div>';
+  window._chatCur = d;
+  window._chatCur.tr = tr;
+  FLOW.drawer({
+    title: '对话详情 · ' + cand, width: 480, body: body,
+    foot: '<button class="btn btn-pri" onclick="chatFwdRow()">转发给协作成员</button><button class="btn btn-ghost" onclick="copyChat()">复制摘要</button><button class="btn btn-ghost" onclick="CX.closeAll()">关闭</button>'
+  });
+  logAct('chat-open', { 记录: d.time, 摘要: d.sum });
+}
+function copyChat() {
+  var d = window._chatCur || {};
+  FLOW.copy(d.time + ' · ' + d.st + ' · ' + d.who + '：' + d.sum, '对话摘要已复制到剪贴板');
+}
+function addFwdTag(tr) {
+  var td = tr.cells[3]; if (!td || td.querySelector('.tag')) return;
+  var s = document.createElement('span'); s.className = 'tag tag-gray'; s.textContent = '已转发'; s.style.marginLeft = '6px';
+  td.appendChild(s);
+}
+function chatFwd(el) {
+  var tr = el.closest('tr'); if (!tr) return;
+  var d = chatData(tr);
+  FLOW.pick('转发该条对话 · ' + d.time, PEOPLE, function (p) {
+    addFwdTag(tr);
+    FLOW.note('chatFwd:' + cid(), { 记录: d.time, 摘要: d.sum, 转发给: p.t, 操作人: cdHr() });
+    CX.toast('已转发给 ' + p.t + ' · 该条对话已同步');
+  });
+}
+function chatFwdRow() {
+  var d = window._chatCur; if (!d) return;
+  var tr = d.tr && document.body.contains(d.tr) ? d.tr : chatRows()[d.i];
+  CX.closeAll();
+  if (tr) chatFwd(tr.querySelector('.lnk') || tr.cells[5].querySelector('a'));
+}
+function batchFwd() {
+  var rows = selectedRows();
+  if (!rows.length) { CX.toast('请先勾选要转发的聊天记录'); return; }
+  FLOW.pick('批量转发 ' + rows.length + ' 条对话', PEOPLE, function (p) {
+    rows.forEach(function (r) {
+      var d = chatData(r); addFwdTag(r);
+      FLOW.note('chatFwd:' + cid(), { 记录: d.time, 摘要: d.sum, 转发给: p.t, 批量: 1 });
+    });
+    CX.toast('已转发 ' + rows.length + ' 条聊天记录给 ' + p.t);
+  });
+}
+function batchClear() {
+  var rows = selectedRows();
+  if (!rows.length) { CX.toast('请先勾选要清空的聊天记录'); return; }
+  FLOW.modal({
+    title: '批量清空 ' + rows.length + ' 条聊天记录', danger: true, okText: '确认移除',
+    intro: '记录将从当前视图移除，原始对话与留痕保留在后台，可随时恢复查看。',
+    fields: [{ key: 'why', label: '清空原因', type: 'select', options: ['重复记录', '与岗位无关', '已归档', '其他'], req: true }],
+    onOk: function (v) {
+      var snap = rows.map(function (r) { return chatData(r); });
+      rows.forEach(function (r) { r.remove(); });
+      snap.forEach(function (d) { FLOW.note('chatArchive:' + cid(), { 记录: d.time, 状态: d.st, 跟进人: d.who, 摘要: d.sum, 原因: v.why }); });
+      updBatch(); PG.page = 1; var st = pgApply();
+      CX.toast('已移除 ' + rows.length + ' 条记录，原始留痕保留 · 当前剩 ' + st.vis.length + ' 条');
+    }
+  });
+}
+function fwdAll() {
+  var rows = visibleRows();
+  if (!rows.length) { CX.toast('当前页没有可转发的记录'); return; }
+  FLOW.pick('转发当前页 ' + rows.length + ' 条对话', PEOPLE, function (p) {
+    rows.forEach(function (r) {
+      var d = chatData(r); addFwdTag(r);
+      FLOW.note('chatFwd:' + cid(), { 记录: d.time, 摘要: d.sum, 转发给: p.t, 整页: 1 });
+    });
+    CX.toast('当前页 ' + rows.length + ' 条聊天记录已转发给 ' + p.t);
+  });
+}
+function clearAll() {
+  var rows = chatRows();
+  if (!rows.length) { CX.toast('聊天记录已为空'); return; }
+  FLOW.modal({
+    title: '清空当前视图聊天记录（' + rows.length + ' 条）', danger: true, okText: '确认清空',
+    intro: '清空仅作用于当前视图，原始对话留痕保留，可在审计日志中查看。',
+    fields: [{ key: 'why', label: '清空原因', type: 'select', options: ['重复记录', '与岗位无关', '已归档', '其他'], req: true }],
+    onOk: function (v) {
+      var snap = rows.map(function (r) { return chatData(r); });
+      rows.forEach(function (r) { r.remove(); });
+      snap.forEach(function (d) { FLOW.note('chatArchive:' + cid(), { 记录: d.time, 状态: d.st, 跟进人: d.who, 摘要: d.sum, 原因: v.why }); });
+      updBatch(); PG.page = 1; pgApply();
+      CX.toast('已清空当前视图 ' + rows.length + ' 条记录，原始留痕保留');
+    }
+  });
+}
+function chatCsvRows() {
+  return chatRows().map(function (r) { var d = chatData(r); return [d.time, d.st, d.who, d.sum]; });
+}
+function chatExport() {
+  var rows = chatCsvRows();
+  if (!rows.length) { CX.toast('当前没有可导出的聊天记录'); return; }
+  FLOW.csv('聊天记录.csv', ['对话时间', '跟进状态', '跟进人', '摘要'], rows);
+  logAct('export', { 文件: '聊天记录.csv', 条数: rows.length });
+}
+function dlChat() { chatExport(); }
+function chatNote() {
+  var sel = selectedRows(), vis = visibleRows();
+  if (!sel.length && !vis.length) { CX.toast('当前没有可备注的记录'); return; }
+  FLOW.modal({
+    title: '聊天备注 · ' + cdName(),
+    draft: 'cd-chatnote-' + cid(),
+    intro: sel.length ? '将写入已选中的 ' + sel.length + ' 条记录。' : '未勾选记录，将写入当前页 ' + vis.length + ' 条记录。',
+    fields: [
+      { key: 'scope', label: '应用范围', type: 'radio', options: ['已选中记录', '当前页全部记录'], value: sel.length ? '已选中记录' : '当前页全部记录', req: true },
+      { key: 'note', label: '备注内容', type: 'textarea', req: true, ph: '例如：候选人已确认时间，待补材料' }
+    ],
+    validate: function (v) { return v.note ? '' : '请填写备注内容'; },
+    onOk: function (v) {
+      var rows = (v.scope === '已选中记录' && sel.length) ? sel : vis;
+      var saved = FLOW.store.get('chatNotes:' + cid(), []);
+      rows.forEach(function (r) {
+        r.dataset.note = v.note;
+        var cell = r.cells[5]; if (cell) cell.title = '备注：' + v.note;
+        var td = r.cells[3];
+        if (td && !td.querySelector('.tag-info')) {
+          var s = document.createElement('span'); s.className = 'tag tag-info'; s.textContent = '已备注'; s.style.marginLeft = '6px';
+          td.appendChild(s);
+        }
+        var d = chatData(r);
+        saved.unshift({ time: d.time, note: v.note });   /* 备注按记录时间持久：刷新回显 */
+      });
+      FLOW.store.set('chatNotes:' + cid(), saved.slice(0, 60));
+      FLOW.note('chatNote:' + cid(), { 条数: rows.length, 备注: v.note, 操作人: cdHr() });
+      CX.toast('已为 ' + rows.length + ' 条记录写入备注');
+    }
+  });
+}
+
+/* ---------- F · HR 评价 ---------- */
+function injectSup() {
+  document.querySelectorAll('[data-tabpane="hr"] .ritem').forEach(function (it, i) {
+    var rc = it.querySelector('.rc'); if (!rc) return;
+    if (rc.querySelector('.lnk[data-sup]')) return;
+    var a = document.createElement('a');
+    a.className = 'lnk'; a.setAttribute('data-sup', '1'); a.textContent = '补充说明';
+    a.onclick = function () { addSup(it, i); };
+    rc.appendChild(a);
+  });
+}
+function addSup(it, i) {
+  FLOW.modal({
+    title: '补充评审说明 · ' + cdName(),
+    draft: 'cd-sup-' + cid() + '-' + (i || 0),
+    intro: '补充说明追加在该条评审意见下方，不覆盖原意见，各方独立意见保留。',
+    fields: [
+      { key: 'note', label: '补充内容', type: 'textarea', req: true, ph: '对这条评审意见的补充或修正' },
+      { key: 'who', label: '署名', type: 'select', options: PEOPLE.map(function (p) { return p.t; }), value: cdHr().replace(/^HR\s*/, ''), req: true }
+    ],
+    okText: '保存补充',
+    validate: function (v) { return v.note ? '' : '请填写补充内容'; },
+    onOk: function (v) {
+      var d = document.createElement('div');
+      d.className = 'rc';
+      d.innerHTML = '<span class="lbl">补充说明（' + FLOW.esc(v.who) + ' · ' + nowStr() + '）：</span><span style="color:var(--deep)">' + FLOW.esc(v.note) + '</span>';
+      it.appendChild(d);
+      FLOW.note('reviewSup:' + cid(), { 评审条目: '第 ' + ((i || 0) + 1) + ' 条', 署名: v.who, 内容: v.note });
+      var sup = FLOW.store.get('supList:' + cid(), []);   /* 补充说明列表持久：刷新仍显示在意见下方 */
+      sup.unshift({ i: (i || 0), who: v.who, at: nowStr(), note: v.note });
+      FLOW.store.set('supList:' + cid(), sup.slice(0, 40));
+      CX.toast('补充说明已保存并显示在该条评审意见下方');
+    }
+  });
+}
+function startReview() {
+  FLOW.modal({
+    title: '发起评审 · ' + cdName(),
+    draft: 'cd-review-' + cid(),
+    intro: '评审任务将发送给所选评审人并附简历与成果上下文，保留各方独立意见，不做加权总分。',
+    fields: [
+      { key: 'who', label: '评审人', type: 'checks', options: PEOPLE.map(function (p) { return p.t; }), value: ['李一明', '陈建宏'], req: true },
+      { key: 'due', label: '截止日期', type: 'date', value: dayStr(5), req: true },
+      { key: 'round', label: '评审轮次', type: 'radio', options: ['业务评审', '专业评审', '综合评审'], value: '业务评审', req: true },
+      { key: 'note', label: '评审说明', type: 'textarea', ph: '希望评审重点判断的能力项与疑点' }
+    ],
+    okText: '发起评审',
+    validate: function (v) { return v.who && v.who.length ? '' : '请至少选择一位评审人'; },
+    onOk: function (v) {
+      FLOW.note('review:' + cid(), { 评审人: v.who.join('/'), 截止: v.due, 轮次: v.round, 说明: v.note || '' });
+      bumpM({ sc_done: 1, fu_un: 1 });   /* 指标联动：发起评审 → 已筛选 +1、待跟进 +1 */
+      act('发起评审 · ' + v.round, '评审人 ' + v.who.join('/') + ' · 截止 ' + v.due + (v.note ? ' · ' + v.note : ''), '已发起，评审任务已通知 ' + v.who.length + ' 人', 'review');
+    }
+  });
+}
+function urgeReview(btn) {
+  var who = ((btn.closest('.ritem').querySelector('.rh b') || {}).textContent || '评审人').split('·')[0].trim();
+  FLOW.note('urge:' + cid(), { 评审人: who, 时间: nowStr() });
+  FLOW.store.add('urged:' + cid(), who);   /* 已催办态持久：刷新按钮仍为「已催办」 */
+  act('催办评审 · ' + who, '提醒已发送 · ' + nowStr(), '已催办 ' + who + '，提醒已发送', 'urge');
+  btn.textContent = '已催办'; btn.disabled = true; btn.style.opacity = '.55';
+}
+
+/* ---------- G · 作品案例 ---------- */
+function wireWorks() {
+  document.querySelectorAll('[data-tabpane="works"] .witem').forEach(function (it) {
+    var b = it.querySelector('.wt b'); if (!b) return;
+    var nm = b.textContent.replace(/\s+/g, '').trim();
+    it.querySelectorAll('a[href="evidence.html"]').forEach(function (a) { a.href = 'evidence.html?id=' + encodeURIComponent(nm); });
+  });
+}
+function startParse(btn) {
+  var it = btn.closest('.witem');
+  var nm = it && it.querySelector('.wt b') ? it.querySelector('.wt b').textContent.trim() : cdName();
+  btn.textContent = '解析中…'; btn.disabled = true; btn.style.opacity = '.6';
+  FLOW.note('parse:' + cid(), { 项目: nm, 状态: '已加入解析队列', 时间: nowStr() });
+  FLOW.store.add('parsedWorks:' + cid(), nm);   /* 解析完成态持久：刷新后按钮与标签仍为「已解析」 */
+  CX.toast('「' + nm + '」已加入解析队列，预计 3 分钟完成');
+  setTimeout(function () {
+    var tags = it ? it.querySelectorAll('.wt .tag') : [];
+    var tag = tags.length ? tags[tags.length - 1] : null;
+    if (tag) FLOW.tag(tag, '已解析', 'tag-green');
+    btn.textContent = '已解析'; btn.style.opacity = '.55';
+    var wm = it ? it.querySelector('.wm') : null;
+    if (wm) wm.textContent = '解析完成 · ' + nowStr();
+    act('作品解析完成 · ' + nm, '关键词标签与证据锚点已生成', '「' + nm + '」解析完成，已生成证据锚点', 'parse');
+  }, 2400);
+}
+
+/* ---------- H · 评分依据 / 优势 / 风险 ---------- */
+function whyScore() {
+  var r = cd(), rd = r.radar || [78, 86, 82, 70, 74];
+  var dims = ['学历水平', '工作经验', '职位等级', '公司背景', '综合能力'];
+  var src = ['原件解析 · 学历与毕业时间', '原件解析 · 各段工作时间跨度', '原件解析 · 职务名称与职责', '公开信息 · 单位规模与行业', '解析 + 成果证据综合判断'];
+  var body = '<div class="sec"><h3>五维来源</h3></div>'
+    + dims.map(function (d, i) { return kv(d, '<b>' + rd[i] + '</b> / 100 · <span style="color:var(--gray-l)">' + src[i] + '</span>'); }).join('')
+    + '<div class="dsh"></div><div class="sec"><h3>不折算原则</h3></div>'
+    + '<div style="font-size:13px;color:var(--gray);line-height:1.9">'
+    + '① 评分仅使用简历特征（学历 / 经验 / 职级 / 背景 / 综合），<b style="color:var(--deep)">作品成果与落地证据不做分数折算</b>；<br>'
+    + '② 证据完整度、落地情况在「作品与成果案例」独立呈现，不并入本分；<br>'
+    + '③ 本分为模拟引擎输出，仅供参考，不作为淘汰依据；<br>'
+    + '④ 当前得分 ' + (r.ai || 7) + ' / 10 · 判定「' + (r.aiTag || '高价值人才') + '」。</div>';
+  FLOW.drawer({ title: 'AI 评分依据说明', width: 480, body: body });
+}
+function whyStrength() {
+  var r = cd();
+  var body = '<div class="sec"><h3>优势判定依据</h3></div>'
+    + kv('学历', '<b>' + FLOW.esc(r.edu || '硕士') + '</b> · 毕业时间 ' + FLOW.esc(r.grad || '2018-06'))
+    + kv('经验', '<b>' + (r.exps || []).length + ' 段工作经历</b> · ' + FLOW.esc((r.exps && r.exps[0] ? r.exps[0].time : '5 年')) )
+    + kv('方向匹配', FLOW.esc(r.pos || cdPos()) + ' · 期望城市 ' + FLOW.esc(r.cityWant || '北京'))
+    + kv('来源可信度', FLOW.esc(r.channel || '内推') + ' · 跟进 HR ' + FLOW.esc(cdHr()))
+    + '<div class="dsh"></div><div class="sec"><h3>判定规则</h3></div>'
+    + '<div style="font-size:13px;color:var(--gray);line-height:1.9">'
+    + '① 优势项全部来自简历可核验字段，不引入主观印象分；<br>'
+    + '② 作品与项目成果只作证据链接展示，<b style="color:var(--deep)">不折算为优势标签</b>；<br>'
+    + '③ 优势标签为建议项，最终判断由评审人在 HR 评价中给出独立意见。</div>';
+  FLOW.drawer({ title: '优势判定说明', width: 480, body: body });
+}
+function whyRisk() {
+  var body = '<div class="sec"><h3>风险提醒依据</h3></div>'
+    + kv('跳槽频繁', '两段经历间隔与任职时长由原件解析得出，需人工确认')
+    + kv('通勤距离', '现居地 ' + FLOW.esc(cd().city || '杭州西湖') + ' → 意向城市 ' + FLOW.esc(cd().cityWant || '北京'))
+    + kv('材料完整度', '存在待核实项时提示补充，不自动判定不合格')
+    + '<div class="dsh"></div><div class="sec"><h3>处理原则</h3></div>'
+    + '<div style="font-size:13px;color:var(--gray);line-height:1.9">'
+    + '① 风险项仅作提示，<b style="color:var(--deep)">系统不做自动淘汰</b>；<br>'
+    + '② 淘汰需人工填写原因并确认，结果同步人才库与候选人列表；<br>'
+    + '③ 风险判断依据与人工结论均写入跟进记录，可追溯。</div>';
+  FLOW.drawer({ title: '风险提醒说明', width: 480, body: body });
+}
+
+/* ---------- I · 右栏其他候选人 ---------- */
+function ocGoReal(nm) {
+  var all = (window.CANDDATA && CANDDATA.all) || {}, order = (window.CANDDATA && CANDDATA.order) || Object.keys(all);
+  var id = null;
+  order.forEach(function (k) { if (all[k] && all[k].name === nm) id = k; });
+  if (!id) { for (var k in all) if (all[k].name === nm) id = k; }
+  if (!id) { CX.toast('未找到「' + nm + '」的档案，可在候选人列表查看'); return; }
+  location.href = 'canddetail.html?id=' + encodeURIComponent(id);
+}
+
+/* ---------- J · 联系方式可见性（真实展开 · 一律留痕 · 撤回授权不可看） ----------
+   权限口径：HR / HRBP / 业务经理 / 面试官 同属招聘协作方，均可查看，但每次查看写入全局操作记录；
+   授权已撤回的候选人材料不可访问。眼睛按钮运行时追加在既有 .v 内（复用 .lnk，不新增结构层级）。 */
+var CONTACT_LAB = { phone: '电话', email: '邮箱' };
+var AUTH_REVOKED_NAMES = { '陈默': 1 };   /* 与人才库（analytics）口径一致：陈默 授权已撤回 */
+function authRevoked() {
+  var r = cd() || {};
+  if (r.auth && String(r.auth).indexOf('撤回') >= 0) return true;
+  if (FLOW.store.get('auth:' + cid(), '') === 'revoked') return true;
+  return !!AUTH_REVOKED_NAMES[r.name || ''] || cid() === 'chenmo';
+}
+function fullContact(kind) {
+  var r = cd() || {};
+  var v = String(kind === 'phone' ? (r.phone || '') : (r.email || ''));
+  if (kind === 'phone' && v.indexOf('****') >= 0) {
+    /* 原型数据源电话为脱敏串：脱敏段以姓名稳定种子补全，同一候选人每次展开结果一致 */
+    var nm = r.name || cdName(), seed = 7;
+    for (var i = 0; i < nm.length; i++) seed = (seed * 131 + nm.charCodeAt(i)) % 10000;
+    v = v.replace('****', ('000' + seed).slice(-4));
+  }
+  return v;
+}
+function contactCell(kind) {
+  var out = null;
+  document.querySelectorAll('.pb .krow').forEach(function (el) {
+    var k = el.querySelector('.k');
+    if (k && k.textContent.trim() === CONTACT_LAB[kind]) out = el.querySelector('.v');
+  });
+  return out;
+}
+function setVText(v, txt) {
+  var t = v.firstChild;
+  if (t && t.nodeType === 3) t.nodeValue = txt;
+  else v.insertBefore(document.createTextNode(txt), v.firstChild);
+}
+function contactSet(kind, on) {
+  var v = contactCell(kind); if (!v) return;
+  if (!v.getAttribute('data-masked')) v.setAttribute('data-masked', (v.firstChild && v.firstChild.nodeType === 3 ? v.firstChild.nodeValue : v.textContent).trim());
+  var full = fullContact(kind);
+  setVText(v, on ? (full || v.getAttribute('data-masked')) : v.getAttribute('data-masked'));
+  v.setAttribute('data-on', on ? '1' : '');
+  var eye = v.querySelector('[data-eye]');
+  if (eye) eye.textContent = on ? '🙈' : '👁';
+}
+function anyRevealed() {
+  return ['phone', 'email'].some(function (k) { var v = contactCell(k); return v && v.getAttribute('data-on') === '1'; });
+}
+function logContactView() {
+  FLOW.setState('contactRevealed', cdName());
+  FLOW.logAdd({ action: '查看联系方式', target: cdName(), detail: '简历详情页 · 应聘「' + cdPos() + '」· 展开电话/邮箱脱敏前完整值 · 仅招聘协作方可见', undoable: false });
+}
+function revealContact(kind) {
+  if (authRevoked()) { CX.toast('该候选人已撤回授权，材料不可访问'); return; }
+  var v = contactCell(kind); if (!v) return;
+  var on = v.getAttribute('data-on') !== '1';
+  contactSet(kind, on);
+  if (on) {
+    logContactView();
+    CX.toast('已展开' + CONTACT_LAB[kind] + '完整值 · 查看已留痕，可在「🕘 操作记录（全系统）」追溯');
+  } else {
+    if (!anyRevealed()) FLOW.clearState('contactRevealed');
+    CX.toast('已收起' + CONTACT_LAB[kind] + '完整值');
+  }
+  syncContactLink();
+}
+function revealContactAll() {
+  if (authRevoked()) { CX.toast('该候选人已撤回授权，材料不可访问'); return; }
+  var on = !anyRevealed();
+  ['phone', 'email'].forEach(function (k) { contactSet(k, on); });
+  if (on) {
+    logContactView();
+    CX.toast('已展开电话 / 邮箱完整值 · 查看已留痕，可在「🕘 操作记录（全系统）」追溯');
+  } else {
+    FLOW.clearState('contactRevealed');
+    CX.toast('已收起联系方式完整值');
+  }
+  syncContactLink();
+}
+function syncContactLink() {
+  var a = document.getElementById('contactLink'); if (!a) return;
+  a.textContent = anyRevealed() ? '收起完整 ›' : '查看完整 ›';
+  a.title = '查看已留痕，可在顶栏「操作记录（全系统）」中追溯';
+}
+function wireContactEyes() {
+  ['phone', 'email'].forEach(function (kind) {
+    var v = contactCell(kind); if (!v || v.querySelector('[data-eye]')) return;
+    var raw = String((cd() || {})[kind] || '');
+    if (raw) setVText(v, raw);   /* 脱敏显示与当前候选人数据源对齐 */
+    v.setAttribute('data-masked', raw || (v.firstChild && v.firstChild.nodeType === 3 ? v.firstChild.nodeValue.trim() : ''));
+    var a = document.createElement('a');
+    a.className = 'lnk'; a.setAttribute('data-eye', kind);
+    a.style.marginLeft = '8px';
+    a.textContent = '👁';
+    a.title = '查看已留痕，可在顶栏「操作记录（全系统）」中追溯';
+    a.onclick = function () { revealContact(kind); };
+    v.appendChild(a);
+  });
+}
+function restoreReveal() {
+  if (authRevoked()) return;
+  if (FLOW.getState('contactRevealed', '') !== cdName()) return;
+  ['phone', 'email'].forEach(function (k) { contactSet(k, true); });
+  syncContactLink();
+}
+
+/* ---------- K · 全局操作记录（入口 + 撤回接线 + 状态类操作留痕） ---------- */
+var UNDO_KINDS = { invite: 1, checkin: 1, resched: 1, cancel: 1, reject: 1, filter: 1, intv: 1, status: 1, stage: 1 };
+var LAST_STATUS = null, LAST_STAGE = null, LAST_METRICS = null;
+/* 指标增量：写 FLOW.store('metrics') 并随本条操作记录落 m —— workbench 回填时按 undone 自动扣减 */
+function bumpM(map) { FLOW.bump(map); LAST_METRICS = map; }
+function opLogEntry(title, meta, kind) {
+  var e = { action: title, target: cdName(), detail: meta || '', undoable: !!UNDO_KINDS[kind] };
+  if (e.undoable) {
+    if (kind === 'stage' && LAST_STAGE && LAST_STAGE.from) { e.undoKey = 'stage'; e.prev = LAST_STAGE.from; }
+    else if (LAST_STATUS) { e.undoKey = 'status'; e.prev = LAST_STATUS.from; }
+  }
+  /* 状态快照（仅状态/阶段类操作记录）：加载回放用，已撤回项跳过即回到撤回前状态 */
+  if (e.undoKey === 'status') {
+    var sel = document.getElementById('rsSel');
+    if (sel) e.status = sel.textContent.replace(/ ▾$/, '').trim();
+    var fs2 = followSel(1), ivEl = fvalAfter(fs2 && fs2.closest('.frow'), '面试状态：');
+    if (ivEl) e.iv = ivEl.textContent.trim();
+  }
+  if (e.undoKey === 'stage') {
+    var cur = document.querySelector('.fstep.cur');
+    if (cur && cur.dataset.t) e.stage = cur.dataset.t;
+  }
+  if (LAST_METRICS) { e.m = LAST_METRICS; LAST_METRICS = null; }
+  LAST_STATUS = null; LAST_STAGE = null;
+  FLOW.logAdd(e);
+}
+function statusClsOf(t) {
+  var m = { '待面试': 'tag-amber', '已面试': 'tag-green', '已取消': 'tag-gray', '已淘汰': 'tag-red', '已筛选': 'tag-green', '待筛选': 'tag-gray', '储备待定': 'tag-gray', '跟进中': 'tag-amber' };
+  return m[t] || 'tag-gray';
+}
+function fstepSet(t) {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.fstep')), i = -1;
+  steps.forEach(function (s, k) { if (s.dataset.t === t) i = k; });
+  if (i < 0) return;
+  steps.forEach(function (s, k) { s.classList.toggle('done', k < i); s.classList.toggle('cur', k === i); });
+  var more = document.querySelector('[data-subpane="hist"] .sec .more');
+  if (more) more.textContent = '当前阶段：' + t;
+}
+/* 撤回回滚：一条操作记录在本页详情页的状态恢复。页内抽屉与顶栏「操作记录（全系统）」共用同一套恢复逻辑 */
+function undoOpEntry(e) {
+  if (e && e.undoKey === 'status' && e.prev && e.target === cdName()) { setStatus(e.prev, statusClsOf(e.prev)); return '已撤回「' + e.action + '」，简历状态恢复为「' + e.prev + '」'; }
+  if (e && e.undoKey === 'stage' && e.prev && e.target === cdName()) { fstepSet(e.prev); return '已撤回阶段推进，当前阶段回到「' + e.prev + '」'; }
+  if (e && e.undoKey === 'status' && e.prev) { return '已标记撤回 · 该记录属于「' + e.target + '」，请在其详情页恢复状态'; }
+  return '已标记撤回 · 时间线与已发通知保留在留痕中';
+}
+/* 页头入口已改为本板块「操作历史」，全系统撤回走顶栏；此处接住顶栏撤回广播，本页状态照旧即时回滚 */
+window.addEventListener('cx-undo', function (ev) {
+  var e = ev && ev.detail; if (!e || (e.undoKey !== 'status' && e.undoKey !== 'stage')) return;
+  CX.toast(undoOpEntry(e));
+  LAST_STATUS = null; LAST_STAGE = null;
+});
+function openOpLog() {
+  var dr = FLOW.logDrawer();
+  dr.el.querySelectorAll('[data-undo]').forEach(function (b) {
+    b.onclick = function () {
+      var i = +b.getAttribute('data-undo'), e = FLOW.logList()[i];
+      FLOW.logUndo(i);
+      CX.toast(undoOpEntry(e));
+      LAST_STATUS = null; LAST_STAGE = null;
+      dr.close(); setTimeout(openOpLog, 280);
+    };
+  });
+  var clr = dr.el.querySelector('[data-clear]');
+  if (clr) clr.onclick = function () {
+    FLOW.modal({ title: '清空操作记录', danger: true, okText: '确认清空', intro: '清空仅移除可见留痕列表，审计后台仍保留原始记录。', onOk: function () { FLOW.store.set('oplog', []); setTimeout(openOpLog, 240); } });
+  };
+}
+function wireOpLogBtn() {
+  var box = document.querySelector('.opsbtns'); if (!box || box.querySelector('[data-oplog]')) return;
+  var b = document.createElement('button');
+  b.className = 'btn btn-ghost'; b.setAttribute('data-oplog', '1'); b.textContent = '🕘 操作历史';
+  b.title = '本板块明细操作历史 · 含撤销与清空';
+  b.onclick = function () { FLOW.histDrawer('候选人与作品'); };
+  box.appendChild(b);
+}
+
+/* act / setStatus / fstepApply 包装：不改原实现，仅在状态与阶段变更处补全局留痕（可撤回） */
+var _setStatus0 = setStatus;
+setStatus = function (txt, cls) {
+  var sel = document.getElementById('rsSel');
+  var from = sel ? sel.textContent.replace(/ ▾$/, '').trim() : '';
+  if (from && from !== txt) LAST_STATUS = { from: from, to: txt };
+  _setStatus0(txt, cls);
+};
+var _fstepApply0 = fstepApply;
+fstepApply = function (el) {
+  var cur = document.querySelector('.fstep.cur');
+  LAST_STAGE = { from: cur ? cur.dataset.t : '' };
+  _fstepApply0(el);
+};
+var _act0 = act;
+act = function (title, meta, msg, kind) {
+  _act0(title, meta, msg, kind);
+  opLogEntry(title, meta, kind);
+};
+
+/* ============================================================
+   第二十四轮 · 持久化回填层（不改 DOM 结构与样式，不动上方既有逻辑）
+   oplog 重放（跳过 undone）→ 评估状态 / 跟进阶段 / 面试状态 + 时间线；
+   store/note 重放 → 跟进收藏、聊天转发/备注/移除、催办、解析、补充说明、备注编辑、消息草稿与已发合并
+   ============================================================ */
+function replayCandState() {
+  var arr = FLOW.logList(), st = null, stage = null, iv = null;
+  for (var i = 0; i < arr.length; i++) {                       /* 最新在前：第一条未撤回的快照即当前态 */
+    var e = arr[i];
+    if (!e || e.undone || e.target !== cdName() || e.page !== 'canddetail') continue;
+    if (st === null && e.status) st = e.status;
+    if (stage === null && e.stage) stage = e.stage;
+    if (iv === null && e.iv) iv = e.iv;
+    if (st !== null && stage !== null && iv !== null) break;
+  }
+  if (st) setStatus(st, statusClsOf(st));
+  if (stage) fstepSet(stage);
+  LAST_STATUS = null; LAST_STAGE = null;   /* 回放触发的 setStatus 不留脏快照，避免污染下一条操作记录 */
+  if (iv) {
+    var fs2 = followSel(1), el = fvalAfter(fs2 && fs2.closest('.frow'), '面试状态：');
+    if (el) el.textContent = iv;
+  }
+  /* 时间线回放：该候选人最近 8 条未撤回操作 → 追加到跟进时间线顶部（撤回过的不出现） */
+  var tl = [];
+  for (var j = 0; j < arr.length && tl.length < 8; j++) {
+    var x = arr[j];
+    if (!x || x.undone || x.target !== cdName() || x.page !== 'canddetail') continue;
+    if (String(x.action || '').indexOf('查看联系方式') === 0) continue;
+    tl.push(x);
+  }
+  tl.forEach(function (x) {
+    FLOW.timelineAdd('.tl', { title: x.action, meta: (x.detail ? x.detail + ' · ' : '') + (x.t || '') });
+  });
+}
+function replayFavFollows() {
+  var titles = FLOW.store.get('favFollows:' + cid(), []);
+  if (!Array.isArray(titles) || !titles.length) return;
+  var rows = followRows();
+  titles.forEach(function (t) {
+    var r = rows.filter(function (x) { return x.title && x.title.indexOf(t) === 0; })[0];
+    if (r) addFavEntry(r);
+  });
+  updFavCount();
+}
+function replayChatOps() {
+  var fwd = FLOW.store.get('chatFwd:' + cid(), []), times = {};
+  (Array.isArray(fwd) ? fwd : []).forEach(function (n) { if (n && n['记录']) times[n['记录']] = 1; });
+  var notes = FLOW.store.get('chatNotes:' + cid(), []), nmap = {};
+  (Array.isArray(notes) ? notes : []).forEach(function (n) { if (n && n.time && !nmap[n.time]) nmap[n.time] = n.note; });
+  var arch = FLOW.store.get('chatArchive:' + cid(), []), gone = {};
+  (Array.isArray(arch) ? arch : []).forEach(function (n) { if (n && n['记录']) gone[n['记录']] = 1; });
+  chatRows().forEach(function (r) {
+    var d = chatData(r);
+    if (gone[d.time]) { r.remove(); return; }
+    if (times[d.time]) addFwdTag(r);
+    if (nmap[d.time]) {
+      r.dataset.note = nmap[d.time];
+      var cell = r.cells[5]; if (cell) cell.title = '备注：' + nmap[d.time];
+      var td = r.cells[3];
+      if (td && !td.querySelector('.tag-info')) {
+        var s = document.createElement('span'); s.className = 'tag tag-info'; s.textContent = '已备注'; s.style.marginLeft = '6px';
+        td.appendChild(s);
+      }
+    }
+  });
+}
+function replayUrge() {
+  var who = FLOW.store.get('urged:' + cid(), []);
+  if (!Array.isArray(who) || !who.length) return;
+  document.querySelectorAll('[data-tabpane="hr"] .ritem').forEach(function (it) {
+    var nm = ((it.querySelector('.rh b') || {}).textContent || '').split('·')[0].trim();
+    if (who.indexOf(nm) < 0) return;
+    var b = it.querySelector('button[onclick*="urgeReview"]');
+    if (b && b.textContent.trim() !== '已催办') { b.textContent = '已催办'; b.disabled = true; b.style.opacity = '.55'; }
+  });
+}
+function replayParsedWorks() {
+  var names = FLOW.store.get('parsedWorks:' + cid(), []);
+  if (!Array.isArray(names) || !names.length) return;
+  document.querySelectorAll('[data-tabpane="works"] .witem').forEach(function (it) {
+    var b = it.querySelector('.wt b');
+    if (!b || names.indexOf(b.textContent.trim()) < 0) return;
+    var btn = it.querySelector('button[onclick*="startParse"]');
+    if (btn) { btn.textContent = '已解析'; btn.disabled = true; btn.style.opacity = '.55'; }
+    var tags = it.querySelectorAll('.wt .tag'), tag = tags.length ? tags[tags.length - 1] : null;
+    if (tag && tag.textContent.trim() !== '已解析') FLOW.tag(tag, '已解析', 'tag-green');
+    var wm = it.querySelector('.wm');
+    if (wm && wm.textContent.indexOf('解析完成') < 0) wm.textContent = '解析完成 · ' + nowStr();
+  });
+}
+function replayReviewSup() {
+  var sup = FLOW.store.get('supList:' + cid(), []);
+  if (!Array.isArray(sup) || !sup.length) return;
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-tabpane="hr"] .ritem'));
+  sup.slice().reverse().forEach(function (o) {   /* unshift 最新在前 → 正序追加 */
+    var it = items[o.i]; if (!it) return;
+    var d = document.createElement('div');
+    d.className = 'rc';
+    d.innerHTML = '<span class="lbl">补充说明（' + FLOW.esc(o.who) + ' · ' + FLOW.esc(o.at) + '）：</span><span style="color:var(--deep)">' + FLOW.esc(o.note) + '</span>';
+    it.appendChild(d);
+  });
+}
+function replayNotes() {
+  var fn = FLOW.store.get('fnote:' + cid(), null);
+  if (fn && fn.text !== undefined && fn.text !== '') {
+    var s = followWhoSel();
+    if (s && fn.who) { var k = followWhoIdx(fn.who); if (k >= 0) s.value = s.options[k].value; }
+    var b = fvalAfter(s && s.closest('.frow'), '跟进备注：');
+    if (b) b.textContent = fn.text;
+  }
+  var ft = FLOW.store.get('ftabnote:' + cid(), null);
+  if (ft && ft.title) {
+    followRows().forEach(function (r) {
+      if (!r.title || r.title.indexOf(ft.title) !== 0) return;
+      var card = r.el.querySelector('.notecard'), fb = r.el.querySelector('.fval');
+      if (card) card.textContent = ft.text;
+      else if (fb) { var d = document.createElement('span'); d.className = 'notecard'; d.textContent = ft.text; fb.parentNode.replaceChild(d, fb); }
+    });
+  }
+}
+/* 站内沟通抽屉：已发消息并入 + 输入草稿回填（发送成功即清） */
+var _msgCandR0 = msgCand;
+msgCand = function () {
+  _msgCandR0();
+  var flow = document.getElementById('msgFlow');
+  var sent = FLOW.store.get('chatSend:' + cid(), []);
+  if (flow && Array.isArray(sent)) {
+    sent.slice().reverse().forEach(function (n) {
+      if (n && n['内容']) flow.insertAdjacentHTML('beforeend', bubble(cdHr(), FLOW.esc(n['内容']), true, n.t || ''));
+    });
+  }
+  var ta = document.getElementById('msgBox');
+  if (ta) {
+    var d = FLOW.getState('msgDraft', '');
+    if (d) ta.value = d;
+    var t0 = null;
+    ta.addEventListener('input', function () {
+      clearTimeout(t0);
+      t0 = setTimeout(function () { FLOW.setState('msgDraft', ta.value); }, 400);   /* 输入即防抖存草稿，不回写输入框、不抢光标 */
+    });
+  }
+};
+/* 聊天筛选 / 收藏筛选 / 页码 / 子tab / 右栏过滤：写入持久 */
+var _chatFavFilterR0 = chatFavFilter;
+chatFavFilter = function (el) { _chatFavFilterR0(el); FLOW.setState('favOnly', FAV_ONLY); };
+var _pgStepR0 = pgStep;
+pgStep = function (el, label) { _pgStepR0(el, label); FLOW.setState('chatPage', PG.page); };
+var _pgGotoR0 = pgGoto;
+pgGoto = function (v) { _pgGotoR0(v); FLOW.setState('chatPage', PG.page); };
+var _subTabR0 = subTab;
+subTab = function (btn, grp, name) { _subTabR0(btn, grp, name); FLOW.setState('sub:' + grp, name); };
+var _pickOcR0 = pickOc;
+pickOc = function (el) { _pickOcR0(el); FLOW.setState('ocSel', el.textContent.trim()); };
+(function () {
+  var q = document.getElementById('ocQ'), t0 = null;
+  if (!q) return;
+  q.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(function () { FLOW.setState('ocQ', q.value); }, 400); });
+})();
+
+/* ---------- 初始化 ---------- */
+(function initCandDetail() {
+  if (window.CANDDATA) CANDDATA.apply();
+  stampChats();
+  wireWorks();
+  injectSup();
+  updFavCount();
+  syncFriendBtn();
+  wireContactEyes();
+  restoreReveal();
+  syncContactLink();
+  wireOpLogBtn();
+  var nm = cdName();
+  if (FLOW.store.has('favs', nm)) {
+    var ic = document.querySelector('.sub-acts .ic2[title="收藏"]');
+    if (ic) { ic.textContent = '★'; ic.title = '已收藏，点击取消'; }
+  }
+  /* 右栏「我的收藏」过滤依赖行级 data-fav：按共享 favs 全量回填 */
+  FLOW.store.get('favs', []).forEach(function (n) {
+    var row = document.querySelector('#ocList .oc-row[data-nm="' + n + '"]');
+    if (row) row.dataset.fav = '1';
+  });
+  var stars = FLOW.store.get('chatStars:' + cid(), []);
+  if (stars.length) chatRows().forEach(function (r) {
+    var d = chatData(r);
+    if (stars.indexOf(d.time + '|' + d.who) >= 0) {
+      var s = r.querySelector('.star');
+      if (s && !s.classList.contains('on')) { s.classList.add('on'); s.textContent = '★'; s.title = '已收藏，点击取消'; }
+    }
+  });
+  var ps = FLOW.store.get('pageSize', 6);
+  if (ps) {
+    PG.size = ps;
+    var sel = document.querySelector('.pager select.f-select');
+    if (sel) Array.prototype.forEach.call(sel.options, function (o) { if (parseInt(String(o.value).replace(/[^\d]/g, ''), 10) === ps) sel.value = o.value; });
+  }
+  var _oldPick = window.pickChatFilter;
+  if (_oldPick) window.pickChatFilter = function (el) {
+    _oldPick(el);
+    CHAT_FILTER = el.textContent.trim();
+    PG.page = 1;
+    FLOW.setState('chatFilter', CHAT_FILTER);   /* 聊天筛选条件持久 */
+    pgApply();
+  };
+  /* ===== 持久化回填：状态/时间线（oplog 重放，撤回跳过）+ 收藏/聊天/催办/解析/备注 + 视图态 ===== */
+  replayCandState();
+  replayFavFollows();
+  replayChatOps();
+  replayUrge();
+  replayParsedWorks();
+  replayReviewSup();
+  replayNotes();
+  (function restoreViewState() {
+    var fo = FLOW.getState('favOnly', false);
+    if (fo) {
+      FAV_ONLY = true;
+      var fb = document.querySelector('.ic2[title="收藏筛选"]');
+      if (fb) { fb.textContent = '★'; fb.title = '已按星标筛选，点击显示全部'; }
+    }
+    var cf = FLOW.getState('chatFilter', '');
+    if (cf && cf !== '全部') {
+      CHAT_FILTER = cf;
+      var cs = document.getElementById('chatFilterSel');
+      if (cs) cs.textContent = cf + ' ▾';
+    }
+    var cp = parseInt(FLOW.getState('chatPage', 1), 10);
+    if (cp > 1) PG.page = cp;
+    ['rsub', 'fsub'].forEach(function (grp) {
+      var name = FLOW.getState('sub:' + grp, '');
+      if (!name) return;
+      var btn = document.querySelector('.sub-btn[onclick*="subTab(this,\'' + grp + '\',\'' + name + '\')"]');
+      if (btn) subTab(btn, grp, name);
+    });
+    var oc = FLOW.getState('ocSel', '');
+    if (oc && oc !== '推荐候选人') {
+      var ocEl = document.getElementById('ocSel');
+      if (ocEl) { ocEl.textContent = oc + ' ▾'; pickOc({ textContent: oc }); }
+    }
+    var oq = FLOW.getState('ocQ', '');
+    if (oq) { document.getElementById('ocQ').value = oq; filterOc(); }
+  })();
+  pgApply();
+})();
+
+
+/* ===== 板块「操作历史」（FLOW.histDrawer('候选人与作品')）的撤销接线 =====
+   flow.js 的 histUndo 只标 hist:候选人与作品 的 undone，不碰系统操作记录；这里把同一条动作在 oplog 里也标为已撤回，
+   再转投页面既有的 cx-undo 通道——页内状态即时回滚，刷新后按重放回填也不会复活。 */
+window.addEventListener('cx-hundo', function (ev) {
+  var d = ev && ev.detail; if (!d || d.mod !== '候选人与作品' || !d.entry) return;
+  var k = d.entry, list = FLOW.logList();
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i];
+    if (!x.undone && x.action === k.action && (x.target || '') === (k.target || '')) { FLOW.logUndo(i); break; }
+  }
+  try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: k })); } catch (e) { }
+});
+</script>
+</body>
+</html>

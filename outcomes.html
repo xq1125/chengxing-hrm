@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>候选人与作品 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+.f-select{cursor:pointer}.f-select:hover{border-color:var(--amber-deep);color:var(--deep)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;align-items:center}
+.tab-btn{padding:10px 18px;font-size:15px;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;user-select:none}
+.tab-btn:hover{color:var(--deep)}
+.tab-btn.on{color:var(--deep);border-bottom-color:var(--amber);font-weight:700}
+/* 视图切换按钮组（网格/列表） */
+.vsw{margin-left:auto;display:flex;gap:2px;background:var(--line-2);border:1px solid var(--line);border-radius:8px;padding:3px;margin-bottom:6px}
+.vbtn{width:36px;height:30px;border:0;background:transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray)}
+.vbtn svg{width:20px;height:20px}
+.vbtn:hover{color:var(--deep)}
+.vbtn.on{background:var(--white);color:var(--amber-deep);box-shadow:0 1px 3px rgba(26,26,26,.14)}
+/* 候选人能力卡（字号整体放大：名 15 / 标签 13 / 统计 14 / 按钮 15·高 40） */
+.pc{display:flex;flex-direction:column;gap:12px;margin-bottom:0;transition:border-color .15s}
+.pc:hover{border-color:var(--amber-deep)}
+.pc .hd{display:flex;align-items:center;gap:12px}
+.pc .nm b{font-size:15px;color:var(--deep)}
+.pc .nm .sub{font-size:13px;color:var(--gray-l);margin-top:2px}
+.pc .hd .tag{margin-left:auto}
+.pc .tag,.pc .kw{font-size:13px}
+.kw-row{display:flex;flex-wrap:wrap;gap:6px}
+.kw{display:inline-flex;align-items:center;gap:5px;background:var(--line-2);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--deep)}
+.kw i{font-style:normal;color:var(--gray-l);font-size:12px}
+.kw.verify{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber-deep)}
+.kw.other{border-style:dashed;color:var(--gray);cursor:pointer}
+.kw.other:hover{border-color:var(--amber-deep);color:var(--amber-deep)}
+/* 维度 tag 可点击筛选（与 chips 同一套交叉筛选） */
+.tag.clk{cursor:pointer}
+.tag.clk:hover{border-color:var(--amber-deep);color:var(--amber-deep);background:var(--amber-bg)}
+.pc .stat-line{display:flex;gap:16px;font-size:14px;color:var(--gray);border-top:1px solid var(--line);padding-top:10px}
+.pc .stat-line b{color:var(--deep);font-variant-numeric:tabular-nums}
+.pc .ops{display:flex;gap:8px}
+.pc .ops .btn{font-size:15px;height:40px;justify-content:center}
+/* 列表视图：一人一行横排（头像+姓名+岗位+标签行+统计+操作） */
+#pcGrid.pcl{display:flex;flex-direction:column;gap:12px}
+#pcGrid.pcl .pc{flex-direction:row;align-items:center;gap:18px;padding:14px 20px}
+#pcGrid.pcl .pc .hd{flex:none;min-width:236px}
+#pcGrid.pcl .pc .hd .tag{margin-left:8px}
+#pcGrid.pcl .pc .thumbrow{display:none}
+#pcGrid.pcl .pc .kw-row{flex:1;min-width:0}
+#pcGrid.pcl .pc .stat-line{flex:none;border-top:0;padding-top:0}
+#pcGrid.pcl .pc .ops{flex:none}
+#pcGrid.pcl .pc .ops .btn{flex:none;padding:0 14px}
+/* AI 识别作品封面缩略行 */
+.thumbrow{display:flex;flex-direction:column;gap:6px}
+.thumbs{display:flex;gap:8px}
+.thumb{width:56px;height:40px;flex:none;background:var(--line-2);border:1px solid var(--line);border-radius:5px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:border-color .15s,box-shadow .15s,transform .15s}
+.thumb:hover{border-color:var(--amber-line);box-shadow:0 4px 12px rgba(26,26,26,.14);transform:translateY(-2px)}
+.thumb .corner{position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:10px 0 0 10px;border-color:#C9C2B4 transparent transparent transparent}
+.thumb i{position:absolute;left:7px;right:15px;height:2.5px;background:#DDD6C8;border-radius:2px}
+.thumb .play{font-size:14px;color:var(--amber-deep);line-height:1}
+.thumb .vidbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(90deg,#DDD6C8,#DDD6C8 3px,transparent 3px,transparent 6px)}
+.thumb.t-web{background:repeating-linear-gradient(45deg,#F0F0F0,#F0F0F0 5px,#E4DED1 5px,#E4DED1 10px)}
+.thumb.t-web::after{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--white);border-bottom:1px solid var(--line)}
+.tnames{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--gray)}
+/* 项目档案视图：卡片各行同列同对齐（标题 / 标签 / 统计左对齐，状态标签统一右上，操作等分居中） */
+.proj{display:flex;flex-direction:column;transition:border-color .15s;text-align:left;margin-bottom:0}
+.proj:hover{border-color:var(--amber-deep)}
+.proj .tag,.proj .kw{font-size:13px}
+.proj .hd{display:flex;align-items:flex-start;gap:10px;text-align:left}
+.proj .hd>div{min-width:0;text-align:left}
+.proj .hd b{font-size:15px;color:var(--deep);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj .hd .who2{font-size:12.5px;color:var(--gray-l);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj .hd .tag{margin-left:auto;flex:none;align-self:flex-start;text-align:center}
+.proj .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;text-align:left}
+.proj .meta{font-size:13px;color:var(--gray-l);margin-top:10px;text-align:left;font-variant-numeric:tabular-nums}
+.proj .ops{display:flex;gap:8px;margin-top:12px}
+.proj .ops a{flex:1;text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px 0;font-size:14px;color:var(--deep)}
+.proj .ops a:hover{border-color:var(--amber-deep);color:var(--amber-deep)}
+/* 筛选空态 */
+.pc-empty{padding:28px 20px;text-align:center;font-size:14px;color:var(--gray-l);background:var(--line-2);border:1px dashed var(--line);border-radius:8px}
+/* 人员档案表格已移除（该视图归 candidates.html 导航子页） */
+.f-input input{border:0;outline:0;background:transparent;font:inherit;color:var(--deep);width:100%;min-width:110px}
+/* 维度配置 */
+.dim-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px;background:var(--white)}
+.dim-row b{font-size:13.5px;color:var(--deep)}
+.dim-row .ops{margin-left:auto;display:flex;gap:10px;font-size:12.5px;color:var(--gray)}
+.dim-row .ops a{cursor:pointer}
+.dim-row .ops a:hover{color:var(--amber-deep)}
+.list-foot{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--gray);margin-top:16px}
+.pager{display:flex;gap:6px;margin-left:auto}
+.pager .p{min-width:28px;height:28px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--gray);cursor:pointer;background:var(--white)}
+.pager .p.on{background:var(--amber);border-color:var(--amber);color:#1A1A1A;font-weight:700}
+/* 岗位类别切换 + 批量操作 */
+.pc .pc-ck{width:15px;height:15px;accent-color:var(--amber-deep);cursor:pointer;flex:none}
+.cat-note{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.batchbar{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);background:var(--deep);color:#fff;border-radius:10px;padding:10px 18px;display:flex;align-items:center;gap:12px;font-size:13px;z-index:90;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 8px 28px rgba(26,26,26,.3)}
+.batchbar.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.batchbar b{color:var(--amber);font-variant-numeric:tabular-nums}
+.batchbar a{cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:4px 12px;font-size:12.5px}
+.batchbar a:hover{border-color:var(--amber);color:var(--amber)}
+/* ===== 收藏星标：作品档案卡片（人员档案视图已归 candidates.html） ===== */
+.fav{width:28px;height:28px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:6px;background:transparent;cursor:pointer;color:var(--gray-l);font-size:17px;line-height:1;padding:0;font-family:var(--font);transition:color .15s,background .15s,border-color .15s}
+.fav:hover{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber-deep)}
+.fav.on{color:var(--amber)}
+.fav.on:hover{color:var(--amber-deep)}
+.chip.favchip{gap:6px}
+.chip.favchip .st{font-size:15px;line-height:1}
+/* ===== 交互暗示统一：可点文字 hover = 下划线 + 琥珀深阶 ===== */
+.tb .ops{white-space:nowrap}
+.tb .ops a{cursor:pointer}
+.tb .ops a:hover{text-decoration:underline;color:var(--amber-deep)}
+.tag.clk:hover,.kw.other:hover,.proj .ops a:hover,.dim-row .ops a:hover,.batchbar a:hover,.cat-hint a{text-decoration:underline}
+.cat-hint a{color:var(--amber-deep);cursor:pointer;font-weight:600}
+/* ===== 岗位 / 阶段下拉（自制 .menu，非弹窗） ===== */
+.menu .cnt{margin-left:auto;font-size:12.5px;color:var(--gray-l);font-variant-numeric:tabular-nums}
+.menu a.cur{color:var(--amber-deep);font-weight:600;background:var(--amber-bg)}
+.menu a.cur:hover{background:var(--amber-bg)}
+.menu a.allrow{font-weight:600;color:var(--deep)}
+.menu a.allrow::before{content:"⊘";margin-right:2px;color:var(--gray-l);font-weight:400}
+.menu .tip{font-size:12px;color:var(--gray-l);padding:4px 12px 6px;line-height:1.5}
+/* ===== 折行巡检：一个词 / 一条操作不拆成两行 ===== */
+.tb td.num{white-space:nowrap}
+.proj .ops a{white-space:nowrap}
+.dim-row .ops a{white-space:nowrap}
+.pc .stat-line span{white-space:nowrap}
+.tnames span{white-space:nowrap}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="outcomes">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+<div class="page-h">
+  <h1>候选人与作品</h1>
+  <div class="sub">作品档案 · 项目档案 双视图 · 标签：商业落地/未落地 × 个人项目/团队项目 + 应聘者自定义标签 · AI 自动识别作品封面与作品名 · 人员档案（候选人列表与渠道导入）见「人员档案」子页</div>
+  <div class="right">
+    <button class="btn btn-ghost btn-sm" onclick="FLOW.histDrawer('候选人与作品')" title="本板块明细操作历史 · 含撤销与清空">🕘 操作历史</button>
+    <button class="btn btn-ghost btn-sm" onclick="CX.openModal('dimModal')">能力维度配置</button>
+    <button class="btn btn-pri btn-sm" onclick="CX.toast('批量解析队列：3 份材料解析中，2 份待确认')">解析队列 (5)</button>
+  </div>
+</div>
+
+<!-- 岗位大方向 chips：点击大方向 → 弹出具体岗位下拉（自制 .menu，非弹窗） -->
+<div class="filters" style="margin-bottom:6px;gap:10px">
+  <span style="font-size:13px;color:var(--gray-l)">岗位大方向</span>
+  <div class="f-input" style="height:32px;min-width:170px"><span style="color:var(--gray-l)">🔍</span><input id="catQ" placeholder="搜索类别名称" autocomplete="off" oninput="filterCatChips()"></div>
+  <div data-chipgroup id="catChips" style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="chip on" data-cat="视觉设计" onclick="switchCat(this)">视觉设计</span>
+    <span class="chip" data-cat="新媒体运营" onclick="switchCat(this)">新媒体运营</span>
+    <span class="chip" data-cat="前端开发" onclick="switchCat(this)">前端开发</span>
+    <span class="chip" data-cat="后端开发" onclick="switchCat(this)">后端开发</span>
+    <span class="chip" data-cat="产品经理" onclick="switchCat(this)">产品经理</span>
+    <span class="chip" data-cat="影视编导" onclick="switchCat(this)">影视编导</span>
+  </div>
+  <span class="chip" onclick="CX.toast('自定义类别在能力维度配置中添加')">更多 +</span>
+</div>
+<div class="cat-hint" style="font-size:12.5px;color:var(--gray-l);margin-bottom:16px">点击大方向后选择<a onclick="openPostMenu(document.querySelector('#catChips .chip.on'))">具体岗位</a>（如 视觉设计 → 高级视觉设计师 / 品牌设计师 / 资深插画师）；能力维度配置为独立入口，两者互不混用。</div>
+
+<div class="tabs">
+  <span class="tab-btn on" onclick="switchTab(this,'pc')">作品档案</span>
+  <span class="tab-btn" onclick="switchTab(this,'ar')">项目档案</span>
+  <div class="vsw" id="vsw" title="视图切换">
+    <button class="vbtn on" id="vGrid" title="网格视图" onclick="setView('grid')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button>
+    <button class="vbtn" id="vList" title="列表视图" onclick="setView('list')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 6h12.5M8.5 12h12.5M8.5 18h12.5"/><circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+</div>
+
+<!-- ===== 视图一：作品档案（候选人能力卡网格 / 列表） ===== -->
+<div data-tabpane="pc">
+  <div class="filters">
+    <div class="f-input" style="min-width:240px">🔍 搜索候选人 / 自定义标签</div>
+    <div class="f-select" id="catPost" onclick="openPostMenu(this,CUR.cat)">岗位：视觉设计 · 全部岗位 ▾</div>
+    <div class="f-select" id="stageSel" onclick="openStageMenu(this)">阶段：全部 ▾</div>
+    <span class="chip favchip" id="pcFavChip" data-val="fav" onclick="toggleFavChip(this,'pc')"><span class="st">★</span>我的收藏</span>
+    <span id="poolStat" style="font-size:13px;color:var(--gray-l);margin-left:auto">该岗位候选人池 1,847 人 · 已解析 1,206 人</span>
+  </div>
+  <!-- 交叉双组筛选：落地维度 × 参与维度（两组独立生效，AND 交叉） -->
+  <div class="filters" style="margin-bottom:12px;gap:16px">
+    <span style="font-size:13px;color:var(--gray-l)">落地维度</span>
+    <div data-chipgroup data-dim="land" style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="chip on" data-val="all" onclick="chipDim(this)">全部</span>
+      <span class="chip" data-val="biz" onclick="chipDim(this)">商业落地</span>
+      <span class="chip" data-val="unbiz" onclick="chipDim(this)">未落地</span>
+    </div>
+    <span style="font-size:13px;color:var(--gray-l)">参与维度</span>
+    <div data-chipgroup data-dim="part" style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="chip on" data-val="all" onclick="chipDim(this)">全部</span>
+      <span class="chip" data-val="solo" onclick="chipDim(this)">个人项目</span>
+      <span class="chip" data-val="team" onclick="chipDim(this)">团队项目</span>
+    </div>
+  </div>
+  <div class="cat-note">
+    <label class="check"><input type="checkbox" id="ckAll" onchange="toggleAll(this)">全选</label>
+    <span id="catNote" style="font-size:13px;color:var(--gray-l)">标签：商业落地/未落地 × 个人项目/团队项目 + 应聘者自定义标签 · AI 自动识别作品封面与作品名 · 仅自述项标琥珀待核实</span>
+  </div>
+  <div class="grid g2" id="pcGrid">
+    <div class="card pc" data-row-src="biz unbiz solo team custom" data-post="高级视觉设计师" data-stage="业务评审" data-recruit="social" data-favrow="1" data-name="张一可">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-1">张</span><div class="nm"><b>张一可</b><div class="sub">高级视觉设计师 · 业务评审中 · 5 个项目</div></div><span class="tag tag-green">材料完整</span><button class="fav" data-favbtn="1" data-name="张一可" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-vid" onclick="goEv()"><span class="play">▶</span><span class="vidbar"></span></span>
+          <span class="thumb t-web" onclick="goEv()"></span>
+        </div>
+        <div class="tnames">品牌视觉升级 · 营销物料延展 · 视觉规范手册 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地 ×3</span><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×2</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,'part','team')">团队项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：自媒体账号×2.3万粉')">自媒体账号×2.3万粉</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：红点奖参赛×1')">红点奖参赛×1</span></div>
+      <div class="stat-line"><span>商业落地 <b>3</b></span><span>未落地 <b>2</b></span><span>证据条目 <b>12</b></span><span>待核实 <b>2</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('张一可')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+    <div class="card pc" data-row-src="biz unbiz solo custom" data-post="高级视觉设计师" data-stage="待初筛" data-recruit="social" data-favrow="1" data-name="王雨桐">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-2">王</span><div class="nm"><b>王雨桐</b><div class="sub">高级视觉设计师 · 待初筛 · 3 个项目</div></div><span class="tag tag-gray">待解析 1 项</span><button class="fav" data-favbtn="1" data-name="王雨桐" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-vid" onclick="goEv()"><span class="play">▶</span><span class="vidbar"></span></span>
+          <span class="thumb t-web" onclick="goEv()"></span>
+        </div>
+        <div class="tnames">动效样片 · 课程概念方案 · 国潮视觉实验 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地 ×1</span><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×2</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：国潮系列×24 篇发布')">国潮系列×24 篇发布</span><span class="kw verify">商业落地仅自述 · 待核实</span></div>
+      <div class="stat-line"><span>商业落地 <b>1</b></span><span>未落地 <b>2</b></span><span>证据条目 <b>10</b></span><span>待核实 <b>1</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('王雨桐')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+    <div class="card pc" data-row-src="biz unbiz solo custom" data-post="高级视觉设计师" data-stage="初筛通过" data-recruit="social" data-favrow="1" data-name="陈思远">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-3">陈</span><div class="nm"><b>陈思远</b><div class="sub">高级视觉设计师 · 初筛通过 · 2 个项目</div></div><span class="tag tag-green">材料完整</span><button class="fav" data-favbtn="1" data-name="陈思远" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-web" onclick="goEv()"></span>
+          <span class="thumb t-vid" onclick="goEv()"><span class="play">▶</span><span class="vidbar"></span></span>
+        </div>
+        <div class="tnames">城市形象海报 · 获奖证书扫描 · 品牌应用延展 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地 ×1</span><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×1</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：省级二等奖·城市海报系列')">省级二等奖·城市海报系列</span></div>
+      <div class="stat-line"><span>商业落地 <b>1</b></span><span>未落地 <b>1</b></span><span>证据条目 <b>9</b></span><span>待核实 <b>0</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('陈思远')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+    <div class="card pc" data-row-src="biz unbiz solo team" data-post="高级视觉设计师" data-stage="专业面试" data-recruit="social" data-favrow="1" data-name="刘可欣">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-4">刘</span><div class="nm"><b>刘可欣</b><div class="sub">高级视觉设计师 · 专业面试 · 4 个项目</div></div><span class="tag tag-amber">待核实 2 项</span><button class="fav" data-favbtn="1" data-name="刘可欣" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-web" onclick="goEv()"></span>
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+        </div>
+        <div class="tnames">电商详情页体系 · 品牌延展手册 · 公益视觉项目 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地 ×3</span><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×1</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,'part','team')">团队项目</span><span class="kw verify">实习贡献范围 · 待核实</span></div>
+      <div class="stat-line"><span>商业落地 <b>3</b></span><span>未落地 <b>1</b></span><span>证据条目 <b>11</b></span><span>待核实 <b>2</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('刘可欣')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+    <div class="card pc" data-row-src="unbiz solo" data-post="高级视觉设计师" data-stage="待初筛" data-recruit="campus" data-favrow="1" data-name="赵一凡">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-5">赵</span><div class="nm"><b>赵一凡</b><div class="sub">高级视觉设计师 · 待初筛 · 1 个项目</div></div><span class="tag tag-amber">待补充</span><button class="fav" data-favbtn="1" data-name="赵一凡" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-web" onclick="goEv()"></span>
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+        </div>
+        <div class="tnames">校园活动主视觉 · 活动物料延展 · 视觉草稿集 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×1</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw verify">落地证明缺失 · 待核实</span></div>
+      <div class="stat-line"><span>商业落地 <b>0</b></span><span>未落地 <b>1</b></span><span>证据条目 <b>2</b></span><span>待核实 <b>1</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('赵一凡')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+    <div class="card pc" data-row-src="biz unbiz solo custom" data-post="高级视觉设计师" data-stage="二面" data-recruit="campus" data-favrow="1" data-name="李承宇">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-2">李</span><div class="nm"><b>李承宇</b><div class="sub">高级视觉设计师 · 二面 · 2 个项目</div></div><span class="tag tag-gray">待解析 1 项</span><button class="fav" data-favbtn="1" data-name="李承宇" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-web" onclick="goEv()"></span>
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-vid" onclick="goEv()"><span class="play">▶</span><span class="vidbar"></span></span>
+        </div>
+        <div class="tnames">个人作品站 · 组件视觉库 · 网页设计作品 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地 ×1</span><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×1</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：开源项目×3.2k star')">开源项目×3.2k star</span></div>
+      <div class="stat-line"><span>商业落地 <b>1</b></span><span>未落地 <b>1</b></span><span>证据条目 <b>5</b></span><span>待核实 <b>0</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('李承宇')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+    <div class="card pc" data-row-src="biz unbiz solo team custom" data-post="品牌设计师" data-stage="待offer" data-recruit="social" data-favrow="1" data-name="沈亦白">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-2">沈</span><div class="nm"><b>沈亦白</b><div class="sub">品牌设计师 · 待offer · 3 个项目</div></div><span class="tag tag-green">材料完整</span><button class="fav" data-favbtn="1" data-name="沈亦白" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-web" onclick="goEv()"></span>
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+        </div>
+        <div class="tnames">品牌手册改版 · 门店视觉延展 · 包装系列 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地 ×2</span><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×1</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,'part','team')">团队项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：连锁门店×86 家上线')">连锁门店×86 家上线</span></div>
+      <div class="stat-line"><span>商业落地 <b>2</b></span><span>未落地 <b>1</b></span><span>证据条目 <b>8</b></span><span>待核实 <b>1</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('沈亦白')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+    <div class="card pc" data-row-src="unbiz solo custom" data-post="资深插画师" data-stage="三面" data-recruit="campus" data-favrow="1" data-name="白露">
+      <div class="hd"><input type="checkbox" class="pc-ck"><span class="ava ava-3">白</span><div class="nm"><b>白露</b><div class="sub">资深插画师 · 三面 · 2 个项目</div></div><span class="tag tag-amber">待补充</span><button class="fav" data-favbtn="1" data-name="白露" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>
+      <div class="thumbrow">
+        <div class="thumbs">
+          <span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>
+          <span class="thumb t-vid" onclick="goEv()"><span class="play">▶</span><span class="vidbar"></span></span>
+          <span class="thumb t-web" onclick="goEv()"></span>
+        </div>
+        <div class="tnames">绘本插画集 · 品牌联名插画 · 商稿线稿 <span class="note-ai">✦ AI 自动识别</span></div>
+      </div>
+      <div class="kw-row"><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地 ×2</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：站酷首页推荐×3')">站酷首页推荐×3</span><span class="kw verify">商稿授权 · 待核实</span></div>
+      <div class="stat-line"><span>商业落地 <b>0</b></span><span>未落地 <b>2</b></span><span>证据条目 <b>4</b></span><span>待核实 <b>1</b></span></div>
+      <div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof('白露')">查看能力画像</button><a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div>
+    </div>
+  </div>
+  <div class="pc-empty" id="pcEmpty" style="display:none">当前筛选组合下没有符合条件的候选人 · 换个阶段，或选择「查看全部岗位」清除筛选</div>
+  <div class="list-foot">
+    <span id="footStat">第 1–8 人 / 共 1,847 人 · 大规模候选人池依赖搜索、筛选与分页，AI 解析按队列批量处理</span>
+    <div class="pager"><span class="p on">1</span><span class="p">2</span><span class="p">3</span><span class="p">…</span><span class="p">308</span></div>
+  </div>
+</div>
+
+<!-- ===== 视图二：项目档案 ===== -->
+<div data-tabpane="ar" style="display:none">
+  <div class="filters" style="gap:16px">
+    <div class="f-input" style="width:220px">🔍 搜索项目 / 自定义标签</div>
+    <span style="font-size:13px;color:var(--gray-l)">落地维度</span>
+    <div data-chipgroup data-dim="land" style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="chip on" data-val="all" onclick="chipDim(this)">全部</span>
+      <span class="chip" data-val="biz" onclick="chipDim(this)">商业落地</span>
+      <span class="chip" data-val="unbiz" onclick="chipDim(this)">未落地</span>
+    </div>
+    <span style="font-size:13px;color:var(--gray-l)">参与维度</span>
+    <div data-chipgroup data-dim="part" style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="chip on" data-val="all" onclick="chipDim(this)">全部</span>
+      <span class="chip" data-val="solo" onclick="chipDim(this)">个人项目</span>
+      <span class="chip" data-val="team" onclick="chipDim(this)">团队项目</span>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card proj" data-row-src="biz team" data-recruit="social"><div class="hd"><div><b>某品牌视觉升级</b><div class="who2">张一可 · 高级视觉设计师</div></div><span class="tag tag-green" style="margin-left:auto">已解析</span></div><div class="tags"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地项目</span><span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,'part','team')">团队项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：多业务线统一上线')">多业务线统一上线</span></div><div class="meta">12 条证据 · 作品集 PDF 50 页 · 更新于 2026-11-25</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="biz solo custom" data-recruit="social"><div class="hd"><div><b>文创周边视觉延展</b><div class="who2">张一可 · 高级视觉设计师</div></div><span class="tag tag-green" style="margin-left:auto">已解析</span></div><div class="tags"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地项目</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：月销 GMV×3.4万')">月销 GMV×3.4万</span></div><div class="meta">8 条证据 · 作品集 PDF 22 页 · 更新于 2026-11-23</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="unbiz team" data-recruit="social"><div class="hd"><div><b>品牌 App 改版课程项目</b><div class="who2">王雨桐 · 高级视觉设计师</div></div><span class="tag tag-gray" style="margin-left:auto">待解析</span></div><div class="tags"><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地项目（个人创作）</span><span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,'part','team')">团队项目</span></div><div class="meta">4 条证据 · PDF 18 页 · 材料接收于 2026-11-24</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="unbiz solo custom" data-recruit="social"><div class="hd"><div><b>国潮系列视觉实验</b><div class="who2">王雨桐 · 高级视觉设计师</div></div><span class="tag tag-green" style="margin-left:auto">已解析</span></div><div class="tags"><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地项目（个人创作）</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：小红书系列×24 篇')">小红书系列×24 篇</span></div><div class="meta">6 条证据 · 图片 ×24 · 更新于 2026-11-24</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="unbiz solo custom" data-recruit="social"><div class="hd"><div><b>城市形象海报系列</b><div class="who2">陈思远 · 高级视觉设计师</div></div><span class="tag tag-green" style="margin-left:auto">已解析</span></div><div class="tags"><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地项目（个人创作）</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：省级二等奖·128w浏览')">省级二等奖·128w浏览</span></div><div class="meta">9 条证据 · 获奖证书已上传 · 更新于 2026-11-22</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="biz team" data-recruit="social"><div class="hd"><div><b>电商详情页视觉体系</b><div class="who2">刘可欣 · 高级视觉设计师</div></div><span class="tag tag-green" style="margin-left:auto">已解析</span></div><div class="tags"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地项目</span><span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,'part','team')">团队项目</span></div><div class="meta">7 条证据 · 作品集 PDF 31 页 · 更新于 2026-11-26</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="biz solo" data-recruit="social"><div class="hd"><div><b>公益视觉传达项目</b><div class="who2">刘可欣 · 高级视觉设计师</div></div><span class="tag tag-amber" style="margin-left:auto">待核实</span></div><div class="tags"><span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,'land','biz')">商业落地项目</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span></div><div class="meta">5 条证据 · 落地证明待补充 · 更新于 2026-11-26</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="unbiz solo custom" data-recruit="campus"><div class="hd"><div><b>个人网页设计作品站</b><div class="who2">李承宇 · 高级视觉设计师</div></div><span class="tag tag-green" style="margin-left:auto">已解析</span></div><div class="tags"><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地项目（个人创作）</span><span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,'part','solo')">个人项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：开源×3.2k star')">开源×3.2k star</span></div><div class="meta">5 条证据 · 在线网页链接 · 更新于 2026-11-21</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+    <div class="card proj" data-row-src="unbiz team custom" data-recruit="campus"><div class="hd"><div><b>校园活动主视觉系列</b><div class="who2">赵一凡 · 高级视觉设计师</div></div><span class="tag tag-amber" style="margin-left:auto">待补充</span></div><div class="tags"><span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,'land','unbiz')">未落地项目（个人创作）</span><span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,'part','team')">团队项目</span><span class="kw other" onclick="CX.toast('自定义标签 · 应聘者填写原文：校级活动×4 场')">校级活动×4 场</span></div><div class="meta">3 条证据 · 物料源文件待补充 · 更新于 2026-11-25</div><div class="ops"><a href="evidence.html">详情</a><a href="aireport.html">AI 报告</a></div></div>
+  </div>
+  <div style="font-size:13px;color:var(--gray-l);margin-top:4px">落地维度与参与维度为交叉条件（AND），可组合筛选；自定义标签由应聘者自由填写、AI 不改写；未落地项目（个人创作）同样保留展示，不强行归类、不丢弃。</div>
+</div>
+
+<!-- ===== 能力维度配置弹窗 ===== -->
+<div class="modal" id="dimModal">
+  <div class="hd"><h3 id="dimTitle">能力维度配置 · 高级视觉设计师</h3><span class="x" onclick="CX.closeModal('dimModal')">✕</span></div>
+  <div class="bd">
+    <div style="font-size:12.5px;color:var(--gray);margin-bottom:12px">每个岗位独立维护能力维度；AI 拆解的关键词标签自动归入维度，归不进的进入「其他」。不同岗位（后端/产品/运营…）使用各自维度，互不混用。</div>
+    <div class="dim-row"><b>品牌视觉设计</b><span class="tag tag-amber">核心</span><span style="font-size:12px;color:var(--gray-l)">31 人有关联证据</span><div class="ops"><a onclick="dimEdit(this)">编辑</a><a onclick="dimDel(this)">删除</a></div></div>
+    <div class="dim-row"><b>视觉规范构建</b><span class="tag tag-amber">核心</span><span style="font-size:12px;color:var(--gray-l)">24 人有关联证据</span><div class="ops"><a onclick="dimEdit(this)">编辑</a><a onclick="dimDel(this)">删除</a></div></div>
+    <div class="dim-row"><b>项目执行落地</b><span class="tag">重要</span><span style="font-size:12px;color:var(--gray-l)">28 人有关联证据</span><div class="ops"><a onclick="dimEdit(this)">编辑</a><a onclick="dimDel(this)">删除</a></div></div>
+    <div class="dim-row"><b>动态视觉表达</b><span class="tag">重要</span><span style="font-size:12px;color:var(--gray-l)">17 人有关联证据</span><div class="ops"><a onclick="dimEdit(this)">编辑</a><a onclick="dimDel(this)">删除</a></div></div>
+    <div class="dim-row"><b>跨部门协作</b><span class="tag tag-gray">一般</span><span style="font-size:12px;color:var(--gray-l)">21 人有关联证据</span><div class="ops"><a onclick="dimEdit(this)">编辑</a><a onclick="dimDel(this)">删除</a></div></div>
+    <div class="dim-row" style="border-style:dashed"><b>其他 / 无法分类</b><span class="tag tag-gray">系统兜底 · 不可删除</span><span style="font-size:12px;color:var(--gray-l)">43 条标签</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input class="in" placeholder="新增能力维度，如：3D 视觉能力" style="flex:1;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit">
+      <button class="btn btn-pri btn-sm" onclick="dimAdd(this)">添加</button>
+    </div>
+  </div>
+  <div class="ft"><button class="btn btn-ghost" onclick="CX.closeModal('dimModal')">关闭</button></div>
+</div>
+
+<!-- ===== 候选人画像抽屉 ===== -->
+<div class="drawer" id="profDrawer">
+  <div class="hd"><span class="ava ava-1" id="pdAva">张</span><h3 id="pdName">张一可 · 能力画像</h3><span class="x" onclick="CX.closeDrawer('profDrawer')">✕</span></div>
+  <div class="bd">
+    <div style="font-size:12px;color:var(--gray-l);margin-bottom:6px">应聘 高级视觉设计师 · 5 个项目 · 12 条证据 · 2 项待核实</div>
+    <div style="font-size:13px;font-weight:700;color:var(--deep);margin:10px 0 4px">AI 关键词标签（按能力维度归类）</div>
+    <div class="kw-row" style="margin-bottom:14px">
+      <span class="kw">品牌视觉系统 <i>×6 · 4 项已落地</i></span>
+      <span class="kw">视觉规范构建 <i>×4 · 手册 15–24 页</i></span>
+      <span class="kw">营销物料延展 <i>×5 · 已实际应用</i></span>
+      <span class="kw">账号运营 <i>×3 · 2.3 万粉</i></span>
+      <span class="kw verify">动态视觉 · 待核实</span>
+      <span class="kw other">其他 <i>×2</i></span>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--deep);margin:14px 0 8px">项目与实践经历（应聘者自定义分类）</div>
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px"><div style="flex:1"><b style="font-size:13.5px;color:var(--deep);display:block">某品牌视觉升级</b><span style="font-size:12px;color:var(--gray-l)">商业落地项目 · 团队项目 · 规范手册与物料延展</span></div><span class="tag tag-green">商业落地</span><a class="btn btn-ghost btn-sm" href="evidence.html">详情</a></div>
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px"><div style="flex:1"><b style="font-size:13.5px;color:var(--deep);display:block">文创周边视觉延展</b><span style="font-size:12px;color:var(--gray-l)">商业落地项目 · 个人项目 · 实际销售转化数据</span></div><span class="tag tag-green">商业落地</span><a class="btn btn-ghost btn-sm" href="aireport.html">报告</a></div>
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px"><div style="flex:1"><b style="font-size:13.5px;color:var(--deep);display:block">自媒体设计账号</b><span style="font-size:12px;color:var(--gray-l)">商业落地项目 · 个人项目 · 自定义标签「自媒体账号×2.3万粉」</span></div><span class="tag tag-green">商业落地</span><a class="btn btn-ghost btn-sm" href="aireport.html">报告</a></div>
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px"><div style="flex:1"><b style="font-size:13.5px;color:var(--deep);display:block">红点奖参赛作品集</b><span style="font-size:12px;color:var(--gray-l)">未落地项目（个人创作） · 团队项目 · 获奖证明已上传</span></div><span class="tag tag-gray">未落地</span><a class="btn btn-ghost btn-sm" href="evidence.html">详情</a></div>
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px"><div style="flex:1"><b style="font-size:13.5px;color:var(--deep);display:block">品牌概念设计（课程）</b><span style="font-size:12px;color:var(--gray-l)">未落地项目（个人创作） · 个人项目 · 未实际落地</span></div><span class="tag tag-gray">未落地</span><a class="btn btn-ghost btn-sm" href="aireport.html">报告</a></div>
+  </div>
+  <div class="ft"><a class="btn btn-ghost" href="canddetail.html">候选人详情</a><a class="btn btn-pri" href="review.html" style="flex:1;justify-content:center">发起评审</a></div>
+</div>
+
+</div></div></div>
+<!-- 批量操作浮条 -->
+<div class="batchbar" id="batchBar">已选 <b id="batchN">0</b> 人
+  <a onclick="batchDo('supply')">批量发起补充</a>
+  <a onclick="batchDo('review')">批量分配评审</a>
+  <a onclick="batchClear()">取消</a>
+</div>
+
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script src="assets/canddata.js"></script>
+<script>
+function prof(name){
+  document.getElementById('pdName').textContent = name + ' · 能力画像';
+  document.getElementById('pdAva').textContent = name.charAt(0);
+  CX.openDrawer('profDrawer');
+}
+/* 预览缩略 → 原件预览页 */
+function goEv(){
+  CX.toast('进入原件预览');
+  setTimeout(function(){ location.href = 'evidence.html'; }, 400);
+}
+/* ===== 视图切换：网格 ⇄ 列表（重排 .pc 网格为 .pcl 列表） ===== */
+function setView(v){
+  var g = document.getElementById('pcGrid');
+  g.classList.toggle('pcl', v === 'list');
+  document.getElementById('vGrid').classList.toggle('on', v === 'grid');
+  document.getElementById('vList').classList.toggle('on', v === 'list');
+  CX.toast(v === 'grid' ? '已切换为网格视图' : '已切换为列表视图：一人一行横排');
+}
+/* ===== tab 切换（作品档案 / 项目档案），视图切换组仅在作品档案显示 ===== */
+function switchTab(el, name){
+  CX.tab(el, name);
+  document.getElementById('vsw').style.display = name === 'pc' ? '' : 'none';
+}
+/* ===== 招聘阶段口径（与评审台管线轮次一致）：卡片 data-stage 真过滤 ===== */
+var STAGES = ['待初筛','初筛通过','业务评审','专业面试','二面','三面','待offer','已入职'];
+/* 由卡片副文案推导阶段（模板卡与静态卡同一口径） */
+function stageOf(sub){
+  for (var i = 0; i < STAGES.length; i++) if (sub.indexOf(STAGES[i]) > -1) return STAGES[i];
+  if (sub.indexOf('筛选中') > -1) return '初筛通过';
+  return '待初筛';
+}
+/* ===== 候选人卡模板助手（新标签体系 + AI 作品封面缩略行） ===== */
+var THUMB = {
+  pdf:'<span class="thumb t-pdf" onclick="goEv()"><span class="corner"></span><i style="top:13px"></i><i style="top:20px"></i></span>',
+  vid:'<span class="thumb t-vid" onclick="goEv()"><span class="play">▶</span><span class="vidbar"></span></span>',
+  web:'<span class="thumb t-web" onclick="goEv()"></span>'
+};
+function TB(n){return '<span class="tag tag-green clk" title="按落地维度筛选：商业落地" onclick="tagDim(this,\'land\',\'biz\')">商业落地 ×'+n+'</span>'}
+function TU(n){return '<span class="tag tag-gray clk" title="按落地维度筛选：未落地" onclick="tagDim(this,\'land\',\'unbiz\')">未落地 ×'+n+'</span>'}
+function TS(){return '<span class="tag clk" title="按参与维度筛选：个人项目" onclick="tagDim(this,\'part\',\'solo\')">个人项目</span>'}
+function TT(){return '<span class="tag clk" title="按参与维度筛选：团队项目" onclick="tagDim(this,\'part\',\'team\')">团队项目</span>'}
+function TC(t){return '<span class="kw other" onclick="CX.toast(\'自定义标签 · 应聘者填写原文：'+t+'\')">'+t+'</span>'}
+function KV(t){return '<span class="kw verify">'+t+' · 待核实</span>'}
+function pcCard(av,name,sub,tagCls,tagTxt,src,types,tnames,kws,stats,post,rc){
+  var th = types.split(',').map(function(t){return THUMB[t]||''}).join('');
+  return '<div class="card pc" data-row-src="'+src+'" data-post="'+post+'" data-stage="'+stageOf(sub)+'" data-recruit="'+rc+'" data-favrow="1" data-name="'+name+'">'
+    +'<div class="hd"><input type="checkbox" class="pc-ck"><span class="ava '+av+'">'+name.charAt(0)+'</span>'
+    +'<div class="nm"><b>'+name+'</b><div class="sub">'+sub+'</div></div>'
+    +'<span class="tag '+tagCls+'">'+tagTxt+'</span>'
+    +'<button class="fav" data-favbtn="1" data-name="'+name+'" title="收藏该候选人" onclick="toggleFav(this)">☆</button></div>'
+    +'<div class="thumbrow"><div class="thumbs">'+th+'</div>'
+    +'<div class="tnames">'+tnames+' <span class="note-ai">✦ AI 自动识别</span></div></div>'
+    +'<div class="kw-row">'+kws+'</div>'
+    +'<div class="stat-line">'+stats+'</div>'
+    +'<div class="ops"><button class="btn btn-pri" style="flex:1" onclick="prof(\''+name+'\')">查看能力画像</button>'
+    +'<a class="btn btn-ghost" href="canddetail.html" style="flex:1">候选人详情</a></div></div>';
+}
+function ST(biz,unbiz,ev,vf){
+  return '<span>商业落地 <b>'+biz+'</b></span><span>未落地 <b>'+unbiz+'</b></span><span>证据条目 <b>'+ev+'</b></span><span>待核实 <b>'+vf+'</b></span>';
+}
+/* ===== 六个岗位大方向数据（视觉设计取页面现有 8 卡，全部新标签体系） =====
+   每张卡带 data-post（具体岗位）+ data-recruit（social 社招 / campus 校招实习） */
+var grid = document.getElementById('pcGrid');
+var CATS = {
+  '视觉设计':{pool:'1,847',done:'1,206',
+    note:'标签：商业落地/未落地 × 个人项目/团队项目 + 应聘者自定义标签 · AI 自动识别作品封面与作品名 · 仅自述项标琥珀待核实',
+    foot:'第 1–8 人 / 共 1,847 人 · 大规模候选人池依赖搜索、筛选与分页，AI 解析按队列批量处理',
+    html:grid.innerHTML},
+  '新媒体运营':{pool:'964',done:'612',
+    note:'标签：商业落地/未落地 × 个人项目/团队项目 + 自定义标签（如「自媒体爆款×128w阅读」）· AI 自动识别作品封面与作品名',
+    foot:'第 1–3 人 / 共 964 人 · 切换岗位大方向后，标签口径与自定义示例随之切换，互不混用',
+    html:
+      pcCard('ava-1','周涵','内容策划 · 业务评审中 · 4 个项目','tag-green','材料完整',
+        'biz unbiz solo team custom','pdf,vid,web','账号冷启动方案 · 直播复盘 PPT · 爆款内容合集',
+        TB(3)+TU(1)+TS()+TT()+TC('自媒体爆款×128w阅读')+KV('直播 GMV · 仅自述'),
+        ST(3,1,14,1),'内容策划','social')
+    + pcCard('ava-3','许佳茵','短视频编导 · 待初筛 · 2 个项目','tag-gray','待解析 1 项',
+        'biz unbiz solo custom','web,pdf,vid','短视频样片×3 · 内容数据看板 · 课程作业集',
+        TB(1)+TU(1)+TS()+TC('抖音账号 0→5w粉'),
+        ST(1,1,6,0),'短视频编导','campus')
+    + pcCard('ava-4','罗晓宇','直播运营 · 三面 · 3 个项目','tag-amber','待核实 1 项',
+        'biz unbiz team','vid,pdf,web','直播运营复盘 · 私域 SOP 文档 · 物料延展',
+        TB(2)+TU(1)+TT()+KV('私域转化 · 仅自述'),
+        ST(2,1,11,1),'直播运营','social')},
+  '前端开发':{pool:'1,338',done:'874',
+    note:'标签：商业落地/未落地 × 个人项目/团队项目 + 自定义标签（如「开源项目×3.2k star」）· 仓库与上线记录自动关联为证据',
+    foot:'第 1–3 人 / 共 1,338 人 · 代码类成果解析仓库链接、提交记录与上线证明',
+    html:
+      pcCard('ava-2','吴迪','前端工程师 · 已入职 · 5 个项目','tag-green','材料完整',
+        'biz solo team custom','web,pdf,vid','组件库文档站 · 性能优化报告 · 上线记录',
+        TB(5)+TS()+TT()+TC('组件库被 12 个团队采用'),
+        ST(5,0,18,0),'前端工程师','social')
+    + pcCard('ava-1','沈亦凡','前端工程师 · 待初筛 · 3 个项目','tag-gray','待解析 1 项',
+        'biz unbiz solo custom','pdf,web,vid','小程序作品 · 开源仓库 README · 课程项目演示',
+        TB(2)+TU(1)+TS()+TC('开源项目×3.2k star')+KV('开源维护 · 仅自述'),
+        ST(2,1,9,1),'前端工程师','social')
+    + pcCard('ava-5','高天宇','可视化工程师 · 专业面试 · 2 个项目','tag-green','材料完整',
+        'biz solo team','web,pdf,vid','可视化大屏×3 · 工程规范文档 · 上线截图',
+        TB(2)+TS()+TT(),
+        ST(2,0,13,0),'可视化工程师','campus')},
+  '后端开发':{pool:'1,522',done:'1,013',
+    note:'标签：商业落地/未落地 × 个人项目/团队项目 + 自定义标签（如「GitHub×1.8k star」）· 提交与压测报告自动关联',
+    foot:'第 1–3 人 / 共 1,522 人 · 后端成果以仓库提交、压测报告与上线记录为主要证据',
+    html:
+      pcCard('ava-4','林一舟','后端工程师 · 业务评审中 · 4 个项目','tag-green','材料完整',
+        'biz solo team custom','pdf,web,vid','压测报告 · GitHub 提交档案 · 架构设计文档',
+        TB(4)+TS()+TT()+TC('GitHub×1.8k star'),
+        ST(4,0,16,1),'后端工程师','campus')
+    + pcCard('ava-1','秦岭','后端工程师 · 待初筛 · 3 个项目','tag-amber','待核实 1 项',
+        'biz unbiz solo custom','pdf,vid,web','分布式事务方案 · 数据库调优笔记 · 技术博客合集',
+        TB(2)+TU(1)+TS()+TC('技术博客累计 10w 阅读')+KV('数据库调优 · 仅自述'),
+        ST(2,1,10,1),'后端工程师','campus')
+    + pcCard('ava-3','韩硕','架构实习生 · 专业面试 · 2 个项目','tag-green','材料完整',
+        'biz team','pdf,web,vid','支付对账文档 · 云原生部署 · 微服务治理',
+        TB(2)+TT(),
+        ST(2,0,12,0),'架构实习生','campus')},
+  '产品经理':{pool:'741',done:'468',
+    note:'标签：商业落地/未落地 × 个人项目/团队项目 + 自定义标签（如「0-1 上线×2」）· 上线数据与需求文档为关键证据',
+    foot:'第 1–3 人 / 共 741 人 · 产品类成果解析上线记录、需求文档与数据看板',
+    html:
+      pcCard('ava-3','苏黎','B端产品经理 · 业务评审中 · 4 个项目','tag-green','材料完整',
+        'biz unbiz team custom','pdf,web,vid','PRD 合集 · 数据看板截图 · 上线公告',
+        TB(3)+TU(1)+TT()+TC('0-1 上线×2 · DAU 4w')+KV('商业化验证'),
+        ST(3,1,15,2),'B端产品经理','social')
+    + pcCard('ava-2','顾晚晴','B端产品经理 · 待初筛 · 2 个项目','tag-gray','待解析 1 项',
+        'biz unbiz solo','pdf,web,vid','B 端流程原型 · 需求分析报告 · 课程概念方案',
+        TB(1)+TU(1)+TS()+KV('数据结论 · 仅自述'),
+        ST(1,1,7,1),'B端产品经理','social')
+    + pcCard('ava-5','唐远','校招产品培训生 · 专业面试 · 3 个项目','tag-amber','待核实 1 项',
+        'biz solo team custom','web,pdf,vid','增长实验复盘 · 上线记录 · 竞品分析',
+        TB(3)+TS()+TT()+TC('增长实验 +18% 转化'),
+        ST(3,0,12,1),'校招产品培训生','campus')},
+  '影视编导':{pool:'386',done:'214',
+    note:'标签：商业落地/未落地 × 个人项目/团队项目 + 自定义标签（如「品牌 TVC×2100w 播放」）· 展映与成片链接自动归档',
+    foot:'第 1–3 人 / 共 386 人 · 影视类成果解析成片链接、展映证明与分镜手稿',
+    html:
+      pcCard('ava-1','陈默','视频编导 · 业务评审中 · 3 个项目','tag-green','材料完整',
+        'biz unbiz team custom','vid,pdf,web','短片样片 · 分镜手稿 · 展映入选证书',
+        TB(2)+TU(1)+TT()+TC('展映入选×2'),
+        ST(2,1,13,0),'视频编导','campus')
+    + pcCard('ava-4','温子昂','视频编导 · 待初筛 · 2 个项目','tag-gray','待解析 1 项',
+        'biz unbiz solo','vid,web,pdf','纪录片正片 · 调色对比 · 拍摄花絮',
+        TB(1)+TU(1)+TS()+KV('展映数据 · 仅自述'),
+        ST(1,1,6,1),'视频编导','campus')
+    + pcCard('ava-2','叶帆','动效设计师 · 专业面试 · 4 个项目','tag-amber','待核实 1 项',
+        'biz team custom','vid,pdf,web','品牌 TVC×4 · 舞台执导集锦 · 分镜脚本',
+        TB(3)+TT()+TC('品牌 TVC×2100w 播放')+KV('舞台执导 · 仅自述'),
+        ST(3,0,17,1),'动效设计师','social')}
+};
+/* ===== 大方向 → 具体岗位（点击大方向 chip 后出现的下拉，非弹窗） ===== */
+var POSTS = {
+  '视觉设计':['高级视觉设计师','品牌设计师','资深插画师'],
+  '新媒体运营':['内容策划','直播运营','短视频编导'],
+  '前端开发':['前端工程师','可视化工程师'],
+  '后端开发':['后端工程师','架构实习生'],
+  '产品经理':['B端产品经理','校招产品培训生'],
+  '影视编导':['视频编导','动效设计师']
+};
+var CUR = { cat:'视觉设计', post:'all', stage:'all' };
+/* ===== 岗位大方向切换：切换数据集 + 弹出「具体岗位」下拉（自制 .menu，非弹窗） ===== */
+function switchCat(el){
+  var g = el.closest('[data-chipgroup]');
+  g.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});
+  el.classList.add('on');
+  applyCat(el.dataset.cat || el.textContent.trim());
+  openPostMenu(el, CUR.cat);
+}
+/* 类别 chips 搜索过滤 */
+function filterCatChips(){
+  var q = (document.getElementById('catQ').value || '').trim();
+  document.querySelectorAll('#catChips .chip').forEach(function(c){
+    c.style.display = (!q || c.textContent.indexOf(q) > -1) ? '' : 'none';
+  });
+}
+function matchSrc(r,v){ return v==='all' || (' '+r.dataset.rowSrc+' ').indexOf(' '+v+' ')>=0; }
+/* ===== 全局视角（全部/社招/校招）：shell.js 点击时过滤，本页负责首屏与筛选态叠加 ===== */
+function curView(){ var v = localStorage.getItem('cx-view') || 'all'; return (v==='social'||v==='campus') ? v : 'all'; }
+function viewOK(r){ var v = curView(); return v==='all' || !r.dataset.recruit || r.dataset.recruit===v; }
+function viewTag(){ var v = curView(); return v==='all' ? '' : (v==='social' ? ' · 当前为「社招」视角' : ' · 当前为「校招」视角'); }
+/* ===== 收藏闭环：作品档案卡片按姓名联动（人员档案视图已归 candidates.html） =====
+   与 candidates / canddetail 共用同一 FLOW.store('favs')：任一页收藏，其它页与「我的收藏」筛选同步可见，刷新不丢 */
+var FAVSET = {};
+FLOW.store.get('favs', []).forEach(function (n) { FAVSET[n] = true; });
+var FAVONLY = { pc:false, ar:false };
+function toggleFav(btn){
+  var name = btn.dataset.name, on = !FAVSET[name];
+  FAVSET[name] = on;
+  if (on) FLOW.store.add('favs', name); else FLOW.store.del('favs', name);
+  document.querySelectorAll('[data-favbtn][data-name="'+name+'"]').forEach(function(b){
+    b.textContent = on ? '★' : '☆';
+    b.classList.toggle('on', on);
+    b.title = on ? '取消收藏' : '收藏该候选人';
+  });
+  document.querySelectorAll('[data-favrow][data-name="'+name+'"]').forEach(function(r){
+    if (on) r.dataset.fav = '1'; else r.removeAttribute('data-fav');
+  });
+  CX.toast((on ? '已收藏 ' : '已取消收藏 ') + name + (on ? ' · 可在「我的收藏」中查看' : ''));
+  applyDim('pc'); applyDim('ar');
+}
+function syncFavUI(){
+  Object.keys(FAVSET).forEach(function(name){
+    if (!FAVSET[name]) return;
+    document.querySelectorAll('[data-favbtn][data-name="'+name+'"]').forEach(function(b){ b.textContent='★'; b.classList.add('on'); b.title='取消收藏'; });
+    document.querySelectorAll('[data-favrow][data-name="'+name+'"]').forEach(function(r){ r.dataset.fav='1'; });
+  });
+}
+function toggleFavChip(el, scope){
+  FAVONLY[scope] = !FAVONLY[scope];
+  el.classList.toggle('on', FAVONLY[scope]);
+  var n = applyDim(scope);
+  if (FAVONLY[scope] && !n) CX.toast('还没有符合条件的收藏 · 点击卡片右上 ☆ 收藏候选人');
+  else CX.toast(FAVONLY[scope] ? '已只看「我的收藏」· 命中 '+n+' 条' : '已取消「我的收藏」过滤');
+  return n;
+}
+function applyCat(name){
+  var d = CATS[name]; if(!d) return;
+  CUR.cat = name; CUR.post = 'all'; CUR.stage = 'all';
+  grid.innerHTML = d.html;
+  grid.querySelectorAll('.card').forEach(function(c){c.classList.add('drawin')});
+  syncFavUI();
+  /* 切换大方向后按当前筛选态（落地 × 参与 × 具体岗位 × 阶段 × 收藏 × 视角）重新过滤 */
+  var n = applyDim('pc');
+  document.getElementById('catNote').textContent = d.note;
+  document.getElementById('poolStat').textContent = '该岗位候选人池 '+d.pool+' 人 · 已解析 '+d.done+' 人';
+  document.getElementById('catPost').textContent = '岗位：'+name+' · 全部岗位 ▾';
+  document.getElementById('stageSel').textContent = '阶段：全部 ▾';
+  document.getElementById('footStat').textContent = footText(n);
+  document.getElementById('dimTitle').textContent = '能力维度配置 · '+name;
+  document.getElementById('ckAll').checked = false;
+  refreshBatch();
+  CX.toast('已切换岗位大方向：'+name+' · 请在下拉中选择具体岗位');
+}
+/* ===== 具体岗位下拉：大方向即筛选起点，菜单只列具体岗位，底部「查看全部岗位」清除筛选 ===== */
+var _pm = null, _pmh = null;
+function closePostMenu(){
+  if (_pm) { _pm.remove(); _pm = null; }
+  if (_pmh) { document.removeEventListener('click', _pmh); _pmh = null; }
+}
+function postCount(cat, post){
+  var d = CATS[cat]; if (!d) return 0;
+  if (post === 'all') return (d.html.match(/data-post="/g) || []).length;
+  return (d.html.match(new RegExp('data-post="'+post+'"','g')) || []).length;
+}
+function openPostMenu(anchor, cat){
+  if (!anchor) return;
+  cat = cat || CUR.cat;
+  closePostMenu(); closeStageMenu();
+  var m = document.createElement('div'); m.className = 'menu show'; m.id = 'postMenu';
+  var h = '<div class="who"><b>'+cat+' · 具体岗位</b><span>大方向即筛选起点，选择具体岗位即过滤作品档案卡片</span></div><hr>';
+  (POSTS[cat] || []).forEach(function(p){
+    h += '<a data-post="'+p+'"'+(CUR.post===p?' class="cur"':'')+'>'+p+'<span class="cnt">'+postCount(cat,p)+' 张卡片</span></a>';
+  });
+  h += '<hr><a class="allrow" data-post="all"'+(CUR.post==='all'?' cur':'')+'>查看全部岗位<span class="cnt">'+postCount(cat,'all')+' 张卡片</span></a>';
+  h += '<div class="tip">岗位列表与「岗位需求」同步；能力维度配置为独立入口</div>';
+  m.innerHTML = h;
+  document.body.appendChild(m);
+  placeMenu(m, anchor, 'catPost');
+  m.querySelectorAll('a[data-post]').forEach(function(a){
+    a.onclick = function(){ pickPost(cat, a.dataset.post); closePostMenu(); };
+  });
+  _pm = m;
+  setTimeout(function(){
+    _pmh = function(e){ if (_pm && !_pm.contains(e.target) && e.target !== anchor) closePostMenu(); };
+    document.addEventListener('click', _pmh);
+  }, 0);
+}
+function pickPost(cat, post){
+  CUR.cat = cat; CUR.post = post;
+  var d = CATS[cat] || {};
+  document.getElementById('catPost').textContent = '岗位：'+(post==='all' ? cat+' · 全部岗位' : post)+' ▾';
+  document.getElementById('dimTitle').textContent = '能力维度配置 · '+(post==='all' ? cat : post);
+  var n = applyDim('pc');
+  document.getElementById('footStat').textContent = footText(n);
+  CX.toast(post==='all' ? '已清除岗位筛选 · 显示「'+cat+'」全部 '+n+' 张卡片' : '已按「'+post+'」筛选 · 命中 '+n+' 张卡片');
+}
+/* ===== 阶段下拉：与评审台管线轮次同一口径，卡片 data-stage 真过滤 ===== */
+var _sm = null, _smh = null;
+function closeStageMenu(){
+  if (_sm) { _sm.remove(); _sm = null; }
+  if (_smh) { document.removeEventListener('click', _smh); _smh = null; }
+}
+function stageCount(cat, st){
+  var d = CATS[cat]; if (!d) return 0;
+  if (st === 'all') return (d.html.match(/data-stage="/g) || []).length;
+  return (d.html.match(new RegExp('data-stage="'+st+'"','g')) || []).length;
+}
+function openStageMenu(anchor){
+  if (!anchor) return;
+  closeStageMenu(); closePostMenu();
+  var cat = CUR.cat;
+  var m = document.createElement('div'); m.className = 'menu show'; m.id = 'stageMenu';
+  var h = '<div class="who"><b>招聘阶段</b><span>与评审台管线轮次同口径 · 当前大方向「'+cat+'」</span></div><hr>';
+  h += '<a data-st="all"'+(CUR.stage==='all'?' class="cur"':'')+'>全部阶段<span class="cnt">'+stageCount(cat,'all')+' 张卡片</span></a>';
+  STAGES.forEach(function(s){
+    h += '<a data-st="'+s+'"'+(CUR.stage===s?' class="cur"':'')+'>'+s+'<span class="cnt">'+stageCount(cat,s)+' 张卡片</span></a>';
+  });
+  h += '<div class="tip">阶段随评审台决策自动流转；筛选与岗位、落地 × 参与维度交叉生效</div>';
+  m.innerHTML = h;
+  document.body.appendChild(m);
+  placeMenu(m, anchor, 'stageSel');
+  m.querySelectorAll('a[data-st]').forEach(function(a){
+    a.onclick = function(){ pickStage(a.dataset.st); closeStageMenu(); };
+  });
+  _sm = m;
+  setTimeout(function(){
+    _smh = function(e){ if (_sm && !_sm.contains(e.target) && e.target !== anchor) closeStageMenu(); };
+    document.addEventListener('click', _smh);
+  }, 0);
+}
+function pickStage(st){
+  CUR.stage = st;
+  document.getElementById('stageSel').textContent = '阶段：'+(st==='all' ? '全部' : st)+' ▾';
+  var n = applyDim('pc');
+  document.getElementById('footStat').textContent = footText(n);
+  CX.toast(st==='all' ? '已清除阶段筛选 · 命中 '+n+' 张卡片' : '已按阶段「'+st+'」筛选 · 命中 '+n+' 张卡片');
+}
+/* 下拉定位（岗位 / 阶段菜单共用） */
+function placeMenu(m, anchor, fallbackId){
+  var r = anchor.getBoundingClientRect();
+  if (!r.width && !r.height) { var fb = document.getElementById(fallbackId); if (fb) { anchor = fb; r = fb.getBoundingClientRect(); } }
+  var top = r.bottom + 8;
+  if (top + m.offsetHeight > window.innerHeight - 12) top = Math.max(12, r.top - m.offsetHeight - 8);
+  m.style.top = top + 'px';
+  m.style.left = Math.max(12, Math.min(r.left, window.innerWidth - m.offsetWidth - 12)) + 'px';
+}
+/* ===== 底部统计文案：岗位 / 阶段筛选态叠加 ===== */
+function footText(n){
+  var d = CATS[CUR.cat] || {}, f = [];
+  if (CUR.post !== 'all') f.push('具体岗位「'+CUR.post+'」');
+  if (CUR.stage !== 'all') f.push('阶段「'+CUR.stage+'」');
+  var t = f.length
+    ? '已按 ' + f.join(' + ') + ' 筛选 · 本页命中 ' + n + ' 张卡片 / 该大方向候选人池 ' + (d.pool || '—') + ' 人'
+    : (d.foot || '');
+  return t + viewTag();
+}
+/* ===== 交叉双组筛选：落地维度 × 参与维度，两组独立生效（AND） ===== */
+var FSTATE = { pc:{land:'all',part:'all'}, ar:{land:'all',part:'all'} };
+function chipDim(el){
+  var g = el.closest('[data-chipgroup]');
+  g.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});
+  el.classList.add('on');
+  var pane = el.closest('[data-tabpane]');
+  var scope = pane ? pane.dataset.tabpane : 'pc';
+  FSTATE[scope][g.dataset.dim] = el.dataset.val;
+  var n = applyDim(scope);
+  CX.toast('筛选「'+el.textContent.trim()+'」· 命中 '+n+' 条');
+}
+function applyDim(scope){
+  var root = document.querySelector('[data-tabpane="'+scope+'"]');
+  if (!root) return 0;
+  var st = FSTATE[scope], n = 0;
+  root.querySelectorAll('[data-row-src]').forEach(function(r){
+    var hit = matchSrc(r, st.land) && matchSrc(r, st.part);
+    if (hit && scope === 'pc' && CUR.post !== 'all' && r.dataset.post !== CUR.post) hit = false;
+    if (hit && scope === 'pc' && CUR.stage !== 'all' && r.dataset.stage !== CUR.stage) hit = false;
+    if (hit && FAVONLY[scope] && r.dataset.fav !== '1') hit = false;
+    if (hit && !viewOK(r)) hit = false;
+    r.style.display = hit ? '' : 'none';
+    if (hit) n++;
+  });
+  if (scope === 'pc') {
+    var e = document.getElementById('pcEmpty');
+    if (e) e.style.display = n ? 'none' : '';
+  }
+  return n;
+}
+/* 卡内维度 tag 点击 = 定位到对应 chip 并执行同一套筛选（高亮同步） */
+function tagDim(el, dim, val){
+  var pane = el.closest('[data-tabpane]') || document.querySelector('[data-tabpane="pc"]');
+  var chip = pane.querySelector('[data-chipgroup][data-dim="'+dim+'"] .chip[data-val="'+val+'"]');
+  if(chip) chipDim(chip);
+}
+/* ===== 批量操作（事件委托，切换类别/视图后仍生效） ===== */
+grid.addEventListener('change', function(e){ if(e.target.classList.contains('pc-ck')) refreshBatch(); });
+function selCount(){ return grid.querySelectorAll('.pc-ck:checked').length; }
+function refreshBatch(){
+  var n = selCount();
+  document.getElementById('batchN').textContent = n;
+  document.getElementById('batchBar').classList.toggle('show', n>0);
+  var all = grid.querySelectorAll('.pc-ck');
+  document.getElementById('ckAll').checked = all.length>0 && n===all.length;
+}
+function toggleAll(el){ grid.querySelectorAll('.pc-ck').forEach(function(c){c.checked=el.checked}); refreshBatch(); }
+function batchClear(){ grid.querySelectorAll('.pc-ck').forEach(function(c){c.checked=false}); document.getElementById('ckAll').checked=false; refreshBatch(); }
+function batchDo(kind){
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#pcGrid .pc-ck:checked'));
+  var cards = boxes.map(function(b){ return b.closest('.pc'); }).filter(Boolean);
+  if(!cards.length){ CX.toast('请先勾选候选人卡片'); return; }
+  var label = kind==='supply' ? '待补充' : '已入评审队列';
+  var cls   = kind==='supply' ? 'tag-amber' : 'tag-info';
+  var names = [];
+  cards.forEach(function(c){
+    var nm = c.dataset.name || (c.querySelector('.nm b') ? c.querySelector('.nm b').textContent.trim() : '');
+    names.push(nm);
+    var host = c.querySelector('.hd .nm') || c.querySelector('.hd');
+    if(host && !host.querySelector('[data-batch]')){
+      var t = document.createElement('span');
+      t.className = 'tag ' + cls; t.setAttribute('data-batch','1'); t.textContent = label;
+      t.style.cssText = 'margin-left:8px';
+      host.appendChild(t);
+    }
+    if(kind==='supply'){ c.dataset.stage = '待补充材料'; }
+    FLOW.note(kind==='supply' ? 'batch-supply' : 'batch-review', { name: nm, action: label });
+    var bt = FLOW.store.get('batchTags', {}); bt[nm] = kind; FLOW.store.set('batchTags', bt);   /* 批量状态位持久：刷新仍显示 */
+  });
+  CX.toast((kind==='supply'
+    ? '已对 '+cards.length+' 名候选人发起成果补充：'+names.slice(0,3).join('、')+(cards.length>3?' 等':'')+'，请求已发送'
+    : '已将 '+cards.length+' 名候选人分配至协同评审队列：'+names.slice(0,3).join('、')+(cards.length>3?' 等':'')+'，可在评审台查看'));
+}
+/* ===== 首屏同步全局视角（shell.js 只在点击视角时过滤，载入需自行应用） ===== */
+function syncView(){
+  var n = applyDim('pc');
+  applyDim('ar');
+  document.getElementById('footStat').textContent = footText(n);
+}
+/* ===== 真实交互层（新增，不改上方既有逻辑）：真实分页 / 候选人详情直达 / 维度编辑与删除 ===== */
+/* c. canddetail 直达：按姓名映射 CANDDATA.order，卡片与画像抽屉的详情链接带 ?id= */
+var NAME2ID = {};
+if (window.CANDDATA && CANDDATA.all) CANDDATA.order.forEach(function (k) { NAME2ID[CANDDATA.all[k].name] = k; });
+function candHref(name) { return 'canddetail.html' + (NAME2ID[name] ? '?id=' + NAME2ID[name] : ''); }
+function fixCandLinks() {
+  grid.querySelectorAll('a[href="canddetail.html"]').forEach(function (a) {
+    var card = a.closest('.pc'), nm = card && card.dataset.name;
+    if (nm && NAME2ID[nm]) a.href = candHref(nm);
+  });
+}
+var _prof0 = prof;
+prof = function (name) {
+  _prof0(name);
+  var a = document.querySelector('#profDrawer .ft a[href^="canddetail"]');
+  if (a) a.href = candHref(name);
+};
+/* a. 真实分页：每页 8 条，页数 = 当前筛选命中数 ÷ 8；页码/上下页真切换（网格与列表同一 #pcGrid，均生效），筛选变化回到第 1 页并更新计数文案 */
+var PC = { page: 1, size: 8, hits: [] };
+function pcCollect() {
+  PC.hits = Array.prototype.filter.call(grid.querySelectorAll('.card[data-row-src]'), function (r) { return r.style.display !== 'none'; });
+}
+function pcPaginate() {
+  var hits = PC.hits, size = PC.size;
+  var pages = Math.max(1, Math.ceil(hits.length / size));
+  if (PC.page > pages) PC.page = pages;
+  var a0 = (PC.page - 1) * size, b0 = a0 + size;
+  hits.forEach(function (r, i) { r.style.display = (i >= a0 && i < b0) ? '' : 'none'; });
+  pcRenderPager(pages);
+  var fs = document.getElementById('footStat');
+  if (fs) fs.textContent = footText(hits.length);
+}
+function pcRenderPager(pages) {
+  var el = document.querySelector('.list-foot .pager');
+  if (!el) return;
+  var h = '<span class="p"' + (PC.page <= 1 ? ' style="opacity:.4;cursor:default" title="已是第一页"' : ' onclick="pcGo(' + (PC.page - 1) + ')" title="上一页"') + '>‹</span>';
+  var last = 0;
+  for (var i = 1; i <= pages; i++) {
+    if (pages <= 7 || i === 1 || i === pages || Math.abs(i - PC.page) <= 1) { h += '<span class="p' + (i === PC.page ? ' on' : '') + '"' + (i === PC.page ? '' : ' onclick="pcGo(' + i + ')"') + '>' + i + '</span>'; last = i; }
+    else if (last !== '…') { h += '<span class="p" style="opacity:.5;cursor:default">…</span>'; last = '…'; }
+  }
+  h += '<span class="p"' + (PC.page >= pages ? ' style="opacity:.4;cursor:default" title="已是最后一页"' : ' onclick="pcGo(' + (PC.page + 1) + ')" title="下一页"') + '>›</span>';
+  el.innerHTML = h;
+}
+function pcGo(p) {
+  var pages = Math.max(1, Math.ceil(PC.hits.length / PC.size));
+  p = Math.min(Math.max(1, p), pages);
+  if (p === PC.page) return;
+  PC.page = p; pcPaginate();
+  grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+var _applyDim0 = applyDim;
+applyDim = function (scope) {
+  var n = _applyDim0(scope);
+  if (scope === 'pc') { PC.page = 1; pcCollect(); fixCandLinks(); pcPaginate(); }
+  return n;
+};
+var _footText0 = footText;
+footText = function (n) {
+  var t = _footText0(n);
+  var total = PC.hits.length;
+  var pages = Math.max(1, Math.ceil(total / PC.size));
+  var a0 = total ? (PC.page - 1) * PC.size + 1 : 0;
+  var b0 = Math.min(total, PC.page * PC.size);
+  t = t.replace(/第 \d+–\d+ 人 \/ 共 [\d,]+ 人/, '第 ' + a0 + '–' + b0 + ' 人 / 共 ' + total + ' 人');
+  return t + ' · 第 ' + PC.page + ' / ' + pages + ' 页（每页 ' + PC.size + ' 条）';
+};
+/* b. 能力维度：编辑 = FLOW.modal 真保存（行文本/权重/说明真实更新）；删除 = 确认后真移除 + 点击通知撤销 */
+function dimEdit(a) {
+  var row = a.closest('.dim-row'), name = row.querySelector('b').textContent.trim();
+  var wtag = row.querySelector('.tag'), w = wtag ? wtag.textContent.trim() : '重要';
+  FLOW.modal({
+    title: '编辑能力维度 · ' + name,
+    fields: [
+      { key: 'name', label: '维度名称', value: name, req: true },
+      { key: 'w', label: '权重', type: 'select', options: ['核心', '重要', '一般'], value: ['核心', '重要', '一般'].indexOf(w) >= 0 ? w : '重要' },
+      { key: 'note', label: '维度说明', type: 'textarea', value: row.dataset.note || '', ph: '该维度覆盖哪些关键词与证据类型，解析时按此归类…' }
+    ],
+    okText: '保存',
+    validate: function (vals) { return vals.name ? null : '维度名称不能为空'; },
+    onOk: function (vals) {
+      row.querySelector('b').textContent = vals.name;
+      if (wtag) FLOW.tag(wtag, vals.w, vals.w === '核心' ? 'tag-amber' : (vals.w === '一般' ? 'tag-gray' : ''));
+      row.dataset.note = vals.note || '';
+      if (vals.note) row.title = '维度说明：' + vals.note; else row.removeAttribute('title');
+      dimsSerialize();   /* 维度配置持久：刷新后仍在 */
+      CX.toast('维度已更新，后续解析按新维度归类');
+    }
+  });
+}
+function dimAdd(btn){
+  var inp = document.querySelector('#dimModal .bd input.in');
+  var name = inp && (inp.value || '').trim();
+  if (!name) { CX.toast('请先输入维度名称，如：3D 视觉能力'); if (inp) inp.focus(); return; }
+  var box = document.querySelector('#dimModal .dim-row');
+  var row = box ? box.cloneNode(true) : document.createElement('div');
+  if (!box) row.className = 'dim-row';
+  row.querySelector('b').textContent = name;
+  FLOW.tag(row.querySelector('.tag'), '重要', '');
+  var cnt = row.querySelectorAll('span')[1];
+  if (cnt) cnt.textContent = '0 人有关联证据';
+  row.removeAttribute('data-note'); row.removeAttribute('title');
+  inp.value = '';
+  var fb = Array.prototype.filter.call(document.querySelectorAll('#dimModal .dim-row'), function (r) { return r.textContent.indexOf('系统兜底') > -1; })[0];
+  if (fb) fb.parentNode.insertBefore(row, fb);
+  else document.querySelector('#dimModal .bd').insertBefore(row, document.querySelector('#dimModal .bd > div:last-child'));
+  dimsSerialize();   /* 维度配置持久：新增行刷新后仍在 */
+  CX.toast('已新增维度「' + name + '」，后续解析标签自动归类');
+}
+function dimDel(a) {
+  var row = a.closest('.dim-row'), name = row.querySelector('b').textContent.trim();
+  FLOW.modal({
+    title: '删除能力维度', danger: true, okText: '确认删除',
+    intro: '删除「<b>' + FLOW.esc(name) + '</b>」后，该维度已归类的标签全部进入「其他」，后续解析不再按此维度归类。',
+    onOk: function () {
+      var p = row.parentNode, nx = row.nextElementSibling;
+      row.remove();
+      dimsSerialize();   /* 维度配置持久：删除刷新后不复活 */
+      undoToast('已删除「' + name + '」· 标签进入「其他」· 点击本通知可撤销', function () {
+        if (nx && nx.parentNode === p) p.insertBefore(row, nx); else p.appendChild(row);
+        dimsSerialize();
+      });
+    }
+  });
+}
+function undoToast(msg, fn) {
+  CX.toast(msg);
+  var t = document.querySelector('.toast');
+  if (!t) return;
+  t.classList.add('show'); t.style.cursor = 'pointer';
+  var keep = setInterval(function () {
+    if (!t.isConnected || t.textContent !== msg) { clearInterval(keep); t.style.cursor = ''; t.onclick = null; return; }
+    t.classList.add('show');
+  }, 400);
+  t.onclick = function () { clearInterval(keep); t.classList.remove('show'); t.style.cursor = ''; t.onclick = null; fn(); };
+}
+syncView();
+/* shell.js 载入期视角过滤在 60/300ms 直接改 display，下一拍按分页态收敛回第 1 页可见行 */
+setTimeout(pcPaginate, 340);
+/* 视角切换：shell.js 先广播再直接改 display，故本层在下一拍重算，保证筛选态不被覆盖 */
+window.addEventListener('cxview', function(){ setTimeout(syncView, 0); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { closePostMenu(); closeStageMenu(); } });
+/* 人员档案 tab 已删除：旧 #archive 深链统一转到 candidates.html（人员档案由该导航子页承担） */
+if (location.hash === '#archive') location.replace('candidates.html');
+
+/* ============================================================
+   第二十三轮 · 运行时追加层（不改 DOM 结构与样式，不动上方既有逻辑）
+   A. 作品卡「发起评审」直达入口 → FLOW.modal → 评审队列（跨页共享 store key）
+   B. 解析队列：真实队列 + 2 秒进度动画 + 持久化 + 删除可撤销 + 入口按钮计数
+   ============================================================ */
+
+/* ---------- A. 发起评审直达 ---------- */
+var REV_ROUNDS = ['业务评审', '专业面试', 'HR面'];
+var REV_PEOPLE = ['李一明', '陈建宏', '刘总'];
+function revStamp() {
+  var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function revQueue() { var a = FLOW.store.get('reviewQueue', []); return Array.isArray(a) ? a : []; }
+/* 跨页共享走 store（无页面命名空间）；setState 同时留一份本页状态位，刷新不丢 */
+function revSave(q) { FLOW.store.set('reviewQueue', q); FLOW.setState('reviewQueue', q); return q; }
+function cardName(c) {
+  if (!c) return '候选人';
+  if (c.dataset.name) return c.dataset.name;
+  var b = c.querySelector('.nm b'); if (b) return b.textContent.trim();
+  var w = c.querySelector('.who2'); if (w) return w.textContent.split('·')[0].trim();
+  return '候选人';
+}
+function cardWorks(c) {
+  var t = c && c.querySelector('.tnames');
+  if (!t) return '';
+  return t.textContent.replace('✦ AI 自动识别', '').replace(/\s+/g, ' ').trim();
+}
+/* a. ops 行运行时追加第三个按钮：原两按钮的 flex:1 不动，三按钮等分 */
+function injectRevOps() {
+  grid.querySelectorAll('.pc').forEach(function (card) {
+    var ops = card.querySelector('.ops');
+    if (!ops || ops.querySelector('[data-revbtn]')) return;
+    var b = document.createElement('button');
+    b.className = 'btn btn-ghost';
+    b.setAttribute('data-revbtn', '1');
+    b.style.flex = '1';
+    b.textContent = '发起评审';
+    b.onclick = function () { openRevModal(card); };
+    ops.appendChild(b);
+  });
+}
+function openRevModal(card) {
+  var name = cardName(card);
+  var old = revQueue().filter(function (e) { return e && e.name === name; })[0] || {};
+  FLOW.modal({
+    title: '发起评审 · ' + name,
+    draft: 'rev-' + name,                                     /* 评审说明草稿：输入即存，重开回填，发起后清空 */
+    intro: '确认轮次与评审人后，该候选人直接进入评审台管线：可在「评审台」查看、推进轮次并提交评审意见。',
+    fields: [
+      { key: 'round', label: '评审轮次', type: 'select', options: REV_ROUNDS, value: old.round || '业务评审' },
+      { key: 'who', label: '评审人', type: 'checks', options: REV_PEOPLE, value: old.reviewers || ['李一明'] },
+      { key: 'note', label: '评审说明', type: 'textarea', ph: '重点核实个人贡献边界 / 落地证明…（写入评审工作台与操作记录）', value: old.note || '' }
+    ],
+    okText: '发起评审',
+    validate: function (v) { return (v.who && v.who.length) ? null : '请至少选择一位评审人'; },
+    onOk: function (v) { startReview(card, name, v); }
+  });
+}
+/* b + c. 确定后：卡片追加状态 tag + 操作留痕 + 写入跨页评审队列 + toast */
+function startReview(card, name, v) {
+  var entry = {
+    name: name, post: card.dataset.post || '', rc: card.dataset.recruit || 'social',
+    round: v.round, reviewers: v.who.slice(), note: v.note || '',
+    w: cardWorks(card), t: revStamp()
+  };
+  var q = revQueue().filter(function (e) { return e && e.name !== name; });
+  q.unshift(entry);
+  revSave(q);
+  var host = card.querySelector('.hd .nm') || card.querySelector('.hd');
+  var has = host ? Array.prototype.some.call(host.querySelectorAll('.tag'), function (x) { return x.textContent.trim() === '已入评审队列'; }) : false;
+  if (host && !has) {
+    var t = document.createElement('span');
+    t.className = 'tag tag-info'; t.setAttribute('data-revq', '1'); t.textContent = '已入评审队列';
+    t.style.cssText = 'margin-left:8px';
+    host.appendChild(t);
+  }
+  FLOW.logAdd({ action: '发起评审', target: name, detail: v.round + ' · 评审人 ' + v.who.join('、') + (v.note ? ' · ' + v.note : ''), undoable: true, undoKey: name, m: { sc_done: 1, fu_un: 1 } });
+  FLOW.bump({ sc_done: 1, fu_un: 1 });   /* 指标联动：发起评审 → 已筛选 +1（视情况）、待跟进 +1（待处理） */
+  CX.toast('已为 ' + name + ' 发起评审 · ' + v.round + '，可在评审台直接查看');
+}
+
+/* ---------- B. 解析队列（真实队列） ---------- */
+var PQ_KEY = 'parseQueue';
+var pq = [];
+var pqRun = {};   /* 项 id → 进度定时器 */
+function pqEvid(it) {
+  var s = String(it.name || '') + String(it.file || '') + String(it.type || '');
+  var n = 0;
+  for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 9973;
+  return 4 + n % 11;   /* 4–14 条证据，同一材料结果稳定 */
+}
+function pqSeed() {
+  var seed = [
+    { n: '张一可', f: '品牌视觉升级 作品集.pdf', t: 'PDF' },
+    { n: '王雨桐', f: '动效样片 成片.mp4', t: '视频' },
+    { n: '李承宇', f: '个人作品站 · 在线链接', t: '网页' },
+    { n: '赵一凡', f: '校园活动主视觉 物料源文件.zip', t: '压缩包' },
+    { n: '沈亦白', f: '包装系列 落地证明.pdf', t: 'PDF' }
+  ];
+  return seed.map(function (o, i) {
+    var it = { id: 'seed' + i, name: o.n, file: o.f, type: o.t, post: '', rc: 'social', progress: 100, status: i === 3 ? '失败待重试' : '已完成', evid: 0, t: revStamp() };
+    if (it.status === '已完成') it.evid = pqEvid(it);
+    return it;
+  });
+}
+/* d. 持久化：首次播种；刷新后仍在，进行中的按完成态收敛（不永远转圈） */
+function pqLoad() {
+  var a = FLOW.store.get(PQ_KEY, null);
+  if (!Array.isArray(a)) a = pqSeed();
+  a.forEach(function (it) {
+    if (!it) return;
+    if (!it.id) it.id = 'p' + Math.random().toString(36).slice(2, 8);
+    if (it.status === '解析中' || (it.progress || 0) < 100) {
+      it.progress = 100; it.status = '已完成';
+      if (!it.evid) it.evid = pqEvid(it);
+    }
+  });
+  FLOW.store.set(PQ_KEY, a);
+  return a;
+}
+/* 跨页联动：canddetail「发起解析」的留痕（FLOW.note('parse:'+id)）并入队列，
+   详情页 / 候选人端发起过的解析在 outcomes 队列里同样可见（按姓名+材料去重） */
+function pqHarvest() {
+  if (!window.CANDDATA || !CANDDATA.all || !CANDDATA.order) return 0;
+  var n = 0;
+  CANDDATA.order.forEach(function (k) {
+    var rec = CANDDATA.all[k]; if (!rec) return;
+    var notes = FLOW.store.get('parse:' + k, []);
+    var last = Array.isArray(notes) ? notes[0] : null;      /* note 为 unshift，最新在首 */
+    if (!last || !last['项目']) return;
+    var proj = String(last['项目']), file = proj + ' 成果材料';
+    if (pq.some(function (it) { return it && it.name === rec.name && it.file === file; })) return;
+    var it = { id: 'note:' + k, name: rec.name, file: file, type: 'PDF', post: rec.pos || '', rc: 'social', progress: 100, status: '已完成', evid: 0, t: String(last.t || '').slice(5, 16) };
+    it.evid = pqEvid(it);
+    pq.push(it); n++;
+  });
+  return n;
+}
+function pqSave() { FLOW.store.set(PQ_KEY, pq); pqBadge(); }
+function pqEntryBtn() {
+  var bs = document.querySelectorAll('.page-h .right button');
+  for (var i = 0; i < bs.length; i++) if (bs[i].textContent.indexOf('解析队列') > -1) return bs[i];
+  return null;
+}
+/* e. 计数显示在入口按钮上 */
+function pqBadge() { var b = pqEntryBtn(); if (b) b.textContent = '解析队列 ' + pq.length; }
+function pqStatusTag(it) {
+  if (it.status === '已完成') return '<span class="tag tag-green">已完成 · ' + (it.evid || 0) + ' 条证据</span>';
+  if (it.status === '失败待重试') return '<span class="tag tag-red">失败待重试</span>';
+  return '<span class="tag tag-amber pq-st">解析中 ' + (it.progress || 0) + '%</span>';
+}
+function pqRender() {
+  var box = document.getElementById('pqList');
+  var hd = document.querySelector('#flowDrawer .hd h3');
+  if (hd) hd.textContent = '解析队列 · 共 ' + pq.length + ' 项';
+  if (!box) return;
+  if (!pq.length) {
+    box.innerHTML = '<div class="pc-empty">解析队列为空 · 点候选人卡上的「待解析」标签，或勾选多人后「批量发起补充」，材料会进入这里并实时显示解析进度</div>';
+    return;
+  }
+  box.innerHTML = pq.map(function (it, i) {
+    return '<div class="pq-item" data-id="' + it.id + '" style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px">'
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+      + '<b style="font-size:14px;color:var(--deep)">' + FLOW.esc(it.name) + '</b>'
+      + '<span class="tag tag-gray">' + FLOW.esc(it.type) + '</span>'
+      + '<span style="flex:1;min-width:0;font-size:13px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + FLOW.esc(it.file) + '</span>'
+      + pqStatusTag(it) + '</div>'
+      + '<div style="height:6px;background:var(--line-2);border:1px solid var(--line);border-radius:999px;margin:10px 0 8px;overflow:hidden">'
+      + '<div class="pq-bar" style="height:100%;width:' + (it.progress || 0) + '%;background:var(--amber);border-radius:999px;transition:width .12s linear"></div></div>'
+      + '<div style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--gray-l)">'
+      + '<span class="pq-pct">' + (it.progress || 0) + '%</span>'
+      + '<span>已提取证据 <b style="color:var(--deep)">' + (it.evid || 0) + '</b> 条</span>'
+      + '<span>提交于 ' + FLOW.esc(it.t || '') + '</span>'
+      + (it.status === '失败待重试' ? '<button class="btn btn-ghost btn-sm" data-retry="' + i + '" style="margin-left:auto">重新解析</button>' : '')
+      + '<a class="btn btn-ghost btn-sm" href="aireport.html"' + (it.status === '失败待重试' ? '' : ' style="margin-left:auto"') + '>查看</a>'
+      + '<button class="btn btn-ghost btn-sm" data-del="' + i + '">删除</button>'
+      + '</div></div>';
+  }).join('');
+  box.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { pqDel(+b.dataset.del); }; });
+  box.querySelectorAll('[data-retry]').forEach(function (b) { b.onclick = function () { pqRetry(+b.dataset.retry); }; });
+}
+/* c. 任何发起解析 = 真实 push 一条 + 0→100% 动画（2 秒） */
+function pqPush(name, file, type, post, rc) {
+  var it = {
+    id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
+    name: name, file: file, type: type || 'PDF', post: post || '', rc: rc || 'social',
+    progress: 0, status: '解析中', evid: 0, t: revStamp()
+  };
+  pq.unshift(it); pqSave(); pqTick(it); pqRender();
+  return it;
+}
+function pqTick(it) {
+  var t0 = Date.now();
+  pqRun[it.id] = setInterval(function () {
+    var p = Math.min(100, Math.round((Date.now() - t0) / 2000 * 100));
+    it.progress = p;
+    var bar = document.querySelector('.pq-item[data-id="' + it.id + '"] .pq-bar');
+    if (bar) bar.style.width = p + '%';
+    var pct = document.querySelector('.pq-item[data-id="' + it.id + '"] .pq-pct');
+    if (pct) pct.textContent = p + '%';
+    var st = document.querySelector('.pq-item[data-id="' + it.id + '"] .pq-st');
+    if (st) st.textContent = '解析中 ' + p + '%';
+    if (p >= 100) {
+      clearInterval(pqRun[it.id]); delete pqRun[it.id];
+      it.status = '已完成'; it.evid = pqEvid(it);
+      pqSave(); pqRender();
+      CX.toast('解析完成：' + it.name + ' · ' + it.file + ' · 已提取 ' + it.evid + ' 条证据');
+    }
+  }, 100);
+}
+function pqParseCard(card) {
+  var name = cardName(card);
+  var isProj = card.classList.contains('proj');
+  var works = isProj ? (card.querySelector('.hd b') ? card.querySelector('.hd b').textContent.trim() : name + ' 成果材料') : cardWorks(card);
+  var first = (works || '').split('·')[0].trim() || (name + ' 成果材料');
+  var th = card.querySelector('.thumb');
+  var type = th && th.classList.contains('t-vid') ? '视频' : (th && th.classList.contains('t-web') ? '网页' : 'PDF');
+  var file = first + (type === '视频' ? ' 成片.mp4' : type === '网页' ? ' · 在线链接' : ' 作品集.pdf');
+  return pqPush(name, file, type, card.dataset.post || '', card.dataset.recruit || 'social');
+}
+/* b. 删除：真实移出队列 + 留痕 + 6 秒内可撤销 */
+function pqDel(i) {
+  var it = pq[i]; if (!it) return;
+  if (pqRun[it.id]) { clearInterval(pqRun[it.id]); delete pqRun[it.id]; }
+  pq.splice(i, 1); pqSave(); pqRender();
+  FLOW.logAdd({ action: '删除解析项', target: it.name, detail: it.file + ' · ' + it.status + ' · 已从解析队列移除', undoable: true, undoKey: 'parseQueue:' + it.id });
+  undoToastTimed('已删除「' + it.name + ' · ' + it.file + '」· 6 秒内点击本通知可恢复', 6000, function () {
+    pq.splice(Math.min(i, pq.length), 0, it); pqSave(); pqRender();
+    CX.toast('已恢复解析项：' + it.name + ' · ' + it.file);
+  });
+}
+function pqRetry(i) {
+  var it = pq[i]; if (!it) return;
+  pqPush(it.name, it.file, it.type, it.post, it.rc);
+  CX.toast('已重新发起解析：' + it.name + ' · ' + it.file + ' · 队列新增 1 项');
+}
+function openParseQueue() {
+  var dr = FLOW.drawer({
+    title: '解析队列 · 共 ' + pq.length + ' 项', width: 560,
+    body: '<div style="font-size:13px;color:var(--gray-l);line-height:1.7;margin-bottom:12px">候选人提交、批量补充与卡片「待解析」触发的材料都在此排队解析；进度实时刷新，刷新页面后队列仍在（进行中的按完成态恢复）。</div><div id="pqList"></div>',
+    foot: '<button class="btn btn-ghost" data-pq-fail>重试失败项</button><button class="btn btn-pri" data-pq-run style="flex:1;justify-content:center">对当前可见候选人发起解析</button>'
+  });
+  pqRender();
+  var fail = dr.el.querySelector('[data-pq-fail]'), run = dr.el.querySelector('[data-pq-run]');
+  if (fail) fail.onclick = function () {
+    var bad = pq.filter(function (it) { return it.status === '失败待重试'; });
+    if (!bad.length) { CX.toast('队列中没有失败待重试的材料'); return; }
+    bad.slice().reverse().forEach(function (it) { pqPush(it.name, it.file, it.type, it.post, it.rc); });
+    pqRender();
+    CX.toast('已对 ' + bad.length + ' 份失败材料重新发起解析 · 队列新增 ' + bad.length + ' 项');
+  };
+  if (run) run.onclick = function () {
+    var cards = Array.prototype.filter.call(grid.querySelectorAll('.pc'), function (c) { return c.style.display !== 'none'; });
+    if (!cards.length) { CX.toast('当前筛选下没有可见的候选人卡片'); return; }
+    cards.slice(0, 8).forEach(function (c) { pqParseCard(c); });
+    CX.toast('已对当前可见的 ' + Math.min(cards.length, 8) + ' 位候选人发起解析 · 进度见队列');
+  };
+}
+/* 卡片上的解析入口：状态 tag 文案含「待解析」的，点击即发起解析（仅绑事件与 title，不改结构与样式） */
+function bindParseTriggers() {
+  document.querySelectorAll('#pcGrid .pc .hd .tag, [data-tabpane="ar"] .proj .hd .tag').forEach(function (tg) {
+    if (tg.getAttribute('data-pqb') || tg.textContent.indexOf('待解析') < 0) return;
+    tg.setAttribute('data-pqb', '1');
+    tg.title = '点击对该候选人的成果材料发起解析（进入解析队列）';
+    tg.onclick = function () {
+      var card = tg.closest('.pc, .proj'); if (!card) return;
+      var it = pqParseCard(card);
+      CX.toast('已发起解析：' + it.name + ' · ' + it.file + ' · 进度见「解析队列」');
+    };
+  });
+}
+/* 撤销式提示（限时版：ms 内点击通知可恢复，超时自动收回） */
+function undoToastTimed(msg, ms, fn) {
+  CX.toast(msg);
+  var t = document.querySelector('.toast'); if (!t) return;
+  var live = true;
+  var keep = setInterval(function () {
+    if (!live || !t.isConnected || t.textContent !== msg) { clearInterval(keep); return; }
+    t.classList.add('show');
+  }, 400);
+  var stop = setTimeout(function () {
+    live = false; clearInterval(keep);
+    if (t.textContent === msg) t.classList.remove('show');
+    t.style.cursor = ''; t.onclick = null;
+  }, ms);
+  t.style.cursor = 'pointer';
+  t.onclick = function () {
+    if (t.textContent !== msg || !live) { t.style.cursor = ''; t.onclick = null; return; }
+    live = false; clearInterval(keep); clearTimeout(stop);
+    t.classList.remove('show'); t.style.cursor = ''; t.onclick = null;
+    fn();
+  };
+}
+/* 批量补充后的解析：不改批量条逻辑，仅在其之后按勾选卡片补推队列 */
+var _batchDoPq0 = batchDo;
+batchDo = function (kind) {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#pcGrid .pc-ck:checked'))
+    .map(function (b) { return b.closest('.pc'); }).filter(Boolean);
+  _batchDoPq0(kind);
+  if (kind === 'supply') cards.forEach(function (c) { pqParseCard(c); });
+};
+/* 切换岗位大方向会整体替换 grid.innerHTML：卡片重建后补回按钮与解析入口 */
+var _applyCatPq0 = applyCat;
+applyCat = function (name) { _applyCatPq0(name); injectRevOps(); bindParseTriggers(); };
+
+/* 画像抽屉原有的「发起评审」出口改为直达链接：评审台按 ?cand= 定位该候选人管线 */
+var _profRq0 = prof;
+prof = function (name) {
+  _profRq0(name);
+  var a = document.querySelector('#profDrawer .ft a[href^="review"]');
+  if (a) a.href = 'review.html?cand=' + encodeURIComponent(name);
+};
+
+/* ============================================================
+   第二十四轮 · 持久化补齐层（不改 DOM 结构与样式，不动上方既有逻辑）
+   A. 筛选/视图/页码/tab/搜索词 → FLOW.setState（仅本页）
+   B. 能力维度配置 → FLOW.store('dims')（编辑/新增/删除刷新后仍在）
+   C. 批量状态位 + 勾选 → FLOW.store('batchTags') / setState('pcChecked')
+   D. 加载即回填（静默，不弹 toast）
+   ============================================================ */
+/* ---------- B. 能力维度持久 ---------- */
+function dimsSerialize() {
+  var rows = Array.prototype.map.call(document.querySelectorAll('#dimModal .dim-row'), function (r) {
+    if (r.textContent.indexOf('系统兜底') > -1) return null;   /* 兜底行不入配置 */
+    var b = r.querySelector('b'), t = r.querySelector('.tag');
+    return { name: b ? b.textContent.trim() : '', w: t ? t.textContent.trim() : '重要', note: r.dataset.note || '' };
+  }).filter(Boolean);
+  FLOW.store.set('dims', rows);
+}
+function dimsRestore() {
+  var rows = FLOW.store.get('dims', null);
+  if (!Array.isArray(rows)) return;
+  var bd = document.querySelector('#dimModal .bd'); if (!bd) return;
+  var tpl = bd.querySelector('.dim-row'); if (!tpl) return;
+  var tplHtml = tpl.innerHTML;
+  var fb = Array.prototype.filter.call(bd.querySelectorAll('.dim-row'), function (r) { return r.textContent.indexOf('系统兜底') > -1; })[0];
+  Array.prototype.forEach.call(bd.querySelectorAll('.dim-row'), function (r) { if (r !== fb) r.remove(); });
+  rows.forEach(function (o) {
+    var div = document.createElement('div');
+    div.className = 'dim-row'; div.innerHTML = tplHtml;
+    var b = div.querySelector('b'); if (b) b.textContent = o.name;
+    var tag = div.querySelector('.tag'); if (tag) FLOW.tag(tag, o.w || '重要', o.w === '核心' ? 'tag-amber' : (o.w === '一般' ? 'tag-gray' : 'tag-info'));
+    var cnt = div.querySelectorAll('span')[1]; if (cnt) cnt.textContent = '0 人有关联证据';
+    if (o.note) { div.dataset.note = o.note; div.title = '维度说明：' + o.note; }
+    bd.insertBefore(div, fb);
+  });
+}
+/* ---------- A. 筛选/视图状态写入 ---------- */
+var _switchCatO0 = switchCat;
+switchCat = function (el) { _switchCatO0(el); FLOW.setState('cat', CUR.cat); FLOW.setState('post', 'all'); FLOW.setState('stage', 'all'); };
+var _pickPostO0 = pickPost;
+pickPost = function (cat, post) { _pickPostO0(cat, post); FLOW.setState('post', post); };
+var _pickStageO0 = pickStage;
+pickStage = function (st) { _pickStageO0(st); FLOW.setState('stage', st); };
+var _chipDimO0 = chipDim;
+chipDim = function (el) { _chipDimO0(el); FLOW.setState('fdim', FSTATE); };
+var _toggleFavChipO0 = toggleFavChip;
+toggleFavChip = function (el, scope) { var n = _toggleFavChipO0(el, scope); FLOW.setState('favonly', FAVONLY); return n; };
+var _setViewO0 = setView;
+setView = function (v) { _setViewO0(v); FLOW.setState('view', v); };
+var _switchTabO0 = switchTab;
+switchTab = function (el, name) { _switchTabO0(el, name); FLOW.setState('tab', name); };
+var _applyDimO0 = applyDim;
+applyDim = function (scope) { var n = _applyDimO0(scope); if (scope === 'pc') FLOW.setState('pcPage', PC.page); return n; };
+var _pcGoO0 = pcGo;
+pcGo = function (p) { _pcGoO0(p); FLOW.setState('pcPage', PC.page); };   /* 手动翻页也持久 */
+(function () {   /* 类别搜索词：输入即存（防抖），不抢光标 */
+  var q = document.getElementById('catQ'), t0 = null;
+  if (!q) return;
+  q.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(function () { FLOW.setState('catQ', q.value); }, 400); });
+})();
+/* ---------- C. 勾选持久 ---------- */
+grid.addEventListener('change', function (e) {
+  if (!e.target.classList.contains('pc-ck')) return;
+  var names = Array.prototype.filter.call(grid.querySelectorAll('.pc-ck'), function (c) { return c.checked; })
+    .map(function (c) { var card = c.closest('.pc'); return card ? card.dataset.name : ''; }).filter(Boolean);
+  FLOW.setState('pcChecked', names);
+});
+/* ---------- D. 加载即回填（静默） ---------- */
+(function restoreUI() {
+  syncFavUI();   /* 收藏星标回填：无论是否切换过大方向，先按共享 favs 点亮 */
+  /* 批量状态位：先于过滤回填（supply 会改 data-stage，影响阶段筛选口径） */
+  var bt = FLOW.store.get('batchTags', {});
+  Object.keys(bt).forEach(function (nm) {
+    var card = Array.prototype.filter.call(grid.querySelectorAll('.pc'), function (c) { return c.dataset.name === nm; })[0];
+    if (!card) return;
+    var kind = bt[nm], label = kind === 'supply' ? '待补充' : '已入评审队列', cls = kind === 'supply' ? 'tag-amber' : 'tag-info';
+    var host = card.querySelector('.hd .nm') || card.querySelector('.hd');
+    if (host && !host.querySelector('[data-batch]')) {
+      var t = document.createElement('span');
+      t.className = 'tag ' + cls; t.setAttribute('data-batch', '1'); t.textContent = label;
+      t.style.cssText = 'margin-left:8px';
+      host.appendChild(t);
+    }
+    if (kind === 'supply') card.dataset.stage = '待补充材料';
+  });
+  /* 大方向 */
+  var cat = FLOW.getState('cat', '视觉设计');
+  if (CATS[cat] && cat !== CUR.cat) {
+    CUR.cat = cat;
+    grid.innerHTML = CATS[cat].html;
+    grid.querySelectorAll('.card').forEach(function (c) { c.classList.add('drawin'); });
+    Object.keys(bt).forEach(function (nm) {   /* 重建后补回批量位 */
+      var card = Array.prototype.filter.call(grid.querySelectorAll('.pc'), function (c) { return c.dataset.name === nm; })[0];
+      if (!card) return;
+      var kind = bt[nm], label = kind === 'supply' ? '待补充' : '已入评审队列', cls = kind === 'supply' ? 'tag-amber' : 'tag-info';
+      var host = card.querySelector('.hd .nm') || card.querySelector('.hd');
+      if (host && !host.querySelector('[data-batch]')) {
+        var t = document.createElement('span');
+        t.className = 'tag ' + cls; t.setAttribute('data-batch', '1'); t.textContent = label;
+        t.style.cssText = 'margin-left:8px';
+        host.appendChild(t);
+      }
+      if (kind === 'supply') card.dataset.stage = '待补充材料';
+    });
+    syncFavUI();
+    document.querySelectorAll('#catChips .chip').forEach(function (c) { c.classList.toggle('on', (c.dataset.cat || c.textContent.trim()) === cat); });
+    document.getElementById('catNote').textContent = CATS[cat].note;
+    document.getElementById('poolStat').textContent = '该岗位候选人池 ' + CATS[cat].pool + ' 人 · 已解析 ' + CATS[cat].done + ' 人';
+    document.getElementById('catPost').textContent = '岗位：' + cat + ' · 全部岗位 ▾';
+    document.getElementById('dimTitle').textContent = '能力维度配置 · ' + cat;
+  }
+  /* 具体岗位 / 阶段 */
+  var post = FLOW.getState('post', 'all');
+  if (post !== 'all') {
+    CUR.post = post;
+    document.getElementById('catPost').textContent = '岗位：' + post + ' ▾';
+    document.getElementById('dimTitle').textContent = '能力维度配置 · ' + post;
+  }
+  var stage = FLOW.getState('stage', 'all');
+  if (stage !== 'all') {
+    CUR.stage = stage;
+    document.getElementById('stageSel').textContent = '阶段：' + stage + ' ▾';
+  }
+  /* 落地 × 参与 双组筛选 */
+  var fs = FLOW.getState('fdim', null);
+  if (fs) ['pc', 'ar'].forEach(function (sc) {
+    ['land', 'part'].forEach(function (dim) {
+      var v = (fs[sc] || {})[dim] || 'all';
+      FSTATE[sc][dim] = v;
+      var chip = document.querySelector('[data-tabpane="' + sc + '"] [data-chipgroup][data-dim="' + dim + '"] .chip[data-val="' + v + '"]');
+      if (chip) {
+        chip.closest('[data-chipgroup]').querySelectorAll('.chip').forEach(function (c) { c.classList.remove('on'); });
+        chip.classList.add('on');
+      }
+    });
+  });
+  /* 我的收藏过滤 */
+  var fo = FLOW.getState('favonly', null);
+  if (fo && fo.pc) {
+    FAVONLY.pc = true;
+    var fc = document.getElementById('pcFavChip'); if (fc) fc.classList.add('on');
+  }
+  /* 网格/列表视图 */
+  if (FLOW.getState('view', 'grid') === 'list') {
+    grid.classList.add('pcl');
+    document.getElementById('vGrid').classList.remove('on');
+    document.getElementById('vList').classList.add('on');
+  }
+  /* 作品档案 / 项目档案 tab */
+  if (FLOW.getState('tab', 'pc') === 'ar') {
+    var tbs = document.querySelectorAll('.tabs .tab-btn');
+    if (tbs.length >= 2) {
+      tbs[0].classList.remove('on'); tbs[1].classList.add('on');
+      document.querySelector('[data-tabpane="pc"]').style.display = 'none';
+      document.querySelector('[data-tabpane="ar"]').style.display = '';
+      document.getElementById('vsw').style.display = 'none';
+    }
+  }
+  /* 类别搜索词 */
+  var cq = FLOW.getState('catQ', '');
+  if (cq) { document.getElementById('catQ').value = cq; filterCatChips(); }
+  /* 页码（先读后放：syncView 内的 applyDim 包装会把页码重置为 1，回填必须在其后） */
+  var pgWant = parseInt(FLOW.getState('pcPage', 1), 10) || 1;
+  /* 勾选 */
+  var ck = FLOW.getState('pcChecked', []);
+  (Array.isArray(ck) ? ck : []).forEach(function (nm) {
+    var card = Array.prototype.filter.call(grid.querySelectorAll('.pc'), function (c) { return c.dataset.name === nm; })[0];
+    var box = card && card.querySelector('.pc-ck');
+    if (box) box.checked = true;
+  });
+  refreshBatch();
+  /* 维度配置 */
+  dimsRestore();
+  /* 按回填后的筛选态重算，再放页码 */
+  syncView();
+  if (pgWant > 1) { PC.page = pgWant; pcCollect(); pcPaginate(); }
+})();
+
+/* ===== 装载：队列读回（含跨页留痕并入）→ 入口按钮改接抽屉并显示计数 → 卡片追加直达入口 ===== */
+pq = pqLoad();
+if (pqHarvest()) pqSave();
+var _pqBtn = pqEntryBtn();
+if (_pqBtn) _pqBtn.onclick = openParseQueue;
+pqBadge();
+injectRevOps();
+bindParseTriggers();
+/* ===== 撤回广播：发起评审被撤回时，从跨页队列移除，评审台下次不再合并该行 ===== */
+window.addEventListener('cx-undo', function (e) {
+  var en = e.detail; if (!en || en.action !== '发起评审' || !en.target) return;
+  var q = FLOW.store.get('reviewQueue', []).filter(function (x) { return x.name !== en.target; });
+  FLOW.store.set('reviewQueue', q);
+  var card = Array.prototype.slice.call(document.querySelectorAll('#pcGrid .pc'))
+    .filter(function (c) { return (c.dataset.name || '') === en.target; })[0];
+  if (card) {
+    var tg = Array.prototype.slice.call(card.querySelectorAll('.hd .tag'))
+      .filter(function (x) { return x.textContent.trim() === '已入评审队列'; })[0];
+    if (tg) tg.remove();
+  }
+  CX.toast('已撤回 ' + en.target + ' 的评审发起：队列与卡片状态已回退');
+});
+
+/* ===== 板块「操作历史」（FLOW.histDrawer('候选人与作品')）的撤销接线 =====
+   flow.js 的 histUndo 只标 hist:候选人与作品 的 undone，不碰系统操作记录；这里把同一条动作在 oplog 里也标为已撤回，
+   再转投页面既有的 cx-undo 通道——页内状态即时回滚，刷新后按重放回填也不会复活。 */
+window.addEventListener('cx-hundo', function (ev) {
+  var d = ev && ev.detail; if (!d || d.mod !== '候选人与作品' || !d.entry) return;
+  var k = d.entry, list = FLOW.logList();
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i];
+    if (!x.undone && x.action === k.action && (x.target || '') === (k.target || '')) { FLOW.logUndo(i); break; }
+  }
+  try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: k })); } catch (e) { }
+});
+</script>
+</body>
+</html>

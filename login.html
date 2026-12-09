@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>登录 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 页面内补充：全屏左右分栏（右重左轻：左 40% / 右 60%） ===== */
+.login{display:flex;min-height:100vh}
+.login-l{width:40%;background:radial-gradient(760px 620px at 28% 18%,rgba(234,180,35,.18),transparent 60%),#211C15;color:#F0F0F0;padding:48px 52px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.l-logo{display:flex;align-items:center;gap:12px}
+.l-mark{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.14);position:relative;flex:none}
+.l-mark::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%) rotate(45deg);background:var(--amber);border-radius:2.5px}
+.l-logo b{font-size:21px;letter-spacing:.5px}
+.l-hero{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:470px}
+.l-hero h1{font-size:46px;font-weight:800;letter-spacing:1px}
+.l-hero .l-sub{font-size:17.5px;color:rgba(255,255,255,.78);margin-top:14px;line-height:1.7}
+.l-feats{margin-top:40px;display:flex;flex-direction:column;gap:22px}
+.l-feat{display:flex;align-items:center;gap:16px}
+.l-ic{width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex:none}
+.l-ic svg{width:22px;height:22px}
+.l-feat b{font-size:16px;display:block}
+.l-feat span{font-size:14px;color:rgba(255,255,255,.62)}
+.l-foot{font-size:13px;color:rgba(255,255,255,.45)}
+.login-r{flex:1;background:var(--white);display:flex;align-items:center;justify-content:center;padding:40px 32px}
+.lform{width:100%;max-width:560px}
+.lform h2{font-size:34px;color:var(--deep);font-weight:800;letter-spacing:.5px}
+.lform .tip{font-size:16px;color:var(--gray-l);margin:10px 0 28px}
+.ltabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.ltab{padding:0 2px 12px;font-size:15.5px;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;user-select:none}
+.ltab.on{color:var(--deep);border-bottom-color:var(--amber);font-weight:700}
+/* 表单字号基准上调一档：label 15 / 输入 44 高 / 按钮 48 高 */
+.lform .field{margin-bottom:20px}
+.lform .field label{font-size:15px;color:var(--gray);margin-bottom:10px}
+.lform .field .in,.lform .field select{height:44px;font-size:15.5px;border-radius:9px}
+.lform .radio-card{padding:14px 16px}
+.lform .radio-card b{font-size:15px}
+.lform .radio-card span{font-size:13.5px;margin-top:3px}
+.lform .btn{font-size:16px}
+.lform .btn-lg{height:48px;padding:0 26px}
+.lform .field .btn{height:44px;font-size:15px;padding:0 18px}
+.lrow{display:flex;justify-content:space-between;align-items:center;margin:2px 0 20px;font-size:14.5px}
+.lrow a{color:var(--gray-l)}
+.lrow a:hover{color:var(--ink)}
+/* 游客一键体验：分割线 + 通栏主按钮 */
+.l-div{display:flex;align-items:center;gap:14px;margin:24px 0 16px;font-size:13.5px;color:var(--gray-l)}
+.l-div::before,.l-div::after{content:"";flex:1;height:1px;background:var(--line)}
+.l-guest{background:#F0F0F0;border-color:#E4E4E4;color:#5F5F5F;width:100%;height:48px;justify-content:center;font-size:16px}
+.l-reg{text-align:center;font-size:14.5px;color:var(--gray-l);margin-top:20px}
+.l-reg a{color:var(--ink);font-weight:600}
+.l-cand{text-align:center;font-size:13.5px;margin-top:14px}
+.l-cand a{color:var(--gray-l)}
+.l-cand a:hover{color:var(--amber-deep)}
+/* 表单校验错误态 */
+.field .in.err{border-color:var(--red)}
+.field .in.err:focus{border-color:var(--red)}
+.fmsg{display:none;font-size:13px;color:var(--red);margin-top:6px}
+.fmsg.show{display:block}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:900px){.login-l{display:none}.login-r{background:var(--bg)}.lform{max-width:420px}}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body>
+
+<div class="login">
+  <!-- 左：品牌区 -->
+  <div class="login-l">
+    <div class="l-logo"><div class="l-mark"></div><b>承星 HRM</b></div>
+    <div class="l-hero">
+      <h1>承星 HRM</h1>
+      <div class="l-sub">面向成果型人才招聘的智能招聘与协同评审平台</div>
+      <div class="l-feats">
+        <div class="l-feat">
+          <div class="l-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#EAB423" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <div><b>成果结构化识别</b><span>成果材料自动拆解为六维结构化档案</span></div>
+        </div>
+        <div class="l-feat">
+          <div class="l-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#EAB423" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg></div>
+          <div><b>AI 解析与证据定位</b><span>每条结论可回溯到原始材料的页码与截图位置</span></div>
+        </div>
+        <div class="l-feat">
+          <div class="l-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#EAB423" stroke-width="2"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.4 2.7-5 6-5s6 1.6 6 5"/><path d="M17 8h5M17 12h5M17 16h3"/></svg></div>
+          <div><b>多角色协同评审</b><span>HR、业务负责人与专业面试官同屏留痕协作</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="l-foot">概念设计原型 · 页面数据均为模拟</div>
+  </div>
+
+  <!-- 右：登录表单 -->
+  <div class="login-r">
+    <div class="lform">
+      <a href="index.html" style="font-size:14px;color:var(--gray-l);display:inline-block;margin-bottom:16px">‹ 返回产品介绍</a>
+      <h2>欢迎登录承星 HRM</h2>
+      <div class="tip">登录后进入招聘工作台 · 承星科技有限公司</div>
+      <div class="ltabs">
+        <span class="ltab on" id="tab-pwd" onclick="loginTab('pwd')">账号登录</span>
+        <span class="ltab" id="tab-sms" onclick="loginTab('sms')">验证码登录</span>
+      </div>
+      <div class="field">
+        <label>登录身份</label>
+        <div class="radio-cards" style="grid-template-columns:1fr 1fr" data-radiogroup id="roleCards">
+          <div class="radio-card on" data-val="hr" onclick="pickRole(this)"><b>HR 招聘负责人</b><span>全流程招聘管理与解析确认</span></div>
+          <div class="radio-card" data-val="hrbp" onclick="pickRole(this)"><b>HRBP</b><span>对接业务的人才画像与数据</span></div>
+          <div class="radio-card" data-val="biz" onclick="pickRole(this)"><b>业务经理</b><span>看本部门岗位与评审</span></div>
+          <div class="radio-card" data-val="interviewer" onclick="pickRole(this)"><b>面试官</b><span>看待评审任务与作品</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>联系方式</label>
+        <input class="in" id="in-contact" placeholder="手机号 / 邮箱" oninput="clrErr('contact')">
+        <div class="fmsg" id="msg-contact"></div>
+      </div>
+      <div class="field" id="f-pwd">
+        <label>密码</label>
+        <input class="in" type="password" id="in-pwd" placeholder="请输入密码" oninput="clrErr('pwd')">
+        <div class="fmsg" id="msg-pwd"></div>
+      </div>
+      <div class="field" id="f-sms" style="display:none">
+        <label>验证码</label>
+        <div style="display:flex;gap:8px">
+          <input class="in" id="in-code" placeholder="4-6 位数字验证码" style="flex:1" oninput="clrErr('code')">
+          <button class="btn btn-ghost" id="btn-code" style="white-space:nowrap" onclick="sendCode()">获取验证码</button>
+        </div>
+        <div class="fmsg" id="msg-code"></div>
+      </div>
+      <div class="lrow">
+        <label class="check"><input type="checkbox" checked>记住我</label>
+        <a href="#" onclick="forgotPwd();return false">忘记密码？</a>
+      </div>
+      <button class="btn btn-pri btn-lg" style="width:100%;justify-content:center" onclick="doLogin()">立即登录</button>
+      <div class="l-div">或</div>
+      <button class="btn btn-pri l-guest" onclick="guestEnter()">⚡ 不想填信息？一键体验（游客模式）</button>
+      <div class="l-reg">还没有账号？<a href="#" onclick="regApply();return false">立即注册</a></div>
+      <div class="l-cand"><a href="candidate-submit.html">想以候选人身份体验成果提交？进入候选人入口 →</a></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* 本页无侧栏：遮罩铺满整个视口（design.css 的 .mask 默认从侧栏右侧起） */
+(function(){ var m = document.createElement('div'); m.className = 'mask'; m.style.left = '0'; document.body.appendChild(m); })();
+
+var loginMode='pwd';
+var RE_PHONE=/^1[3-9]\d{9}$/, RE_MAIL=/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/, RE_CODE=/^\d{4,6}$/;
+function loginTab(m){
+  loginMode = m === 'pwd' ? 'pwd' : 'sms';
+  FLOW.setState('mode', loginMode);   /* 登录方式持久：刷新保持 */
+  var pwd = loginMode === 'pwd';
+  document.getElementById('tab-pwd').classList.toggle('on', pwd);
+  document.getElementById('tab-sms').classList.toggle('on', !pwd);
+  document.getElementById('f-pwd').style.display = pwd ? '' : 'none';
+  document.getElementById('f-sms').style.display = pwd ? 'none' : '';
+  document.getElementById('in-contact').placeholder = pwd ? '手机号 / 邮箱' : '手机号';
+  clrErr('contact'); clrErr('pwd'); clrErr('code');
+  CX.toast(pwd ? '已切换：账号密码登录' : '已切换：手机验证码登录');
+}
+function setErr(k,msg){
+  var i=document.getElementById('in-'+k), m=document.getElementById('msg-'+k);
+  if(i) i.classList.add('err');
+  if(m){ m.textContent=msg; m.classList.add('show'); }
+}
+function clrErr(k){
+  var i=document.getElementById('in-'+k), m=document.getElementById('msg-'+k);
+  if(i) i.classList.remove('err');
+  if(m){ m.textContent=''; m.classList.remove('show'); }
+}
+function doLogin(){
+  var c=(document.getElementById('in-contact').value||'').trim();
+  var ok=true;
+  if(loginMode==='pwd'){
+    var p=document.getElementById('in-pwd').value||'';
+    if(!c){ setErr('contact','请输入手机号或邮箱'); ok=false; }
+    else if(!RE_PHONE.test(c) && !RE_MAIL.test(c)){ setErr('contact','格式不正确，请输入有效的手机号或邮箱'); ok=false; }
+    if(!p){ setErr('pwd','请输入密码'); ok=false; }
+    else if(p.length<6){ setErr('pwd','密码长度不能少于 6 位'); ok=false; }
+  }else{
+    var v=(document.getElementById('in-code').value||'').trim();
+    if(!c){ setErr('contact','请输入手机号'); ok=false; }
+    else if(!RE_PHONE.test(c)){ setErr('contact','请输入有效的 11 位手机号'); ok=false; }
+    if(!v){ setErr('code','请输入验证码'); ok=false; }
+    else if(!RE_CODE.test(v)){ setErr('code','验证码为 4-6 位数字'); ok=false; }
+  }
+  if(!ok){ CX.toast('请修正表单中的错误后再试'); return; }
+  var sel = document.querySelector('#roleCards .radio-card.on');
+  var role = sel ? sel.dataset.val : 'hr';
+  var roleName = sel ? sel.querySelector('b').textContent : 'HR 招聘负责人';
+  localStorage.setItem('cx-role', role);
+  localStorage.removeItem('cx-guest');
+  CX.toast('以「'+roleName+'」身份登录');
+  setTimeout(function(){ location.href='workbench.html'; },900);
+}
+/* 游客一键体验：不填任何信息，直接以 HR 身份进入工作台（cx-guest 标记体验模式） */
+function guestEnter(){
+  localStorage.setItem('cx-role','hr');
+  localStorage.setItem('cx-guest','1');
+  CX.toast('已进入体验模式');
+  setTimeout(function(){ location.href='workbench.html'; },600);
+}
+function regApply(){
+  FLOW.modal({
+    title:'申请开通企业账号', width:560,
+    draft:'reg-apply',   /* 注册申请草稿：输入即存，重开回填，提交后清空 */
+    intro:'承星 HRM 面向企业招聘团队开通账号。提交后由我们的方案顾问与你联系，确认岗位数量、成果材料类型与协作角色后开通。你也可以直接点登录页的「一键体验」先看产品。',
+    fields:[
+      { key:'co', label:'企业名称', req:true, ph:'例如：承星科技有限公司' },
+      { key:'mail', label:'管理员邮箱', req:true, ph:'name@company.com' },
+      { key:'size', label:'招聘团队规模', type:'select', options:['1-3 人','4-10 人','11-30 人','30 人以上'] },
+      { key:'kind', label:'主要招的岗位类型', type:'checks', options:['设计与内容','产品与运营','技术与研发','校招与实习'] },
+      { key:'note', label:'补充说明', type:'textarea', ph:'当前招聘流程中最想解决的问题（可选）' }
+    ],
+    validate:function(v){
+      if(!v.co) return '请填写企业名称';
+      if(!/^[\w\.\-]+@[\w\-]+(\.[\w\-]+)+$/.test(v.mail)) return '请填写正确的管理员邮箱';
+      if(!v.kind || !v.kind.length) return '请至少选择一类岗位类型';
+      return '';
+    },
+    okText:'提交申请',
+    onOk:function(v,close){
+      FLOW.note('reg-apply', v);
+      close();
+      CX.toast('申请已提交：' + v.co + ' · 顾问将在 1 个工作日内联系 ' + v.mail);
+    }
+  });
+}
+function pickRole(el){
+  CX.pick(el);
+  FLOW.store.set('loginRoleSel', el.dataset.val);   /* 登录身份选择持久：刷新仍选中 */
+  CX.toast('登录身份：'+el.querySelector('b').textContent);
+}
+var codeTimer=null;
+function sendCode(){
+  CX.toast('验证码已发送（演示：任意6位数字均可）');
+  var b=document.getElementById('btn-code'), n=60;
+  b.disabled=true; b.textContent=n+'s 后重发';
+  codeTimer=setInterval(function(){
+    n--;
+    if(n<=0){ clearInterval(codeTimer); b.disabled=false; b.textContent='获取验证码'; }
+    else b.textContent=n+'s 后重发';
+  },1000);
+}
+/* ===== 忘记密码：真实校验账号 → 发送结果 + 60 秒倒计时重发 ===== */
+var resetTimer = null;
+function forgotPwd(){
+  var pre = (document.getElementById('in-contact').value || '').trim();
+  FLOW.modal({
+    title:'找回密码', width:460,
+    intro:'输入账号绑定的邮箱或手机号，重置链接将发送至该账号，有效期 30 分钟。',
+    fields:[{ key:'acc', label:'账号邮箱 / 手机号', req:true, value:pre, ph:'han.yushi@chengxing.com 或 11 位手机号' }],
+    validate: function(v){
+      if (!v.acc) return '请输入账号邮箱或手机号';
+      if (!RE_MAIL.test(v.acc) && !RE_PHONE.test(v.acc)) return '格式不正确，请输入有效的邮箱或 11 位手机号';
+      return '';
+    },
+    okText:'发送重置链接',
+    onOk: function(v){ setTimeout(function(){ resetSent(v.acc); }, 60); }
+  });
+}
+function maskAcc(a){
+  if (RE_MAIL.test(a)) return a;
+  return a.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2') + '（账号绑定邮箱）';
+}
+function resetSent(acc){
+  clearInterval(resetTimer);
+  var target = maskAcc(acc);
+  var m = FLOW.modal({
+    title:'重置链接已发送', width:460,
+    body:'<div style="background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:10px;padding:16px 18px;font-size:14.5px;color:var(--deep);line-height:1.9">'
+       + '重置链接已发送至 <b>' + FLOW.esc(target) + '</b>，有效期 <b>30 分钟</b>。'
+       + '<div style="font-size:13px;color:var(--gray);margin-top:6px">未收到请检查垃圾邮件目录；链接仅可使用一次，使用后需重新登录。</div></div>',
+    okText:'重新发送（60s）',
+    onOk: function(){ setTimeout(function(){ resetSent(acc); }, 60); }
+  });
+  var ok = m.el.querySelector('[data-ok]'), n = 60;
+  ok.disabled = true;
+  resetTimer = setInterval(function(){
+    n--;
+    if (n <= 0) { clearInterval(resetTimer); ok.disabled = false; ok.textContent = '重新发送'; }
+    else ok.textContent = '重新发送（' + n + 's）';
+  }, 1000);
+  CX.toast('重置链接已发送至 ' + target + ' · 有效期 30 分钟');
+}
+/* ===== 加载即回填：登录方式 / 身份选择 / 账号输入（密码一律不存） ===== */
+(function restoreLogin(){
+  var c = FLOW.getState('contact', '');
+  if (c) document.getElementById('in-contact').value = c;
+  var m = FLOW.getState('mode', 'pwd');
+  if (m === 'sms') {   /* 静默回填，不弹「已切换」toast */
+    loginMode = 'sms';
+    document.getElementById('tab-pwd').classList.remove('on');
+    document.getElementById('tab-sms').classList.add('on');
+    document.getElementById('f-pwd').style.display = 'none';
+    document.getElementById('f-sms').style.display = '';
+    document.getElementById('in-contact').placeholder = '手机号';
+  }
+  var r = FLOW.store.get('loginRoleSel', '');
+  if (r) {
+    var card = document.querySelector('#roleCards .radio-card[data-val="' + r + '"]');
+    if (card) {
+      document.querySelectorAll('#roleCards .radio-card').forEach(function (x) { x.classList.remove('on'); });
+      card.classList.add('on');
+    }
+  }
+  var el = document.getElementById('in-contact');
+  if (el) el.addEventListener('input', function () { FLOW.setState('contact', el.value); });
+})();
+</script>
+</body>
+</html>

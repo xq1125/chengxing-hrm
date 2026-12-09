@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>通知公告与使用说明 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 本页专用（design.css 禁改）：左列表 320 + 右详情 1fr，≤1000px 单列 ===== */
+.nz{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.nz .card{margin-bottom:0}
+.nz .card:first-child{padding:20px 18px}
+@media (max-width:1000px){.nz{grid-template-columns:1fr}}
+
+/* ===== 左栏：公告列表 ===== */
+.nz-q{display:flex;align-items:center;gap:8px;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--white);margin-bottom:12px;color:var(--gray-l)}
+.nz-q:focus-within{border-color:var(--ink)}
+.nz-q input{border:0;outline:0;background:transparent;font:inherit;font-size:14px;color:var(--deep);width:100%}
+.ann{padding:11px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .15s}
+.ann + .ann{margin-top:2px}
+.ann:hover{background:var(--line-2)}
+.ann.on{background:var(--amber-bg);border-color:var(--amber-line)}
+.ann .r1{display:flex;align-items:center;gap:8px}
+.ann .dt{font-size:12.5px;color:var(--gray-l);font-variant-numeric:tabular-nums;flex:none}
+.ann .rd{width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:auto;flex:none}
+.ann .tt{display:block;font-size:14.5px;line-height:1.5;color:var(--deep);margin-top:7px;font-weight:600}
+.ann.read .tt{color:var(--gray);font-weight:400}
+.ann.on .tt{color:var(--deep);font-weight:700}
+.nz-empty{padding:26px 8px;text-align:center;font-size:13.5px;color:var(--gray-l)}
+.nz-foot{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.nz-foot .tip{font-size:12px;color:var(--gray-l);margin-left:auto}
+
+/* ===== 右栏：详情 ===== */
+.det-t{font-size:20px;font-weight:700;color:var(--deep);line-height:1.5}
+.det-m{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--gray-l);margin:12px 0 6px;padding-bottom:16px;border-bottom:1px solid var(--line-2)}
+.det-m .sep{color:var(--line)}
+/* 分节标题：金色左竖条 3×14（与 canddetail 同一手法） */
+.sec{display:flex;align-items:center;gap:8px;margin:20px 0 9px}
+.sec::before{content:"";width:3px;height:14px;background:var(--amber);border-radius:2px;flex:none}
+.sec h3{font-size:14px;font-weight:700;color:var(--deep);white-space:nowrap}
+.det-p{font-size:15px;color:var(--deep);line-height:1.85}
+.det-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+.det-links .lb{font-size:13px;color:var(--gray-l)}
+.det-back{display:none}
+@media (max-width:1000px){.det-back{display:inline-flex}}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="notices">
+<div class="app"><div class="main"><div class="wrap">
+
+<!-- 面包屑：shell.js 的 PAGES 表无 notices 键，故本页自写文案、不加 data-crumb（加了会被空值覆盖） -->
+<div class="crumb"><a href="workbench.html" class="cbk" title="返回工作台">‹ 返回</a>工作台<i>›</i><b>通知公告与使用说明</b></div>
+
+<div class="page-h">
+  <h1>通知公告与使用说明</h1>
+  <span class="sub">本系统已上线的功能更新、操作规范与使用说明 · 共 9 条</span>
+  <div class="right"><a class="btn btn-ghost" href="workbench.html">‹ 返回工作台</a></div>
+</div>
+
+<div class="nz">
+  <!-- 左栏：公告列表 -->
+  <div class="card">
+    <div class="card-h"><h3>公告列表</h3><span class="more" id="unreadTip"></span></div>
+    <div class="nz-q">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" style="flex:none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="搜索公告标题" autocomplete="off">
+    </div>
+    <div id="annList"></div>
+    <div class="nz-foot">
+      <button class="btn btn-ghost btn-sm" id="readAll">全部已读</button>
+      <span class="tip">已读状态保存在本机</span>
+    </div>
+  </div>
+
+  <!-- 右栏：详情 -->
+  <div class="card" id="detail"></div>
+</div>
+
+</div></div></div>
+
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 公告数据：与 workbench.html「公告中心」抽屉同源（同 9 条日期、同 store key 'annRead'） =====
+   k: feat 功能更新 / use 使用说明 / rule 规范；s: 正文分节；L: 相关入口（真实页面） */
+var TYPE = {
+  feat: { t:'功能更新', c:'tag-amber' },
+  use:  { t:'使用说明', c:'tag-info' },
+  rule: { t:'规范',     c:'tag-gray'  }
+};
+var ANNS = [
+  { t:'「智聘中心」上线：AI 初筛建议与人工确认闭环', d:'2026-12-01', k:'feat', by:'人力资源中心',
+    s:[
+      ['更新了什么','智聘中心上线按岗位计划的 AI 自动触达与初筛建议：按岗位能力维度为触达候选人打标，并给出推进、入围待定或暂不推进的建议。'],
+      ['在哪里用','侧栏「智聘中心」——智聘计划卡设定渠道与每日额度，今日执行明细逐条列出 AI 动作与结果。'],
+      ['怎么用','在执行明细点「处理」打开右侧抽屉，查看建议依据后选择采纳或不采纳；不采纳需填写原因，系统据此调整该岗位的规则权重。'],
+      ['注意什么','所有建议必须经人工采纳才生效，AI 不自动淘汰任何人；业务经理身份不展示智聘中心。']
+    ],
+    L:[{t:'智聘中心',h:'ai.html'}] },
+
+  { t:'工作报告迁至工作台：日 / 周 / 月 / 季 / 年五档周期', d:'2026-11-30', k:'feat', by:'人力资源中心',
+    s:[
+      ['更新了什么','工作报告由智聘中心迁移至工作台，周期调整为日 / 周 / 月 / 季 / 年五档，指标口径与数据来源不变。'],
+      ['在哪里用','工作台底部「工作报告」摘要卡，卡内直接选择周期；需要全文时点「查看完整报告」进入二级页。'],
+      ['怎么用','二级页切换周期查看触达、回复、初筛、解析、评审进度与风险提示，可复制摘要，也可导出 PDF。'],
+      ['注意什么','复制出的摘要可直接用于周会与向上汇报；逐条明细仍以智聘中心执行记录与该板块右上角的「🕘 操作历史」为准。']
+    ],
+    L:[{t:'招聘工作台',h:'workbench.html'},{t:'完整工作报告',h:'report.html'}] },
+
+  { t:'评审台「轮次配置」上线：每个岗位独立定义面试轮次', d:'2026-11-28', k:'feat', by:'人力资源中心',
+    s:[
+      ['更新了什么','评审轮次改为按岗位独立配置，每个岗位可设 1—8 轮，支持新增、删除、排序与重命名，不再使用全站统一轮次。'],
+      ['在哪里用','评审台管线卡上方的「轮次配置」抽屉——左侧选岗位，右侧编辑该岗位的轮次。'],
+      ['怎么用','编辑后点保存，评审管线列、评审弹窗与决策汇总同步更新；被删除轮次中的候选人自动顺延至下一轮。'],
+      ['注意什么','调整只对新进入管线的候选人生效，已提交的评审意见与证据保留原轮次记录。']
+    ],
+    L:[{t:'评审台 · 轮次配置',h:'review.html'}] },
+
+  { t:'全站「操作记录」与撤回：影响状态的动作都可回溯', d:'2026-11-26', k:'rule', by:'人力资源中心',
+    s:[
+      ['更新了什么','留痕分两层。顶栏 🕘 是<b>全系统摘要级「操作记录」</b>：跨页面汇总，同一动作对同一对象在同一天合并为一条并标注「共 n 次」。各板块右上角是<b>板块明细「操作历史」</b>：逐条列出本板块每一次动作、对象、影响说明与时间，不做合并。'],
+      ['在哪里用','全系统摘要在任意页面顶栏的 🕘 图标；板块明细在该板块页头右上角的「🕘 操作历史」——岗位需求、候选人与作品、评审台、智聘中心、人才库各自独立成一份。'],
+      ['怎么用','先用顶栏摘要定位到板块与动作，再进该板块「操作历史」看明细。板块历史里每条标注动作、对象、发生时间与具体影响；可撤销的操作带「撤销」按钮，撤销后相关状态即时回滚；也可单独清空本板块历史，不影响其他板块与系统摘要。'],
+      ['注意什么','已向他人发出通知的操作（评审邀约、面试反馈提交）标注为不可撤销，只保留记录；撤销本身同样计入留痕，不做删除。工作台通知卡上不再单独挂操作记录入口，统一走顶栏。']
+    ],
+    L:[{t:'评审台 · 操作历史',h:'review.html'},{t:'智聘中心 · 操作历史',h:'ai.html'},{t:'候选人与作品 · 操作历史',h:'outcomes.html'}] },
+
+  { t:'顶栏「全部 / 社招 / 校招」全局视角上线', d:'2026-11-24', k:'feat', by:'人力资源中心',
+    s:[
+      ['更新了什么','顶栏新增「全部 / 社招 / 校招」全局视角分段，切换后全站按同一口径过滤，不再是单个岗位上的标签。'],
+      ['在哪里用','任意页面顶栏搜索框右侧的分段控件。'],
+      ['怎么用','点选视角后，岗位需求、候选人列表、评审管线与智聘数据同步过滤，统计卡随之重算；选择保存在本机，刷新后保持。'],
+      ['注意什么','视角只收窄展示范围，不改变数据本身；某方向在当前视角下为空属正常情况，例如后端工程师仅有校招。']
+    ],
+    L:[{t:'岗位需求',h:'demand.html'}] },
+
+  { t:'人才库「再发现」使用说明：在招岗位匹配与批量邀约', d:'2026-11-20', k:'feat', by:'人力资源中心',
+    s:[
+      ['更新了什么','人才库上线「再发现」能力：新岗位开启时先在存量人才库中检索匹配人选，支持一键批量邀约，减少重复投放。'],
+      ['在哪里用','人才库页顶部「人才再发现」场景卡与候选人画像卡。'],
+      ['怎么用','选择在招岗位，查看匹配人数与匹配依据，勾选后批量邀约；邀约结果写回候选人状态并留痕。'],
+      ['注意什么','匹配度只用于排序与召回提示，不折算为统一分数、不自动淘汰；授权到期或已撤回授权的候选人自动置灰，不进入邀约名单。']
+    ],
+    L:[{t:'人才库',h:'analytics.html'}] },
+
+  { t:'成果材料解析范围与人工核实说明', d:'2026-11-18', k:'feat', by:'人力资源中心',
+    s:[
+      ['更新了什么','成果材料解析支持 PDF、PPT、视频、代码仓库、在线链接、压缩包六类，产出为项目档案、关键词标签与证据定位（页码 / 时间戳 / 文件位置）。'],
+      ['在哪里用','候选人与作品页的解析队列，以及 AI 成果解析报告页。'],
+      ['怎么用','单个候选人可即时发起解析，批量材料进入队列排队；队列内可查看解析对象、进度与产出，未完成条目可删除，删除后可撤销。'],
+      ['注意什么','标签与证据只是定位线索，结论需人工核实；待核实项以琥珀标注，不计入最终评价。']
+    ],
+    L:[{t:'候选人与作品',h:'outcomes.html'},{t:'AI 成果解析报告',h:'aireport.html'}] },
+
+  { t:'使用说明：候选人端提交与按身份的权限收敛', d:'2026-11-14', k:'use', by:'人力资源中心',
+    s:[
+      ['身份切换','顶栏「⇄ 切换身份」可在 HR、HRBP、业务经理、面试官之间切换，四种身份的导航项与数据范围不同：业务经理不见智聘中心，面试官仅见工作台、评审台与候选人与作品。'],
+      ['游客一键体验','登录页「一键体验」无需填写任何信息，以游客身份直接进入工作台，头像菜单会标注体验模式；正式登录或切换身份后该标记自动清除。'],
+      ['联系方式与导出','候选人联系方式在列表中弱化，进入详情页点眼睛图标展开查看，查看行为留痕；列表与报告支持导出 CSV，PDF 由浏览器打印生成。'],
+      ['主题与组织信息','「账号与设置」可上传主题背景并调整透明度，也可自定义公司名、日期与署名，保存后全站顶栏生效，仅影响本机。']
+    ],
+    L:[{t:'账号与设置',h:'settings.html'},{t:'登录与身份选择',h:'login.html'}] },
+  { t:'承星 HRM 产品说明书（完整版 · 可下载 PDF）', d:'2026-12-01', k:'use', by:'人力资源中心',
+    s:[["产品定位", "承星 HRM 面向成果型人才招聘。它解决的不是\"简历太少\"，而是招聘团队无法在短时间内看懂并采信候选人真正做过什么。系统把作品集、项目文件、视频样片、代码仓库等成果材料解析为结构化项目档案，让每条结论都能回溯到原始材料的具体位置（PDF 页码、视频时间戳、代码文件），再由多角色在同一份档案上完成协同评审与决策。一句话：以成果为标尺，高效甄别人才能力。"], ["核心概念", "成果＝候选人已经做出来的东西，作品集只是承载它的文件形式之一；项目档案＝一份成果材料解析后的结构化记录；证据条目＝支撑某项能力判断的具体材料位置；能力维度＝岗位所需能力定义单元，标注核心/重要/一般；评审轮次＝候选人在流程中的阶段，每岗位可 1–8 轮自定义；待核实＝仅自述、缺材料佐证的信息标记，不作为否定依据。"], ["角色与权限", "HR 招聘负责人可见全部六模块、全公司数据，可终止岗位与确认发布业务需求；HRBP 同 HR 但数据范围限对接部门；业务经理见岗位需求、候选人与作品、评审台、人才库，限本部门，可发起需求（待 HR 确认），不展示智聘中心；面试官见工作台、候选人与作品（只读）与分配给自己的评审任务。身份在顶栏随时切换，导航与权限即时变化。"], ["六大模块", "工作台＝每日入口，首屏三行看全，含动态统计/月历/公告/待办/渠道/漏斗/快捷入口/工作报告。岗位需求＝表格化，按岗位或按部门双视图。候选人与作品＝作品档案（AI 封面与作品名、落地×参与交叉标签、发起评审直达）+ 项目档案 + 解析队列。评审台＝管线只呈现已发起评审者，轮次可配置可筛选，评审弹窗按能力维度逐项评价并引用证据。智聘中心＝AI 按岗位计划触达与初筛，匹配排行从高到低，建议需人工采纳。人才库＝AI 库分析 + 到期提醒 + 画像与再发现邀约。"], ["AI 能力边界", "三条原则不可突破：AI 提供线索不提供结论；不自动淘汰任何人（不采纳也需人工确认并填原因）；每条结论可回溯证据。原型中的解析结果由模拟引擎按材料类型与岗位模板生成，用于演示信息结构与交互；真实解析链路由后端模型完成，成本与准确率基线见《全案策划书》第十四章。"], ["授权与合规", "联系方式默认脱敏，可展开但每次展开写入操作记录；已撤回授权者材料与联系方式不可访问；材料授权记录用途、访问范围、保留期限与撤回方式；授权到期画像自动置灰不可邀约；导出与下载写入审计留痕。"], ["操作记录与撤回", "影响流程状态的操作统一写入跨页「操作记录」。可撤回：终止岗位/候选人、发起评审、计划开关、采纳与不采纳、邀约、高潜、移除、状态变更。不可撤回：已通知他人的操作、查看联系方式（仅留痕）。撤回采用重放跳过机制，刷新后依然生效。"], ["导出与打印", "简历与原件走 PDF；候选人列表、跟进与聊天记录、决策记录、需求表走 CSV；报告支持复制摘要与导出 PDF。导出内容中的联系方式恒为脱敏值。"], ["原型与真实系统边界", "页面导航、筛选、表单、弹窗、抽屉、收藏、状态变更、队列、操作记录与撤回、PDF/CSV 导出为真实交互（数据存本机）；成果解析结果与匹配度为模拟引擎按模板产出，真实系统由后端模型完成。"]],
+    L:[{t:'下载产品说明书 PDF（10 页 A4）',h:'assets/承星HRM_产品说明书_V2.pdf'}] },
+];
+
+/* ===== 已读持久：与 workbench 共用 FLOW.store 'annRead'（默认 0、1 未读=卡面两条红点） ===== */
+var READ_KEY = 'annRead', READ_DEF = [2,3,4,5];
+function readList(){ var a = FLOW.store.get(READ_KEY, READ_DEF.slice()); return Array.isArray(a) ? a : READ_DEF.slice(); }
+function isRead(i){ return readList().indexOf(i) >= 0; }
+function markRead(i){ var a = readList(); if (a.indexOf(i) < 0) { a.push(i); FLOW.store.set(READ_KEY, a); } }
+
+var cur = 0, kw = '';
+var ORG = (function(){ try { var f = JSON.parse(localStorage.getItem('cx-flow') || '{}'); return (f.org && f.org.company) || '承星科技有限公司'; } catch (e) { return '承星科技有限公司'; } })();
+
+function unReadCount(){ var a = readList(); return ANNS.length - a.filter(function(i){ return i >= 0 && i < ANNS.length; }).length; }
+
+function renderList(){
+  var box = document.getElementById('annList'), q = kw.trim();
+  var hit = ANNS.map(function(x,i){ return i; }).filter(function(i){ return !q || ANNS[i].t.indexOf(q) >= 0; });
+  document.getElementById('unreadTip').textContent = unReadCount() ? '未读 ' + unReadCount() + ' 条' : '全部已读';
+  if (!hit.length) { box.innerHTML = '<div class="nz-empty">未找到标题含「' + FLOW.esc(q) + '」的公告</div>'; return; }
+  box.innerHTML = hit.map(function(i){
+    var x = ANNS[i], tp = TYPE[x.k], read = isRead(i);
+    return '<div class="ann' + (i === cur ? ' on' : '') + (read ? ' read' : '') + '" data-i="' + i + '">'
+      + '<div class="r1"><span class="dt">' + x.d + '</span><span class="tag ' + tp.c + '">' + tp.t + '</span>'
+      + (read ? '' : '<span class="rd" title="未读"></span>') + '</div>'
+      + '<span class="tt">' + FLOW.esc(x.t) + '</span></div>';
+  }).join('');
+  box.querySelectorAll('.ann').forEach(function(el){
+    el.onclick = function(){ select(+el.dataset.i, true); };
+  });
+}
+
+function renderDetail(){
+  var x = ANNS[cur], tp = TYPE[x.k];
+  var d = document.getElementById('detail');
+  d.innerHTML = '<div class="det-t">' + FLOW.esc(x.t) + '</div>'
+    + '<div class="det-m"><span>' + x.d + '</span><span class="sep">|</span>'
+    + '<span class="tag ' + tp.c + '">' + tp.t + '</span><span class="sep">|</span>'
+    + '<span>发布人：' + FLOW.esc(x.by) + ' · ' + FLOW.esc(ORG) + '</span></div>'
+    + x.s.map(function(p){
+        return '<div class="sec"><h3>' + FLOW.esc(p[0]) + '</h3></div><p class="det-p">' + FLOW.esc(p[1]) + '</p>';
+      }).join('')
+    + '<div class="det-links"><span class="lb">相关入口</span>'
+    + x.L.map(function(l){ return '<a class="btn btn-ghost btn-sm" href="' + l.h + '">' + FLOW.esc(l.t) + ' ›</a>'; }).join('')
+    + '<button class="btn btn-ghost btn-sm det-back" id="detBack">返回列表</button></div>';
+  var bk = document.getElementById('detBack');
+  if (bk) bk.onclick = function(){ document.getElementById('annList').scrollIntoView({ behavior:'smooth', block:'start' }); };
+}
+
+function select(i, writeUrl){
+  if (i < 0 || i >= ANNS.length) return;
+  cur = i; markRead(i);
+  FLOW.setState('cur', i);   /* 停留的公告持久：无 ?id 进入时回到上次看的那条 */
+  renderList(); renderDetail();
+  if (writeUrl) { try { history.replaceState(null, '', location.pathname + '?id=' + (i + 1)); } catch (e) { } }
+}
+
+document.getElementById('q').addEventListener('input', function(){
+  kw = this.value;
+  FLOW.setState('q', kw);   /* 搜索词持久：刷新仍在 */
+  renderList();
+});
+document.getElementById('readAll').onclick = function(){
+  if (!unReadCount()) { CX.toast('没有未读公告'); return; }
+  FLOW.store.set(READ_KEY, ANNS.map(function(x, i){ return i; }));
+  renderList();
+  CX.toast('已将 ' + ANNS.length + ' 条公告全部标记为已读');
+};
+
+/* 入口：?id=n 直达第 n 条（1 基）；无参数回到上次停留的公告（FLOW.setState 持久）；打开即标已读 */
+kw = FLOW.getState('q', '') || '';
+document.getElementById('q').value = kw;
+var pid = parseInt(new URLSearchParams(location.search).get('id'), 10);
+var last = parseInt(FLOW.getState('cur', 0), 10) || 0;
+select((pid >= 1 && pid <= ANNS.length) ? pid - 1 : (last >= 0 && last < ANNS.length ? last : 0), false);
+</script>
+</body>
+</html>

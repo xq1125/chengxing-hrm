@@ -1,0 +1,691 @@
+/* ==========================================================================
+   承星 HRM —— 移动端适配层 mobile.css（v1）
+   场景：出外勤用手机进系统操作。断点 ≤640px。
+   铁律：本文件只做「选择器覆盖」，不改 design.css / shell.js / flow.js /
+         canddata.js / 任何页面 <style> 与 HTML 结构。
+   引入方式：<link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+   分组索引：
+     A 骨架（侧栏→底部 tab / 顶栏 / 容器）
+     B 栅格与页面专有布局（workbench / outcomes / analytics / ai / report /
+       canddetail / demand / evidence / aireport / decision / notices / settings / try）
+     C 表格
+     D 弹窗 / 抽屉 / 遮罩 / 菜单 / 搜索结果 / toast / 批量条
+     E 控件与可读性（触控尺寸 / 字号 / 卡片 / 标签）
+     F 首页 index
+     G 候选人端 candidate-submit / try
+     H 触控细节（tap highlight / hover 残留清除）
+   ========================================================================== */
+
+@media (max-width:640px){
+
+  /* ===== 全局基线 ===== */
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:15px}
+
+  /* ------------------------------------------------------------------
+     A 骨架：侧栏改底部固定 tab 栏，顶栏压缩，容器留位
+     ------------------------------------------------------------------ */
+  .main{margin-left:0;width:100%}
+  .app{min-height:100vh}
+
+  .side{
+    top:auto;bottom:0;left:0;right:0;width:auto;height:58px;
+    height:calc(58px + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);      /* I 安全区 */
+    flex-direction:row;align-items:stretch;
+    border-right:0;border-top:1px solid var(--line);
+    box-shadow:0 -2px 14px rgba(26,26,26,.07);
+    z-index:50;
+  }
+  .side .logo,.side .foot{display:none}
+  .side .nav{
+    flex:1;min-width:0;padding:0;display:flex;flex-direction:row;
+    align-items:stretch;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .side .nav::-webkit-scrollbar{display:none}
+  .side .nav .grp{display:none}
+  .side .navgrp{flex:1 1 0;min-width:60px;display:flex;margin:0}
+  .side .nav .nparent{
+    flex:1;min-width:0;margin:0;padding:6px 2px;gap:2px;
+    flex-direction:column;justify-content:center;align-items:center;
+    border-radius:0;font-size:10px;line-height:1.2;font-weight:500;
+    color:var(--gray-l);background:transparent;
+  }
+  .side .nav .nparent svg{width:22px;height:22px}
+  .side .nav .nparent span{
+    display:block;                                  /* design.css ≤1000 把标签设成 none，这里必须显式恢复 */
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:10px;letter-spacing:0;line-height:1.25;
+  }
+  .side .nav .nparent .caret{display:none}
+  .side .nav .nkids{display:none !important}
+  .side .nav .nsub{display:none !important}
+  /* 当前项：品牌黄底 + 白字（含图标描边转白） */
+  .side .nav .nparent.on{background:var(--amber);color:#1A1A1A;font-weight:700}
+  .side .nav .nparent.on svg{stroke:#1A1A1A}
+
+  /* 顶栏 56px：公司名/日期缩小、搜索占剩余宽度、分段与图标紧凑、身份 chip 只显 ⇄ */
+  .top{height:56px;padding:0 8px;gap:5px}
+  .top .co{font-size:12px;line-height:1.25;max-width:62px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}
+  .top .co small{font-size:9.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+  .top .search{
+    display:flex;flex:1 1 auto;min-width:0;max-width:none;margin-left:0;
+    height:34px;padding:0 8px;gap:5px;border-radius:8px;font-size:12.5px;
+  }
+  .top .search input{font-size:12.5px;min-width:0}
+  .seg{height:34px;padding:2px;gap:1px;border-radius:8px;flex:none}
+  .segb{padding:0 6px;font-size:11px;border-radius:6px}
+  .ticon{height:32px;width:30px;border-radius:8px;flex:none}
+  .ticon .ti{font-size:15px}
+  .top .avatar{width:30px;height:30px;font-size:13px;flex:none}
+  #cxRoleChip{
+    width:30px;height:32px;padding:0 0 0 7px;font-size:12px;
+    overflow:hidden;white-space:nowrap;flex:none;justify-content:flex-start;
+  }
+  #cxWho{display:none}
+
+  /* 内容容器：给底部栏留位 */
+  .wrap{padding:12px 12px 76px;display:block;height:auto;min-height:0;overflow:visible}
+  .crumb{font-size:12.5px;margin-bottom:10px}
+  .page-h{gap:8px;margin-bottom:16px}
+  .page-h h1{font-size:20px}
+  .page-h .sub{flex:1 1 100%;order:5;font-size:13px;line-height:1.6}
+  .page-h .right{margin-left:auto;gap:8px}
+  .page-h .right .btn{font-size:13px}
+
+  /* ------------------------------------------------------------------
+     B 栅格：一律单列；统计类栅格保留 2 列（手机上 1 列过长、3 列过挤）
+     ⚠ 全部用 minmax(0,1fr)：否则 1fr 轨道会被内容 min-content 撑爆，
+        整页出现横向溢出（实测 workbench 日历卡把轨道顶到 390px）。
+     ------------------------------------------------------------------ */
+  .grid{gap:12px}
+  .grid>*{min-width:0}
+  .g2,.g3,.g-21,.g-12,.g3a,.g3b{grid-template-columns:minmax(0,1fr)}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2:has(.stat),.g3:has(.stat){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g6{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dtl,.nz,.pj-list,.shotgrid,.capgrid,.pgrid,.ftev,.sum,.info3,.chain,.tk .body,.auth-list,.mat-list,.req-list,.idx,.pstage,.decs,.list{grid-template-columns:minmax(0,1fr)}
+
+  /* 工作台：取消固定视口高度与固定行高，卡片按内容自适应，整页纵向滚动 */
+  .screen{min-height:0;flex:none}
+  .grid>.card{overflow:visible;min-height:0}
+  .rowbody{flex:none;min-height:0;overflow:visible}
+  .g6{grid-template-columns:repeat(2,minmax(0,1fr));flex:none;gap:10px}
+  .g6 .stat{height:auto;min-height:84px;padding:12px 12px}
+  .g6 .stat .k{font-size:13.5px}
+  .stat .cell b,.stat .cell b span{font-size:24px}
+  .stat .cell span{font-size:12.5px}
+  .stat .cell + .cell{padding-left:8px}
+  .stat-ai .go b{font-size:17px}
+  .stat-ai .go{flex-wrap:wrap}
+  .g3a,.g3b{grid-template-columns:minmax(0,1fr);flex:none;height:auto;min-height:0;gap:12px}
+  .g3a>.card,.g3b>.card{min-height:0}
+  .g3b>.card{padding:14px 14px 16px}
+  .cal-card{padding:14px 12px}
+  .cal7{grid-template-rows:none;gap:3px}
+  .cal7 .wd{font-size:11px}
+  .cal7 .dy{min-height:38px;font-size:13px}
+  .cal7 .dy i{font-size:10px}
+  .cal-nav b{font-size:13px}
+  .cal-nav .ar{width:30px;height:30px}
+  .cal-foot{font-size:12.5px;gap:8px}
+  .dp-list{max-height:150px}
+  .dp-it{flex-wrap:wrap}
+  .tabs{gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab-btn{flex:none;font-size:13.5px}
+  .ntc{flex:none;padding:10px 2px;font-size:14px}
+  .fz{padding:10px 2px}
+  .iv{height:auto;min-height:56px;padding:8px 2px;flex-wrap:wrap}
+  .iv .tm{width:60px}
+  .chips3 .chip{height:34px;font-size:12.5px;padding:0 12px}
+  .kv3{gap:10px}
+  .kv3 b{font-size:18px}
+  .kv3 span{font-size:12.5px}
+  .chartbox{min-height:140px}
+  .chipsrow{gap:8px}
+  .chipsrow .chip{height:38px;font-size:13px;padding:0 10px;flex:1 1 28%}
+  .frow .fl{width:48px;font-size:14px}
+  .frow .fv{width:88px}
+  .frow .fv b{font-size:15px}
+  .qk{min-height:56px}
+  .qk .qi{width:44px;height:44px;font-size:22px}
+  .qk .tx b{font-size:15px}
+  .qk .tx .ds{font-size:13px}
+  .rep-card{min-height:0;margin-top:12px}
+  .rep-body{flex-direction:column;gap:16px;align-items:stretch}
+  .rep-right{width:auto;border-left:0;border-top:1px dashed var(--line);padding:14px 0 0;flex-direction:column;align-items:flex-start}
+  .rep-kpis{gap:10px}
+  .rk b{font-size:22px}
+
+  /* 候选人与作品：卡片网格单列；列表视图改纵向卡 */
+  #pcGrid{grid-template-columns:minmax(0,1fr)}
+  #pcGrid.pcl .pc{flex-direction:column;align-items:stretch;gap:12px;padding:16px}
+  #pcGrid.pcl .pc .hd{min-width:0}
+  #pcGrid.pcl .pc .stat-line{border-top:1px solid var(--line);padding-top:10px}
+  .pc,.proj{padding:16px}
+  .pc .ops{flex-wrap:wrap}
+  .pc .ops .btn{flex:1 1 44%;height:44px;font-size:14.5px}
+  .pc .stat-line{gap:10px;font-size:13px;flex-wrap:wrap}
+  .proj .ops a{padding:11px 0;font-size:14px}
+  .thumbs{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .list-foot{flex-wrap:wrap;gap:8px}
+  .pager{margin-left:0;flex-wrap:wrap}
+
+  /* 人才库：分析卡三段纵向堆叠；画像卡雷达在上、信息在下 */
+  .card.ana,.wrap .card.tk{padding:16px 14px}
+  .ana-row{flex-direction:column;align-items:stretch;gap:16px}
+  .ana-kv{flex-direction:row;justify-content:space-between;gap:8px;padding-right:0;border-right:0;flex-wrap:wrap}
+  .ana-kv .kv b{font-size:22px}
+  .ana-pie{padding-right:0;border-right:0;text-align:center}
+  .ana-pie svg{width:100%;max-width:280px;height:auto;margin:0 auto}
+  .ana-ring{text-align:center}
+  .ana-ring svg.ring-svg{width:140px;height:140px}
+  .ana-foot{flex-wrap:wrap;gap:6px}
+  .ana-upd{margin-left:0}
+  .tk{padding:16px 14px}
+  .tk .body{grid-template-columns:minmax(0,1fr);gap:12px;justify-items:stretch}
+  .tk .radar{display:flex;justify-content:center}
+  .tk .radar svg{width:220px;height:152px}
+  .tk .info{width:100%}
+  .tk .info .row{flex-wrap:wrap}
+  .tk .ops{flex-wrap:wrap}
+  .tk .ops .btn{flex:1 1 44%;justify-content:center}
+  .tk .ops .btn-more{flex:0 0 44px;width:44px}
+  .amberbar{flex-wrap:wrap;font-size:13px}
+  .scene .sc-ft .sc-note{margin-left:0}
+  .lgd{font-size:12.5px}
+
+  /* 智聘中心：五格摘要 2 列、计划卡单列 */
+  .hero-top{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:14px;margin-bottom:14px}
+  .hero-l{width:100%;min-width:0}
+  .hero-d{max-width:none}
+  .hero-r{margin-left:0;flex-wrap:wrap}
+  .sum5{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .s5{flex:none;min-width:0;padding:12px 12px}
+  .s5 b{font-size:24px}
+  .s5 span{font-size:14px}
+  .s5 .sub{font-size:12.5px}
+  #planGrid{grid-template-columns:minmax(0,1fr)}
+  .plan-card{padding:16px}
+  .plan-card .pc-l{width:auto}
+  .rank-bar{gap:8px}
+  .rank-bar .f-input,.rank-bar .f-select{min-width:0;flex:1 1 100%}
+  #rankTb td{height:56px}
+  .mwrap{min-width:120px}
+  .chipbar{gap:6px}
+  .sug-card,.hitem{padding:12px}
+  .rrow input{height:44px}
+  .rdel{width:38px;height:38px}
+
+  /* 工作报告：六指标 2 列 */
+  .mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .mgrid .stat{padding:14px 14px}
+  .mgrid .stat .v{font-size:24px}
+  .cmp-line .cv{width:70px}
+  .rep-foot .rf-note{flex:1 1 100%;margin-right:0}
+
+  /* 候选人详情：三列→单列，面板内边距收紧，步骤条横向可滑 */
+  .dtl{grid-template-columns:minmax(0,1fr);gap:12px}
+  .p-m{padding:16px 14px}
+  .p-r{padding:14px}
+  .ph{margin:10px 10px 0;padding:14px 12px 10px}
+  .ph .pname{font-size:16px}
+  .pb{padding:14px 14px 16px}
+  .p-m .tabs{margin:0 -14px 14px;padding:0 14px}
+  .p-m .tabs .tab-btn{padding:10px 12px}
+  .steps{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-bottom:16px}
+  .steps .step{flex:none;min-width:104px}
+  .steps .step .bar{margin:0 6px;min-width:12px}
+  .fsteps{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .fstep{flex:none;min-width:92px;font-size:12.5px}
+  .subtabs{flex-wrap:wrap}
+  .pgrid{grid-template-columns:minmax(0,1fr)}
+  .xhead{gap:6px 14px}
+  .ftev{grid-template-columns:minmax(0,1fr)}
+  .notecard{max-width:100%}
+  .botrow{gap:8px}
+  .botrow .btn{flex:1 1 46%;justify-content:center}
+  .att .ao{margin-left:0;flex:1 1 100%;justify-content:flex-end}
+  .opsbtns{margin-left:0;flex:1 1 100%}
+  .opsbtns .btn{flex:1 1 auto;justify-content:center}
+  .p-r .f-input{min-width:0}
+  .oc-t b{white-space:normal}
+
+  /* 岗位需求 / 岗位详情 / 项目详情 / 决策 / 公告 / 设置 / 试用 */
+  .toolbar{gap:8px}
+  .toolbar .right{width:100%;margin-left:0;gap:8px}
+  .demand-seg,.wrap .seg{display:inline-flex}
+  .wrap .seg i{padding:0 14px;height:36px;font-size:13px}
+  .grid.g4 .stat{min-height:0;padding:14px 14px}
+  .grid.g4 .stat .v{font-size:24px}
+  .tcard{overflow:hidden}
+  .info3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dl{grid-template-columns:72px minmax(0,1fr);gap:8px 10px}
+  .role-bar{flex-wrap:wrap;font-size:13px}
+  .role-bar .rb-r{margin-left:0}
+  .nz{grid-template-columns:minmax(0,1fr);gap:12px}
+  .nz .card:first-child{padding:14px 12px}
+  .det-t{font-size:17px}
+  .decs .radio-card{align-items:flex-start}
+  .meta{gap:8px 12px}
+  .acct-top{gap:12px}
+  .ava-lg{width:52px;height:52px;font-size:22px}
+  .kv{font-size:13.5px;flex-wrap:wrap}
+  .kv .k{width:76px}
+  .bgprev{flex-wrap:wrap}
+  .bgprev img{width:100%;max-width:220px;height:110px}
+  .noterow{flex-wrap:wrap;gap:8px}
+  .vtabs{display:flex;width:100%}
+  .vtab{flex:1;padding:0 6px;height:40px;font-size:13.5px}
+  .tstep{padding:14px 12px}
+  .evid,.qrow,.rd-row,.dim-row{flex-wrap:wrap;padding:12px}
+  .qrow .q{flex:1 1 100%}
+  .qrow .btn{flex:1 1 auto;justify-content:center}
+  .mat-row{flex-wrap:wrap;gap:10px}
+  .chain{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cap-foot,.cites{gap:6px}
+  .due-card{padding:14px 14px;gap:8px}
+  .due-card .later{margin-left:0}
+  .note-bar{padding:12px 14px;font-size:13px}
+  .legend{font-size:12.5px}
+  /* 轮次图例：说明文字必须可折行（页面 .legend span{white-space:nowrap} 会把整句顶成 1145px 宽） */
+  .legend>span,.legend #legendNote{white-space:normal;min-width:0;flex:1 1 100%}
+  .legend #legendBox{flex:0 1 auto;min-width:0}
+  .legend .lg{white-space:nowrap;flex:none}
+  .psearch{width:100%;height:44px}
+  .pipe-sel{height:44px}
+  .dimrow{gap:6px}
+  .radar{max-width:200px}
+
+  /* ------------------------------------------------------------------
+     C 表格：横向可滑 + 行高/字号收紧 + 操作列不折行
+     （design.css ≤640 已给 .tb display:block;overflow-x:auto;white-space:nowrap，
+       此处补 touch 滚动与尺寸，并确保外层有滚动能力）
+     ------------------------------------------------------------------ */
+  .tb{-webkit-overflow-scrolling:touch;max-width:100%}
+  .tbw{-webkit-overflow-scrolling:touch}
+  table.tb{font-size:14px}
+  .tb th{height:44px;padding:0 12px;font-size:14px}
+  .tb td{height:48px;padding:0 12px;font-size:14px}
+  .wrap .tb th,.wrap .tb td{height:48px;padding:0 12px;font-size:14px}
+  .wrap .tb th{height:44px}
+  .tb .ops a{margin-right:10px;white-space:nowrap}
+  .wrap .tb .ops a{margin-right:10px}
+  .tb td.ops,.tb .ops{white-space:nowrap}
+  .wrap .tb tr.grp td{height:48px}
+  .wrap .tb tr.empty td{height:96px}
+  .chat-tb{min-width:560px}
+  .tb-c td,.tb-c th{padding:8px 10px;font-size:13px}
+
+  /* ------------------------------------------------------------------
+     D 弹窗（底部弹层）/ 抽屉（全屏）/ 遮罩 / 菜单 / 搜索面板 / toast / 批量条
+     ------------------------------------------------------------------ */
+  .mask{left:0;right:0}
+  .modal{
+    left:0;right:0;top:auto;bottom:0;
+    width:100% !important;          /* 覆盖 flow.js 与页面内联 width */
+    max-width:none;
+    transform:none;                 /* 取消居中位移 */
+    border-radius:14px 14px 0 0;
+    max-height:88vh;
+  }
+  .modal.show{transform:none}
+  .modal .hd{padding:14px 16px}
+  .modal .hd h3{font-size:15.5px;white-space:normal}
+  .modal .bd{padding:16px;max-height:calc(88vh - 118px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .modal .ft{padding:12px 16px;flex-wrap:wrap;gap:10px}
+  .modal .ft .btn{flex:1 1 44%;justify-content:center;height:46px}
+  .modal .field:last-child{margin-bottom:0}
+  .modal .radio-cards{grid-template-columns:minmax(0,1fr)}
+
+  .drawer{
+    width:100% !important;          /* 覆盖 flow.js 内联 width */
+    right:-100% !important;         /* 覆盖 flow.js 内联 right 与 #flowDrawer 页面规则，关闭态不露边 */
+    height:100vh;
+  }
+  .drawer.show{right:0 !important}
+  .drawer .hd{padding:14px 16px}
+  .drawer .bd{padding:14px 16px;-webkit-overflow-scrolling:touch}
+  .drawer .ft{padding:12px 16px;flex-wrap:wrap}
+  .drawer .ft .btn{flex:1 1 44%;justify-content:center;height:46px}
+  .drawer .ft .dr-note{flex:1 1 100%;margin-right:0}
+
+  .menu{min-width:0;max-width:calc(100vw - 16px);width:auto !important;right:8px !important}
+  .menu a{padding:11px 12px;font-size:14px}
+  .menu.amenu,.menu.dmenu{min-width:0}
+  .sres{top:58px;left:8px;right:8px;transform:none;width:auto;max-width:none}
+  .sres .it{padding:12px 14px}
+  .toast{top:14px;max-width:calc(100vw - 24px);text-align:center;font-size:13.5px;padding:10px 16px}
+
+  .batchbar{
+    left:8px;right:8px;bottom:70px;transform:none;
+    width:auto;flex-wrap:wrap;gap:8px;padding:10px 12px;
+  }
+  .batchbar.show{transform:none}
+  .batchbar a{padding:8px 12px;font-size:13px}
+
+  /* ------------------------------------------------------------------
+     E 控件与可读性：触控高度 ≥44、卡片 16/12、间距 12、最小字号 12.5
+     ------------------------------------------------------------------ */
+  .wrap .btn,.drawer .btn,.modal .btn{height:44px;font-size:14.5px;padding:0 16px}
+  .wrap .btn-sm,.drawer .btn-sm,.modal .btn-sm{height:38px;font-size:12.5px;padding:0 12px}
+  .wrap .btn-lg{height:48px;font-size:15px;padding:0 20px}
+  .wrap .f-input,.wrap .f-select{height:44px;font-size:14px;padding:0 12px}
+  .filters{gap:8px}
+  .filters>*{min-width:0}
+  /* chip 组（analytics 等处为内联 display:flex 且不换行）统一允许折行 */
+  [data-chipgroup],.filters div[style*="display:flex"]{flex-wrap:wrap}
+  .filters .f-input,.filters .f-select{flex:1 1 44%;min-width:0}
+  .filters .chip{flex:none}
+  .filters .chip,.chipbar .chip,.legend .lg,.rank-bar .chip{height:42px;font-size:13.5px;padding:0 14px}
+  .field{margin-bottom:14px}
+  .field label{font-size:13.5px;margin-bottom:6px}
+  .field .in,.field select{height:44px;font-size:15px}
+  .field textarea{font-size:15px;min-height:88px;padding:10px 12px}
+  .check{font-size:14px;min-height:36px}
+  .check input{width:18px;height:18px}
+  .radio-cards{grid-template-columns:minmax(0,1fr)}
+  .radio-card{padding:12px 14px}
+  .radio-card b{font-size:14px}
+  .radio-card span{font-size:12.5px}
+  .flow-pk{padding:14px}
+  .pg-btn{min-width:40px;height:40px;font-size:13px}
+  .pager .p{min-width:38px;height:38px;font-size:13px}
+  .go-in,.per-page{height:38px}
+  .sub-btn{height:40px;font-size:13.5px}
+  .ic2{width:38px;height:38px;font-size:15px}
+  .fav{width:36px;height:36px;font-size:18px}
+  .rbtn{height:38px;padding:0 14px;font-size:13.5px}
+  .rchip{height:40px;font-size:13.5px}
+  .due-pill{height:40px;font-size:13.5px}
+  .vbtn{width:40px;height:36px}
+  .rd-mv,.rd-del{width:34px;height:34px}
+  .nz-q{height:44px}
+  .sw{width:50px;height:28px}
+  .sw::after{width:24px;height:24px}
+  .sw.on::after{left:24px}
+  .sw-lg{width:64px;height:32px}
+  .sw-lg::after{width:28px;height:28px}
+  .sw-lg.on::after{left:34px}
+
+  .card{padding:16px;border-radius:12px;margin-bottom:12px}
+  .card-h{flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .card-h h3{font-size:15.5px}
+  .card-h .more{font-size:12.5px;flex:1 1 auto;min-width:0}
+  .stat{padding:14px 16px;border-radius:12px}
+  .stat .k{font-size:13.5px}
+  .stat .v{font-size:24px}
+  .stat .d{font-size:12.5px}
+  .sec-h h3,.sec h3{font-size:15px}
+  .tag,.chip,.kw,.note-ai,.rbtn,.rchip,.due-pill{white-space:nowrap}
+  .tag{font-size:12.5px;padding:3px 10px}
+  .kw{font-size:12.5px}
+  .note-ai{font-size:12.5px}
+  .hint,.tip-box,.rank-note,.rank-foot,.log-foot,.sec-note,.list-meta,.calm-text{font-size:13px}
+  .tl .ev .h{font-size:14px}
+  .tl .ev .m{font-size:12.5px}
+  .lnk,.lbl,.krow .k,.step .t{font-size:12.5px}
+  .krow .v{font-size:13.5px}
+  .menu .who span,.menu .tip,.menu .cnt{font-size:12.5px}
+  .sres .it span,.sres .it .k,.sres .none{font-size:12.5px}
+  .pdf .pg{height:132px}
+  .chart-ph{min-height:120px}
+
+  /* ------------------------------------------------------------------
+     F 首页 index：hero 自适应、按钮堆叠、canvas 限高不吞触摸、数据带 2 列
+     ------------------------------------------------------------------ */
+  .g-nav{height:60px;padding:0 14px;gap:12px}
+  .g-logo b{font-size:15px}
+  .g-cta{gap:8px}
+  .g-cta .btn{height:40px;padding:0 14px;font-size:13.5px}
+
+  .hero{min-height:0;height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  #heroCv{
+    top:0;left:0;right:0;bottom:auto;
+    width:100% !important;height:300px !important;   /* 覆盖 three.js 内联尺寸 */
+    pointer-events:none;opacity:.7;
+  }
+  .hero .glow{width:520px;height:520px;right:-180px;top:-160px}
+  .hero-in{padding:84px 16px 24px;max-width:none}
+  .eyebrow{font-size:12.5px;padding:5px 12px;margin-bottom:18px;letter-spacing:.5px}
+  .hero h1{font-size:34px;line-height:1.28;letter-spacing:1px;margin-bottom:16px}
+  .hero .sub{font-size:15px;line-height:1.75;margin-bottom:12px}
+  .hero .desc{font-size:13.5px;line-height:1.8;margin-bottom:24px}
+  .hero .btns{flex-direction:column;align-items:stretch;gap:10px}
+  .btn-hero,.btn-line{display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 20px;font-size:15.5px;border-radius:10px}
+  .hero .strip{
+    position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    background:rgba(17,17,17,.86);
+  }
+  .hero .strip .s{padding:14px 6px;border-right:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+  .hero .strip .s:nth-child(5){grid-column:1/-1}
+  .hero .strip b{font-size:26px}
+  .hero .strip i{font-size:12.5px}
+  .hero .strip span{font-size:12.5px;letter-spacing:1px}
+
+  .scenes{padding:18px 14px;gap:8px}
+  .scenes .lb{font-size:12.5px;letter-spacing:1px;width:100%;margin-right:0}
+  .scenes .c{font-size:13px;padding:8px 16px}
+
+  .sec{padding:48px 16px}
+  .sec-h{margin-bottom:28px}
+  .sec-h h2{font-size:22px;letter-spacing:1px}
+  .sec-h p{font-size:13.5px}
+  .sec-h .en{font-size:12.5px;letter-spacing:3px}
+  .stage-in{padding:0 16px 56px}
+  .stage .sec-h{padding-top:48px}
+  .qitem{padding:22px 0}
+  .prow{padding:24px 0}
+  .prow h3{font-size:18px}
+  .cap{padding:22px 0}
+  .frame{margin-bottom:36px}
+  .frame .fbar{height:34px}
+  .frame .fbar .furl{font-size:12.5px}
+  .fcard{position:static;max-width:none;margin:10px 0 0;min-width:0;padding:12px 14px}
+  .fcard b{white-space:normal;font-size:13.5px}
+  .fcard .fl{font-size:12.5px}
+  .fchips{gap:8px}
+  .fchip{height:38px;padding:0 16px;font-size:13.5px}
+  .fcount{font-size:12.5px;margin:14px 0 22px}
+  .shotgrid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .shot .sb{padding:16px}
+  .chain{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .chain .c{padding:16px 10px}
+  .chain .c b{font-size:14px;white-space:normal}
+  .chain .c span{font-size:12.5px}
+  .g-foot{padding:36px 16px}
+  .g-foot .cols{flex-direction:column;gap:24px}
+
+  /* ------------------------------------------------------------------
+     G 候选人端：容器满宽、字段单列、步骤条可滑、项目卡单列
+     ------------------------------------------------------------------ */
+  .cand-top{height:56px;padding:0 12px;gap:8px;overflow:hidden}
+  .cand-top .logo{padding:0;gap:8px;flex:none}
+  .cand-top .logo b{font-size:15px}
+  .cand-top .logo span{display:none}
+  .cand-top .logo .logo-mark{width:30px;height:30px}
+  .cand-top a{font-size:13px !important;white-space:nowrap}
+  .cand-wrap{max-width:100%;margin:16px auto 40px;padding:0 12px}
+  .cand-card{padding:16px;border-radius:12px}
+  .cand-card .card-h h3{font-size:16.5px}
+  .cand-note,.field-note{font-size:13.5px}
+  .pj-list{grid-template-columns:minmax(0,1fr)}
+  .pj{padding:14px}
+  .add-big{padding:18px 12px;font-size:14.5px}
+  .upload{padding:18px 12px}
+  .substeps{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;gap:8px}
+  .substep{flex:none}
+  .substep .sbar{width:26px}
+  .sum{grid-template-columns:minmax(0,1fr)}
+  .sum .r{font-size:14px}
+  .sum .r .k{width:84px}
+  .pane-ft{flex-wrap:wrap;gap:10px}
+  .pane-ft .hint{flex:1 1 100%;margin-right:0}
+  .pane-ft .btn{flex:1 1 44%;justify-content:center}
+  .dyn,.auth{padding:14px 12px}
+  .file-chip{font-size:13px}
+  .pg-hd{flex-wrap:wrap;padding:14px}
+  .auth-item{font-size:14px}
+  .cf-pj{padding:14px}
+
+  /* 登录页 */
+  .login-r{padding:28px 16px}
+  .lform{max-width:100%}
+  .lform h2{font-size:26px}
+  .lform .tip{font-size:14px;margin:8px 0 20px}
+  .ltabs{gap:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ltab{flex:none;font-size:14.5px}
+  .lrow{font-size:13.5px;flex-wrap:wrap;gap:6px}
+  .l-guest{height:48px}
+  .l-reg,.l-cand{font-size:13px}
+  .l-div{font-size:12.5px}
+
+  /* ------------------------------------------------------------------
+     H 触控细节：可点元素 cursor + 去 tap highlight
+     ------------------------------------------------------------------ */
+  a,button,label,select,input,[onclick],[data-x],[data-role],[data-val],[data-f],[data-job],
+  .btn,.chip,.segb,.ticon,.tab-btn,.sub-btn,.step,.fstep,.substep,.s5,.stat,.dy,.qk,.iv,.ntc,.fz,
+  .ad-it,.ann,.oc-row,.idx .row,.flow-pk,.fav,.lnk,.ev-link,.sw,.vtab,.vbtn,.ltab,.rbtn,.rchip,
+  .due-pill,.pg-btn,.more-btn,.caret,.contact,.clk,.thumb,.star,.add-big,.upload,.pick-box,
+  .auth-item,.f-select,.menu a,.sres .it,.fchip,.lg,.kv3 .kv,.dim-row .ops a,.proj .ops a{
+    cursor:pointer;
+  }
+  *{-webkit-tap-highlight-color:transparent}
+  .tb,.tabs,.steps,.fsteps,.substeps,.side .nav,.drawer .bd,.modal .bd,.thumbs,.mat-row,.ana-row{overscroll-behavior-x:contain}
+
+  /* hover 残留清除：触屏设备不保留 hover 视觉（只复位「背景/位移/阴影/下划线」这类
+     明确可判定的 hover 效果，颜色类 hover 一律保留，避免误伤 .on 选中态） */
+  @media (hover:none){
+    /* 导航 / 顶栏 */
+    .nav a:hover,.nav .nparent:hover{background:transparent;color:var(--gray)}
+    .nav a.on:hover,.nav .nparent.on:hover{background:var(--amber);color:#1A1A1A}
+    .nav .nsub:hover{background:transparent}
+    .nav .nsub.on:hover{background:var(--amber-bg)}
+    .top .ic:hover,.ticon:hover{background:var(--line-2);border-color:var(--line);color:var(--gray)}
+    /* 按钮 */
+    .btn:hover{background:var(--white)}
+    .btn-pri:hover{background:var(--amber);color:#1A1A1A;border-color:#E4E4E4}
+    .btn-ghost:hover{background:var(--white);border-color:var(--line);color:var(--deep)}
+    .btn-amber:hover{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber-deep)}
+    .btn-danger:hover{background:var(--white)}
+    .btn.off:hover{background:var(--white)}
+    /* 表格行底色（最明显的残留） */
+    .tb tr:hover td{background:var(--white)}
+    .wrap .tb tr.grp td,.wrap .tb tr.grp:hover td{background:#FAFAFA}
+    .wrap .tb tr.sub td,.wrap .tb tr.sub:hover td{background:var(--white)}
+    /* 卡片描边 / 浮起 / 阴影 */
+    .pc:hover,.proj:hover,.tk:hover,.plan-card:hover,.thumb:hover{border-color:var(--line)}
+    .thumb:hover,.shot:hover,.chain .c:hover,.fcard:hover,.mat:hover .mat-card{transform:none;box-shadow:none}
+    .frame .fw{box-shadow:0 4px 16px rgba(0,0,0,.35)}
+    .fav:hover{border-color:transparent;background:transparent}
+    .fav.on:hover{color:var(--amber)}
+    /* 浮层列表项 */
+    .menu a:hover,.sres .it:hover,.ad-it:hover,.ann:hover,.oc-row:hover,.idx .row:hover{background:transparent}
+    .menu a.cur:hover,.ann.on:hover,.idx .row:hover{background:var(--amber-bg)}
+    .cal7 .dy:hover{background:transparent}
+    .cal7 .dy.today:hover{background:var(--amber)}
+    .qk:hover .qi,.rk:hover{background:var(--line-2)}
+    .legend .lg:hover{box-shadow:none}
+    .legend .lg.on:hover{box-shadow:0 0 0 2px var(--amber-deep)}
+    .rd-mv:hover,.rd-del:hover{background:transparent}
+    .feed-all:hover{background:transparent}
+    /* 下划线类提示一律不残留 */
+    a:hover,.lnk:hover,.ev-link:hover,.tb .ops a:hover,.tag.clk:hover,.kw.other:hover,
+    .proj .ops a:hover,.dim-row .ops a:hover,.batchbar a:hover,.cat-hint a:hover,
+    .rbtn:hover,.due-pill:hover,.f-select:hover,.chip:hover,.contact:hover,
+    .iv .who span.addr:hover,.iv .lnk:hover,.qk .lnk:hover,.more-btn:hover,.drag:hover,
+    .cap:hover h3,.qitem:hover .qtext,.kv3 .kv:hover b,.fz:hover .tx b,.ntc:hover .t,
+    .s5:hover,.thumb:hover,.pie-sec:hover,.ring:hover,.lgd span:hover,.dimrow .q:hover,
+    .att .ao a:hover,.pj-ops a:hover,.file-chip .x:hover,.fchip .x:hover,.add-big:hover,
+    .upload:hover,.pick-box:hover,.radio-card:hover,.step:hover .n,.substep:hover,
+    .cal-nav .ar:hover,.vbtn:hover,.vtab:hover,.ltab:hover,.star:hover,.caret:hover,
+    .pipe-toggle .btn:hover,.pg-btn:hover,.ann:hover .tt,.flow-pk:hover,.x:hover{
+      text-decoration:none;
+    }
+    .ev-link:hover{background:transparent}
+    .due-pill:hover{box-shadow:none}
+    .radio-card:hover,.pick-box:hover{border-color:var(--line)}
+    .radio-card.on:hover,.pick-box:has(input:checked):hover{border-color:var(--amber-deep)}
+    .add-big:hover,.upload:hover{border-color:var(--line);background:var(--white)}
+    .s5:hover{background:var(--line-2)}
+    .s5.pend:hover{background:var(--amber-bg)}
+    .fchip:hover{background:rgba(255,255,255,.08)}
+    .fchip.on:hover{background:var(--amber);color:#1A1A1A}
+    .flow-pk:hover{border-color:var(--line)}
+    /* 即时按压反馈 */
+    .btn:active,.chip:active,.segb:active,.ticon:active,.tab-btn:active,.s5:active,.stat:active,
+    .nparent:active,.flow-pk:active,.ann:active,.ad-it:active,.menu a:active,.dy:active,
+    .qk:active,.iv:active,.ntc:active,.pc .ops:active,.tag.clk:active,.kw:active{opacity:.7}
+  }
+  /* 内容文字下限 12.5px（顶栏与底部 tab 属界面 chrome，按 A/F 规格另定；SVG 内文字除外） */
+  .tnames,.rd-note,.pstats span,.pstats b,.ptime,.intent,.arw,.cal-nav .ar,.cal7 .wd,.cal7 .dy i,
+  .mat-st,.mat-name,.f-ins,.ln-cap,.l-txt,.hi-t,.fz .tm,.dp-h,.dp-it .kd,.p-txt,.p-num,.big i,
+  .rep-note,.rep-sub,.fcount,.scenes .lb,.mtag,.shot .tbar .u,.frame .furl,.note-src,.note-self,
+  .dim-row .ops,.menu .tip,.undo-tip,.hist-note,.hist-tip,.sug-tip,.dr-note,.rank-meta,.opt-note,
+  .field-note,.cand-note,.cat-note,.hint,.calm-text,.log-foot,.sec-note,.list-meta,.wm{font-size:12.5px}
+  .pstats b{font-size:15px}
+  .intent{font-size:12.5px;padding:2px 9px}
+  .ptime{font-size:12.5px}
+  .arw{font-size:11px}
+  .cal-nav .ar{font-size:12.5px}
+  .cal7 .wd{font-size:11px}
+  .l-txt{font-size:11px}
+  /* 内容文字下限 12.5px —— 按页面级选择器权重逐一压过（chrome 类：顶栏/底部 tab 按 A 规格另定） */
+  .ph .intent,.ph .ptime,.ph .pstats span,.ph .pstats b{font-size:12.5px}
+  .ph .pstats b{font-size:16px}
+  .dimrow .q,.ava,.ava-s,.oc-t .tag,.oc-t .line,.sec .more,.kv3 i,.ln-cap,.ctip,.frow .fv,
+  .cal7 .wd,.arw,.stat .cell span,.tnames,.rd-note,.mat-st,.f-ins,.hi-t,.fz .tm,.dp-h,.dp-it .kd,
+  .rep-note,.rep-sub,.fcount,.scenes .lb,.mtag,.frame .furl,.note-src,.note-self,.undo-tip,
+  .hist-note,.hist-tip,.sug-tip,.dr-note,.rank-meta,.opt-note,.field-note,.cand-note,.cat-note,
+  .hint,.calm-text,.log-foot,.sec-note,.list-meta,.wm,.cal-foot,.fz .tm,.menu .tip,.menu .cnt,
+  .sres .it span,.sres .it .k,.sres .none,.tl .ev .m,.lbl,.lnk,.krow .k,.step .t,.note-ai,
+  .det-m,.att .am,.pg-btn,.pager,.go-in,.per-page,.tag,.kw{font-size:12.5px}
+  .ava,.ava-s{font-size:12.5px}
+  .dimrow .q{font-size:11px}
+  .pdf .pg .no{font-size:11px}
+  .arw{font-size:12px}
+  .cal7 .wd{font-size:12px}
+  .stat .cell b,.stat .cell b span{font-size:24px}
+  /* 内容字号下限补充（页面级权重对齐） */
+  .ftev .t,.rep-sec small,.nxt small,.cmp-legend,.rep-meta,.rep-note,.mat-st,.hi-t,.dp-it .kd,
+  .fz .tm,.p-txt,.l-txt,.cal-nav b,.cal7 .dy i,.cal7 .wd,.dimrow .q,.oc-t .tag,.oc-t .line,
+  .sec .more,.kv3 i,.ln-cap,.ctip,.frow .fv,.f-ins,.undo-tip,.stat .d,.pg-btn,.pager,.go-in,.per-page{font-size:12.5px}
+  .pdf .pg .no{font-size:12.5px}
+  .cal7 .dy i{font-size:12.5px}
+  /* 最后一轮：secondary 文本与 12px 残留统一抬到 12.5px */
+  .wrap small,.modal small,.drawer small,.card small{font-size:12.5px}
+  .stat .d,.info3 .k,.info3 .v,.idx .row .d,.idx .row .go,.mbar .sp,.pdfjump .lb,.frow .fv,
+  .det-m,.rep-meta,.cmp-legend,.list-foot,.list-meta,.nz-foot,.tnames,.cal-foot,.dim-row .ops,
+  .rd-row .ops,.hi-o,.hi-n,.sug-card .sg-ev,.flow-pk,.qrow .q small,.item .tx small,.meta,
+  .rule,.note-bar,.tl .ev .m,.pstats span,.rep-kpis .rk i{font-size:12.5px}
+}
+
+/* ============ 移动端顶栏与底部 tab 二次精修（实测 390px 仍溢出/压字） ============ */
+@media (max-width:640px){
+  /* 顶栏：压缩固定项，把宽度还给搜索框 */
+  .top{padding:0 6px;gap:4px}
+  .top .co{max-width:54px;font-size:11px}
+  .top .co small{font-size:9px}
+  .top .search{min-width:0;flex:1 1 60px;height:34px;padding:0 8px;font-size:12.5px;gap:5px}
+  .seg{height:32px;padding:2px;gap:0}
+  .segb{padding:3px 7px;font-size:11px}
+  .ticon{width:28px;height:28px}
+  .ticon .ti{font-size:15px}
+  #cxRoleChip{width:30px;padding:0;overflow:hidden;justify-content:center;font-size:15px}
+  .top .avatar{width:30px;height:30px;font-size:12px}
+  /* 底部 tab：长标签不互相压字 */
+  .side .nav{gap:0;padding:0 2px}
+  .side .nav .nparent{padding:6px 2px;gap:0;flex-direction:column;justify-content:center;min-width:0;flex:1 1 0}
+  .side .nav .nparent span{font-size:9px;line-height:1.25;white-space:nowrap;max-width:62px;overflow:hidden;text-overflow:ellipsis}
+  .side .nav .nparent svg{width:20px;height:20px}
+  /* 卡头按钮组换行不溢出 */
+  .card-h{flex-wrap:wrap;row-gap:8px}
+  .card-h .btn,.card-h .more,.card-h .seg,.card-h .rep-note{flex:none;max-width:100%}
+  .card-h .more{margin-left:auto}
+  /* 工作台报告卡：周期分段与按钮在窄屏换行 */
+  .rep-card .card-h{gap:8px}
+  .rep-body{flex-wrap:wrap}
+  .rep-right{width:100%;margin-top:12px}
+}

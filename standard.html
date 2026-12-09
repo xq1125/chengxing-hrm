@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>岗位能力标准共创 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* 页面级补充样式（仅本页） */
+.sug{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;background:var(--white)}
+.sug .sh{display:flex;align-items:center;gap:8px}
+.sug .sh b{font-size:14px;color:var(--deep)}
+.sug p{font-size:13.5px;color:var(--gray);margin:6px 0 10px;line-height:1.7}
+.sug .sf{display:flex;gap:8px}
+.ro{background:var(--line-2);color:var(--gray);cursor:default}
+.drag{color:var(--gray-l);cursor:grab;letter-spacing:-2px;font-size:13px;margin-left:2px}
+.drag:hover{color:var(--ink)}
+.req-h{font-size:13px;color:var(--deep);font-weight:700;margin-bottom:8px}
+.req-list{display:flex;flex-direction:column;gap:8px}
+.tb .ops{white-space:nowrap}
+.tb .ops a{cursor:pointer}
+.tb .ops a:hover{text-decoration:underline;color:var(--amber-deep)}
+.hint{font-size:13.5px;color:var(--gray-l);line-height:1.8}
+.hint b{color:var(--gray);font-weight:600}
+/* 05 确认与协作：姓名 · 角色 一行不折行 */
+.who-cell{white-space:nowrap}
+.who-cell .ava{vertical-align:middle}
+.who-cell b{font-size:14.5px;color:var(--deep);margin:0 0 0 8px}
+.who-cell span.rl{font-size:14.5px;color:var(--gray)}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="standard">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+<div class="page-h">
+  <h1>岗位能力标准共创</h1>
+  <div class="sub">高级视觉设计师 · 品牌设计中心</div>
+  <div class="right">
+    <button class="btn btn-ghost btn-sm" onclick="FLOW.histDrawer('岗位需求')" title="本板块明细操作历史 · 含撤销与清空">🕘 操作历史</button>
+    <button class="btn btn-ghost btn-sm" onclick="CX.toast('草稿已保存 · 2026-11-26 20:12')">保存草稿</button>
+    <button class="btn btn-ghost btn-sm" onclick="CX.toast('确认请求已发送至 李一明（设计中心总监）')">发起业务确认</button>
+    <button class="btn btn-pri btn-sm" onclick="CX.toast('业务确认通过后才能发布，当前仍有 1 项待确认')">发布岗位</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="steps">
+    <div class="step done"><span class="n">✓</span><span class="t">基础信息</span><span class="bar"></span></div>
+    <div class="step done"><span class="n">✓</span><span class="t">部门业务说明</span><span class="bar"></span></div>
+    <div class="step cur"><span class="n">3</span><span class="t">岗位能力标准</span><span class="bar"></span></div>
+    <div class="step"><span class="n">4</span><span class="t">成果材料要求</span><span class="bar"></span></div>
+    <div class="step"><span class="n">5</span><span class="t">确认与发布</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>01 基础岗位信息</h3><span class="more">来自需求提报，如需修改请返回上一步</span></div>
+  <div class="grid g2" style="gap:14px 24px">
+    <div class="field" style="margin-bottom:0"><label>岗位名称</label><div class="in ro">高级视觉设计师</div></div>
+    <div class="field" style="margin-bottom:0"><label>所属部门</label><div class="in ro">品牌设计中心 · 视觉设计组</div></div>
+    <div class="field" style="margin-bottom:0"><label>招聘人数</label><div class="in ro">1 人</div></div>
+    <div class="field" style="margin-bottom:0"><label>工作地点</label><div class="in ro">杭州 · 滨江（可接受 2 天/周远程）</div></div>
+    <div class="field" style="margin-bottom:0"><label>招聘负责人</label><div class="in ro">韩女士 · HR 负责人</div></div>
+    <div class="field" style="margin-bottom:0"><label>业务负责人</label><div class="in ro">李一明 · 设计中心总监</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>02 部门业务说明</h3><span class="more">写得越具体，AI 归纳的能力要求越贴近实际工作</span></div>
+  <div class="grid g-21" style="gap:20px">
+    <div class="field" style="margin-bottom:0">
+      <label>业务说明 <b>*</b></label>
+      <textarea style="min-height:132px">我们目前主要负责公司品牌视觉升级、产品推广物料与营销活动视觉设计，需要设计师独立完成品牌视觉延展、宣传物料设计以及线下活动视觉落地。</textarea>
+    </div>
+    <div class="hint">
+      <b>可以这样写：</b><br>
+      · 团队现在在做什么类型的工作（品牌 / 物料 / 活动 / 线上）<br>
+      · 新人进来后主要承担哪几件事<br>
+      · 需要和哪些部门配合、交付节奏如何<br>
+      <b>不建议写：</b>只罗列软件技能或泛泛的"审美能力强"。
+    </div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+    <button class="btn btn-amber" onclick="CX.openDrawer('aiDrawer')">AI 归纳能力要求</button>
+    <span style="font-size:13px;color:var(--gray-l)">AI 建议需 HR 与业务负责人共同确认，不自动生效</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>03 岗位能力标准</h3><span class="more">共 5 项 · 核心 2 项</span></div>
+  <div style="font-size:13.5px;color:var(--gray);background:var(--line-2);border-radius:8px;padding:10px 14px;margin-bottom:12px;line-height:1.7">
+    AI 建议需 HR 与业务负责人共同确认，不自动生效。可增删改，拖拽 <span class="drag">⋮⋮</span> 调整评审优先级。
+  </div>
+  <table class="tb">
+    <tr><th style="width:150px">能力名称</th><th>具体要求</th><th style="width:96px">重要程度</th><th style="width:150px">评估方式</th><th style="width:130px">操作</th></tr>
+    <tr>
+      <td>品牌视觉设计</td>
+      <td>能独立完成品牌主视觉与延展设计，视觉表达与品牌调性一致</td>
+      <td><span class="tag tag-amber">核心</span></td>
+      <td>作品集证据 + 项目复盘提问</td>
+      <td class="ops"><a onclick="CX.toast('已打开「品牌视觉设计」编辑')">编辑</a><a onclick="CX.toast('删除核心能力需业务负责人确认')">删除</a><span class="drag" title="拖拽排序">⋮⋮</span></td>
+    </tr>
+    <tr>
+      <td>视觉规范构建</td>
+      <td>能沉淀色彩、字体、版式与应用规则，输出可执行的规范手册</td>
+      <td><span class="tag tag-amber">核心</span></td>
+      <td>规范文档证据 + 材料核验</td>
+      <td class="ops"><a onclick="CX.toast('已打开「视觉规范构建」编辑')">编辑</a><a onclick="CX.toast('删除核心能力需业务负责人确认')">删除</a><span class="drag" title="拖拽排序">⋮⋮</span></td>
+    </tr>
+    <tr>
+      <td>项目执行落地</td>
+      <td>能推进物料从设计到制作上线，处理印刷、搭建等现场落地问题</td>
+      <td><span class="tag tag-info">重要</span></td>
+      <td>落地应用证明 + 追问执行细节</td>
+      <td class="ops"><a onclick="CX.toast('已打开「项目执行落地」编辑')">编辑</a><a onclick="CX.toast('已删除该能力，可撤销')">删除</a><span class="drag" title="拖拽排序">⋮⋮</span></td>
+    </tr>
+    <tr>
+      <td>动态视觉表达</td>
+      <td>能完成短视频封面、动效海报等动态内容，熟悉基本动效节奏</td>
+      <td><span class="tag tag-info">重要</span></td>
+      <td>动效作品 + 专业能力面试</td>
+      <td class="ops"><a onclick="CX.toast('已打开「动态视觉表达」编辑')">编辑</a><a onclick="CX.toast('已删除该能力，可撤销')">删除</a><span class="drag" title="拖拽排序">⋮⋮</span></td>
+    </tr>
+    <tr>
+      <td>跨部门协作</td>
+      <td>能与市场、产品对接需求并推动方案达成共识</td>
+      <td><span class="tag tag-gray">一般</span></td>
+      <td>协作记录 + 行为面试</td>
+      <td class="ops"><a onclick="CX.toast('已打开「跨部门协作」编辑')">编辑</a><a onclick="CX.toast('已删除该能力，可撤销')">删除</a><span class="drag" title="拖拽排序">⋮⋮</span></td>
+    </tr>
+  </table>
+  <div style="margin-top:12px;display:flex;gap:10px">
+    <button class="btn btn-ghost btn-sm" onclick="CX.toast('已新增一条空白能力，请填写具体要求')">+ 添加能力</button>
+    <button class="btn btn-ghost btn-sm" onclick="CX.openDrawer('aiDrawer')">从 AI 建议导入</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>04 候选人成果要求</h3><span class="more">决定候选人提交页要填什么</span></div>
+  <div class="grid g2" style="gap:20px">
+    <div>
+      <div class="req-h">必需材料 <span class="tag tag-red">未提交不可进入评审</span></div>
+      <div class="req-list">
+        <label class="check"><input type="checkbox" checked onclick="CX.toast('必需材料将出现在候选人提交页')">个人作品集 PDF（含完整项目过程）</label>
+        <label class="check"><input type="checkbox" checked onclick="CX.toast('已要求至少一个完整品牌设计案例')">至少一个完整品牌设计案例（背景—方案—成果）</label>
+      </div>
+    </div>
+    <div>
+      <div class="req-h">可选材料 <span class="tag tag-gray">补充加分</span></div>
+      <div class="req-list">
+        <label class="check"><input type="checkbox" checked onclick="CX.toast('已设为可选：落地应用证明')">落地应用证明（实拍 / 上线截图）</label>
+        <label class="check"><input type="checkbox" checked onclick="CX.toast('已设为可选：获奖证明')">获奖证明（奖项证书 / 官方名单）</label>
+        <label class="check"><input type="checkbox" onclick="CX.toast('已设为可选：动效作品')">动效作品（视频链接 / 源文件）</label>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:10px">
+    <button class="btn btn-ghost btn-sm" onclick="CX.toast('已添加一项成果要求')">+ 添加要求</button>
+    <button class="btn btn-ghost btn-sm" onclick="CX.toast('已套用「视觉设计类」成果要求模板')">套用模板</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>05 确认与协作</h3><span class="more">发布前需业务负责人确认能力标准</span></div>
+  <table class="tb">
+    <tr><th style="width:300px">人员与角色</th><th style="width:110px">状态</th><th>说明</th><th style="width:130px">操作</th></tr>
+    <tr>
+      <td class="who-cell"><span class="ava ava-s ava-1">韩</span><b>韩女士</b> <span class="rl">· HR 招聘负责人</span></td>
+      <td><span class="tag tag-green">已填写</span></td>
+      <td>已完成基础信息与部门业务说明，能力标准草稿 5 项</td>
+      <td class="ops"><a onclick="CX.toast('查看填写记录：2026-11-26 19:40')">查看记录</a></td>
+    </tr>
+    <tr>
+      <td class="who-cell"><span class="ava ava-s ava-4">李</span><b>李一明</b> <span class="rl">· 设计中心总监</span></td>
+      <td><span class="tag tag-amber">待确认</span></td>
+      <td>需确认「动态视觉表达」是否作为重要能力，以及必需材料范围</td>
+      <td class="ops"><a onclick="CX.toast('确认请求已发送至 李一明，站内信 + 邮件')">发送确认请求</a></td>
+    </tr>
+    <tr>
+      <td class="who-cell"><span class="ava ava-s ava-2">陈</span><b>陈建宏</b> <span class="rl">· 资深设计专家</span></td>
+      <td><span class="tag tag-gray">待分配</span></td>
+      <td>岗位发布后由业务负责人指定，用于专业能力评审与面试追问</td>
+      <td class="ops"><a onclick="CX.toast('请在岗位发布后分配专业面试官')">分配</a></td>
+    </tr>
+  </table>
+  <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+    <button class="btn btn-pri" onclick="CX.toast('确认请求已发送至 李一明（设计中心总监）')">发送确认请求</button>
+    <button class="btn btn-ghost" onclick="CX.toast('草稿已保存 · 2026-11-26 20:12')">保存草稿</button>
+    <span style="font-size:13px;color:var(--gray-l)">业务负责人确认后，能力标准将同步到候选人提交页与评审工作台</span>
+  </div>
+</div>
+
+<div class="drawer" id="aiDrawer">
+  <div class="hd"><h3>AI 岗位能力归纳</h3><span class="tag tag-amber">建议待确认</span><span class="x" onclick="CX.closeDrawer('aiDrawer')">✕</span></div>
+  <div class="bd">
+    <div style="font-size:13px;color:var(--gray);margin-bottom:12px">根据部门业务说明，整理出以下岗位能力建议：</div>
+    <div class="sug">
+      <div class="sh"><b>品牌视觉设计能力</b><span class="tag tag-amber">核心</span></div>
+      <p>业务说明提到"品牌视觉升级"与"品牌视觉延展"，建议要求候选人能独立完成品牌主视觉与延展设计，并保持与品牌调性一致。</p>
+      <div class="sf"><button class="btn btn-pri btn-sm" onclick="stdAdd(this)">添加</button><button class="btn btn-ghost btn-sm" onclick="CX.toast('已复制为草稿，可修改后再添加')">修改</button></div>
+    </div>
+    <div class="sug">
+      <div class="sh"><b>项目落地能力</b><span class="tag tag-info">重要</span></div>
+      <p>业务说明包含"宣传物料设计"与"线下活动视觉落地"，建议要求候选人能推进物料从设计到制作上线，并处理现场落地问题。</p>
+      <div class="sf"><button class="btn btn-pri btn-sm" onclick="stdAdd(this)">添加</button><button class="btn btn-ghost btn-sm" onclick="CX.toast('已复制为草稿，可修改后再添加')">修改</button></div>
+    </div>
+    <div class="sug">
+      <div class="sh"><b>跨部门协作能力</b><span class="tag tag-gray">一般</span></div>
+      <p>营销活动视觉需与市场、产品对接，建议通过行为面试了解候选人在需求冲突时的推进方式。</p>
+      <div class="sf"><button class="btn btn-pri btn-sm" onclick="stdAdd(this)">添加</button><button class="btn btn-ghost btn-sm" onclick="CX.toast('已复制为草稿，可修改后再添加')">修改</button></div>
+    </div>
+    <div style="font-size:13px;color:var(--gray-l);background:var(--line-2);border-radius:8px;padding:12px 14px;line-height:1.7">
+      依据：部门业务说明（128 字）· 岗位名称 · 近 6 个月同类岗位评审记录。<br>
+      AI 建议不会自动覆盖已有能力项，添加后仍需业务负责人确认。
+    </div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-pri" onclick="stdAddAll()">全部添加</button>
+    <button class="btn btn-ghost" onclick="CX.toast('正在重新归纳，预计 15 秒')">重新生成</button>
+  </div>
+</div>
+
+</div></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 第二十四轮 · 持久化补齐（不改 DOM 结构与样式） =====
+   02 部门业务说明 textarea + 04 必需/可选材料勾选 → FLOW.setState 页面命名空间，输入即防抖存、加载即回填 */
+(function wireStd(){
+  var ta = document.querySelector('.field textarea');
+  var cbs = Array.prototype.slice.call(document.querySelectorAll('.req-list input[type=checkbox]'));
+  var t0 = null;
+  function save(){
+    var d = { biz: ta ? ta.value : '', mats: cbs.map(function (c) { return c.checked ? 1 : 0; }) };
+    FLOW.setState('stdDraft', d);
+  }
+  if (ta) ta.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(save, 400); });
+  cbs.forEach(function (c) { c.addEventListener('change', save); });
+  var d = FLOW.getState('stdDraft', null);
+  if (d && typeof d === 'object') {
+    if (ta && typeof d.biz === 'string' && document.activeElement !== ta) ta.value = d.biz;
+    if (Array.isArray(d.mats)) cbs.forEach(function (c, i) { if (d.mats[i] !== undefined) c.checked = !!d.mats[i]; });
+  }
+})();
+
+/* ===== AI 抽屉「添加 / 全部添加」真实交互（替换死 toast，不改 DOM 结构/样式） =====
+   添加 → 克隆 03 表现有维度行 markup 追加一条能力维度 + 该建议卡置灰标「已添加」并禁用按钮
+   全部添加 → 逐条执行；同名维度提示重复、不重复添加
+   持久口径：store('stdDims:'+岗位) 为镜像、oplog 重放为权威（replayVal 跳过 undone）；加载回填 + cx-undo 移除对应行 */
+var STD_POST = (function () { var s = document.querySelector('.page-h .sub'); return s ? s.textContent.split('·')[0].trim() : '高级视觉设计师'; })();
+function stdKey() { return 'stdDims:' + STD_POST; }
+function replayVal(key, dflt) { var arr = FLOW.logList(), v = dflt; for (var i = arr.length - 1; i >= 0; i--) { var e = arr[i]; if (e && e.undoKey === key && !e.undone) v = e.next; } return v; }
+function stdTime() { var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function stdTable() {
+  var h = Array.prototype.filter.call(document.querySelectorAll('.card-h h3'), function (x) { return x.textContent.trim() === '03 岗位能力标准'; })[0];
+  return h ? h.closest('.card').querySelector('table.tb') : null;
+}
+function stdDataRows() { var tb = stdTable(); return tb ? Array.prototype.slice.call(tb.querySelectorAll('tr')).slice(1) : []; }
+function stdRowExists(name) { return stdDataRows().some(function (r) { var c = r.querySelector('td'); return c && c.textContent.trim() === name; }); }
+function stdCardByName(name) {
+  return Array.prototype.filter.call(document.querySelectorAll('#aiDrawer .sug'), function (c) { var b = c.querySelector('.sh b'); return b && b.textContent.trim() === name; })[0] || null;
+}
+function stdCloneRow(name, req, level, levelCls) {
+  var tb = stdTable(); if (!tb) return null;
+  var tpl = tb.querySelector('tr:nth-child(2)'); if (!tpl) return null;
+  var row = tpl.cloneNode(true);
+  var td = row.querySelectorAll('td');
+  if (td[0]) td[0].textContent = name;
+  if (td[1]) td[1].textContent = req;
+  if (td[2]) { var tg = td[2].querySelector('.tag'); if (tg) { tg.className = 'tag ' + levelCls; tg.textContent = level; } }
+  if (td[3]) td[3].textContent = '作品集证据 + 面试追问';
+  tb.appendChild(row);
+  return row;
+}
+function stdMarkAdded(card) {
+  card.classList.add('added');
+  var sh = card.querySelector('.sh');
+  if (sh && !sh.querySelector('[data-added]')) { var tg = document.createElement('span'); tg.className = 'tag tag-green'; tg.setAttribute('data-added', '1'); tg.textContent = '已添加'; sh.appendChild(tg); }
+  card.style.opacity = '.62'; card.style.background = 'var(--line-2)';
+  card.querySelectorAll('.sf .btn').forEach(function (b) { b.disabled = true; });
+}
+function stdUnmarkAdded(card) {
+  if (!card) return;
+  card.classList.remove('added');
+  var tg = card.querySelector('[data-added]'); if (tg) tg.remove();
+  card.style.opacity = ''; card.style.background = '';
+  card.querySelectorAll('.sf .btn').forEach(function (b) { b.disabled = false; });
+}
+function stdAddCard(card, quiet) {
+  if (!card) return { added: false };
+  var b = card.querySelector('.sh b'); if (!b) return { added: false };
+  var name = b.textContent.trim();
+  if (card.classList.contains('added')) { if (!quiet) CX.toast('该 AI 建议已添加到能力标准'); return { added: false, already: true }; }
+  if (stdRowExists(name)) { if (!quiet) CX.toast('已存在同名维度「' + name + '」，未重复添加'); return { added: false, dup: true }; }
+  var lvlTag = card.querySelector('.sh .tag');
+  var level = lvlTag ? lvlTag.textContent.trim() : '一般';
+  var levelCls = lvlTag ? ((lvlTag.className.match(/tag-[a-z]+/) || ['tag-gray'])[0]) : 'tag-gray';
+  var p = card.querySelector('p'); var req = p ? p.textContent.trim() : '';
+  var id = 'd' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+  var row = stdCloneRow(name, req, level, levelCls); if (!row) return { added: false };
+  row.setAttribute('data-dim', id);
+  var arr = FLOW.store.get(stdKey(), []); if (!Array.isArray(arr)) arr = [];
+  arr.push({ id: id, name: name, req: req, level: level, levelCls: levelCls, t: stdTime() });
+  FLOW.store.set(stdKey(), arr.slice(0, 40));
+  FLOW.logAdd({ action: '添加能力维度', target: name, detail: '能力标准共创 · 岗位「' + STD_POST + '」· 来自 AI 建议 · 重要度「' + level + '」· 待业务确认', undoable: true, undoKey: 'stdDim:' + id, next: { id: id, name: name } });
+  stdMarkAdded(card);
+  return { added: true, name: name };
+}
+function stdAdd(btn) { stdAddCard(btn.closest('.sug'), false); }
+function stdAddAll() {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#aiDrawer .sug'));
+  var added = 0, dup = 0;
+  cards.forEach(function (c) { var r = stdAddCard(c, true); if (r.added) added++; else if (r.dup) dup++; });
+  CX.closeDrawer('aiDrawer');
+  if (added) CX.toast('已添加 ' + added + ' 条 AI 建议到能力标准' + (dup ? ' · ' + dup + ' 条同名跳过' : '') + '，仍需业务负责人确认');
+  else CX.toast(dup ? 'AI 建议与现有维度同名，未新增' : 'AI 建议均已添加，未新增');
+}
+function stdRestore() {
+  var arr = FLOW.store.get(stdKey(), []); if (!Array.isArray(arr)) return;
+  arr.forEach(function (d) {
+    if (!d || !d.id) return;
+    if (!replayVal('stdDim:' + d.id, null)) return;   /* 已撤回 → 跳过，不复活 */
+    if (!document.querySelector('[data-dim="' + d.id + '"]')) { var row = stdCloneRow(d.name, d.req, d.level, d.levelCls); if (row) row.setAttribute('data-dim', d.id); }
+    var card = stdCardByName(d.name); if (card) stdMarkAdded(card);
+  });
+}
+stdRestore();
+window.addEventListener('cx-undo', function (e) {
+  var d = e && e.detail; if (!d || !d.undoKey || d.undoKey.indexOf('stdDim:') !== 0) return;
+  var id = d.undoKey.slice(7);
+  var row = document.querySelector('[data-dim="' + id + '"]'); if (row && row.parentNode) row.parentNode.removeChild(row);
+  stdUnmarkAdded(stdCardByName(d.next && d.next.name));
+});
+
+/* ===== 板块「操作历史」（FLOW.histDrawer('岗位需求')）的撤销接线 =====
+   flow.js 的 histUndo 只标 hist:岗位需求 的 undone，不碰系统操作记录；这里把同一条动作在 oplog 里也标为已撤回，
+   再转投页面既有的 cx-undo 通道——页内状态即时回滚，刷新后按重放回填也不会复活。 */
+window.addEventListener('cx-hundo', function (ev) {
+  var d = ev && ev.detail; if (!d || d.mod !== '岗位需求' || !d.entry) return;
+  var k = d.entry, list = FLOW.logList();
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i];
+    if (!x.undone && x.action === k.action && (x.target || '') === (k.target || '')) { FLOW.logUndo(i); break; }
+  }
+  try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: k })); } catch (e) { }
+});
+</script>
+</body>
+</html>

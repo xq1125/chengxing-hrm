@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>账号与设置 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 页面内补充样式 ===== */
+.acct-top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.ava-lg{width:64px;height:64px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700;flex:none;background:var(--ink)}
+.kv{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:13.5px;align-items:center}
+.kv:last-of-type{border-bottom:0}
+.kv .k{width:84px;color:var(--gray-l);flex:none;font-size:12.5px}
+.kv .v{color:var(--deep)}
+input[type=file]{width:100%;border:1.5px dashed var(--line);border-radius:var(--r-md);padding:11px 12px;background:var(--white);font-size:13px;color:var(--gray);font-family:var(--font)}
+input[type=file]:hover{border-color:var(--ink)}
+input[type=file]::file-selector-button{height:28px;border:1px solid var(--line);border-radius:6px;background:var(--line-2);color:var(--deep);font-size:12.5px;font-family:var(--font);margin-right:12px;cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:var(--ink)}
+.rangewrap{display:flex;align-items:center;gap:12px}
+.rangewrap input[type=range]{flex:1;accent-color:var(--amber-deep);height:36px;border:0;padding:0}
+.bgprev{display:flex;align-items:center;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;margin-bottom:16px}
+.bgprev img{width:120px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;flex:none}
+.noterow{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:var(--r-md);padding:13px 16px;margin-bottom:10px;background:var(--white)}
+.noterow .nt{flex:1}
+.noterow .nt b{font-size:13.5px;color:var(--deep);display:block}
+.noterow .nt span{font-size:12px;color:var(--gray-l)}
+.noterow .check input{width:16px;height:16px}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="settings">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+
+<div class="page-h">
+  <h1>账号与设置</h1>
+  <span class="tag tag-info">HR 负责人</span>
+  <div class="sub">承星科技有限公司 · 品牌设计中心</div>
+</div>
+
+<div class="grid g-12">
+  <!-- ===== 左列 · 账号信息 ===== -->
+  <div>
+    <div class="card">
+      <div class="card-h"><h3>账号信息</h3><span class="more">仅本人可见</span></div>
+      <div class="acct-top">
+        <div class="ava ava-lg">韩</div>
+        <div><b style="font-size:17px;color:var(--deep)">韩女士</b>
+          <div style="font-size:12.5px;color:var(--gray-l);margin-top:2px">承星 HRM · 招聘管理员</div></div>
+      </div>
+      <div class="kv"><span class="k">邮箱</span><span class="v">han.yushi@chengxing.com</span></div>
+      <div class="kv"><span class="k">角色</span><span class="v">HR 负责人 <span class="tag tag-amber">可终止流程</span></span></div>
+      <div class="kv"><span class="k">所属</span><span class="v">承星科技有限公司 · 品牌设计中心</span></div>
+      <div class="kv"><span class="k">最近登录</span><span class="v">2026-11-26 09:12 · Windows · 本机</span></div>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn btn-pri btn-sm" onclick="editProfile()">编辑资料</button>
+        <button class="btn btn-ghost btn-sm" onclick="CX.toast('密码重置邮件已发送至 han.yushi@chengxing.com')">重置密码</button>
+      </div>
+    </div>
+
+    <!-- ===== 组织信息：企业名称 / 日期文案 / 署名 / 头像字 → FLOW.store('org')，保存后顶栏即时生效 ===== -->
+    <div class="card" id="orgCard">
+      <div class="card-h"><h3>组织信息</h3><span class="more">顶栏公司名 / 日期 / 署名 · 保存后全站即时生效</span></div>
+      <div class="field"><label>企业名称</label><input class="in" id="orgCompany" placeholder="例：承星科技有限公司"></div>
+      <div class="field"><label>当前日期文案（顶栏公司名下方）</label><input class="in" id="orgToday" placeholder="例：2026年12月1日"></div>
+      <div class="field"><label>我的署名（顶栏姓名 · 留空按当前身份显示）</label><input class="in" id="orgMe" placeholder="例：韩女士"></div>
+      <div class="field"><label>我的头像字（1 个字 · 留空取署名首字）</label><input class="in" id="orgMeChar" maxlength="2" placeholder="例：韩"></div>
+      <button class="btn btn-pri btn-sm" onclick="saveOrg()">保存组织信息</button>
+    </div>
+
+    <!-- ===== 头像与标识：6 组配色（.ava-1..5 + 品牌黄），选中持久化并即时应用到顶栏头像 ===== -->
+    <div class="card" id="avaCard">
+      <div class="card-h"><h3>头像与标识</h3><span class="more">6 组配色 · 选中即时应用到顶栏</span></div>
+      <div style="font-size:12.5px;color:var(--gray-l);margin-bottom:14px">沿用全站头像色板（浅黄 / 浅灰 / 米灰 / 品牌黄 / 灰绿）；头像字在上方「组织信息」中设置。</div>
+      <div id="avaPick" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"></div>
+    </div>
+
+    <!-- ===== 我的备注：团队约定 / 评审口径，自由文本，保存持久 + 加载回填 + 可清空 ===== -->
+    <div class="card" id="noteCard">
+      <div class="card-h"><h3>我的备注</h3><span class="more">团队约定 · 评审口径 · 仅本机保存</span></div>
+      <div class="field"><textarea id="orgNote" placeholder="例：品牌视觉岗评审口径——先看落地证据再看奖项；内容运营 HC 复核通过前不恢复智聘…"></textarea></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-pri btn-sm" onclick="saveNote()">保存备注</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearNote()">清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 右列 · 主题背景 / 通知设置 ===== -->
+  <div>
+    <div class="card" id="theme">
+      <div class="card-h"><h3>主题背景</h3><span class="more">仅影响本人视觉体验</span></div>
+      <div style="font-size:12.5px;color:var(--gray-l);margin-bottom:16px">上传一张图片作为全站背景，自动降低透明度，不影响操作。</div>
+
+      <div class="bgprev" id="bgPrev" style="display:none">
+        <img id="bgPrevImg" alt="当前背景预览">
+        <div style="font-size:12.5px;color:var(--gray)">当前已设置背景<div style="color:var(--gray-l);margin-top:2px">透明度 <b id="prevO" style="color:var(--amber-deep)">0.08</b> · 保存于本机浏览器</div></div>
+      </div>
+
+      <div class="field">
+        <label>选择背景图片（JPG / PNG，建议横向大图）</label>
+        <input type="file" id="bgFile" accept="image/*">
+      </div>
+      <div class="field">
+        <label>背景透明度（0 ~ 0.2，默认 0.08）</label>
+        <div class="rangewrap">
+          <input type="range" id="bgO" min="0" max="0.2" step="0.01" value="0.08">
+          <b id="bgOv" style="font-size:13px;color:var(--amber-deep);width:40px;text-align:right;flex:none">0.08</b>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="clearBg()">清除背景</button>
+        <span style="font-size:12px;color:var(--gray-l)">背景与透明度保存在本机（localStorage），全站页面自动生效。</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>通知设置</h3><span class="more">4 类提醒 · 可随时开关</span></div>
+      <div class="noterow">
+        <div class="nt"><b>评审提醒</b><span>有新的评审任务分配给我时提醒</span></div>
+        <label class="check"><input type="checkbox" checked onchange="CX.toast(this.checked?'已开启：评审提醒':'已关闭：评审提醒')">开启</label>
+      </div>
+      <div class="noterow">
+        <div class="nt"><b>解析完成</b><span>候选人成果材料 AI 解析完成时提醒</span></div>
+        <label class="check"><input type="checkbox" checked onchange="CX.toast(this.checked?'已开启：解析完成提醒':'已关闭：解析完成提醒')">开启</label>
+      </div>
+      <div class="noterow">
+        <div class="nt"><b>候选人回复</b><span>候选人补充材料或回复待核实事项时提醒</span></div>
+        <label class="check"><input type="checkbox" checked onchange="CX.toast(this.checked?'已开启：候选人回复提醒':'已关闭：候选人回复提醒')">开启</label>
+      </div>
+      <div class="noterow" style="margin-bottom:0">
+        <div class="nt"><b>每日摘要</b><span>每天 09:00 汇总待办评审与流程动态</span></div>
+        <label class="check"><input type="checkbox" onchange="CX.toast(this.checked?'已开启：每日摘要（每天 09:00 推送）':'已关闭：每日摘要')">开启</label>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end">
+      <a class="btn btn-danger" href="login.html" onclick="CX.toast('正在退出登录…')">退出登录</a>
+    </div>
+  </div>
+</div>
+
+</div></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 编辑资料：四字段预填 → 保存后页面文本真实更新 + 本机持久 ===== */
+var RE_MAIL = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/, RE_TEL = /^1[3-9]\d{9}$/;
+function kvRow(k){
+  var hit = null;
+  document.querySelectorAll('.kv').forEach(function(r){ if (r.querySelector('.k').textContent.trim() === k) hit = r; });
+  return hit;
+}
+function kvVal(k){ var r = kvRow(k); return r ? r.querySelector('.v').textContent.trim() : ''; }
+function kvSet(k, text){ var r = kvRow(k); if (r) r.querySelector('.v').textContent = text; }
+function profile(){
+  return {
+    name: (document.querySelector('.acct-top b') || {}).textContent || '',
+    mail: kvVal('邮箱'),
+    dept: kvVal('所属'),
+    tel:  kvVal('手机') || FLOW.store.get('profile', {}).tel || ''
+  };
+}
+function applyProfile(p){
+  var nm = document.querySelector('.acct-top b');
+  if (nm) nm.textContent = p.name;
+  var av = document.querySelector('.ava-lg');
+  if (av) av.textContent = p.name.charAt(0);
+  kvSet('邮箱', p.mail);
+  kvSet('所属', p.dept);
+  var sub = document.querySelector('.page-h .sub');
+  if (sub) sub.textContent = p.dept;
+  if (kvRow('手机')) kvSet('手机', p.tel);
+  else {
+    var row = document.createElement('div');
+    row.className = 'kv';
+    row.innerHTML = '<span class="k">手机</span><span class="v"></span>';
+    kvRow('最近登录').parentNode.insertBefore(row, kvRow('最近登录'));
+    row.querySelector('.v').textContent = p.tel;
+  }
+  var who = document.getElementById('cxWho');
+  if (who) who.textContent = p.name + ' · ' + (who.textContent.split(' · ')[1] || 'HR 负责人');
+}
+function editProfile(){
+  var p = profile();
+  FLOW.modal({
+    title:'编辑资料', width:520,
+    intro:'修改后立即生效于本页与顶栏账号信息，保存在本机浏览器（localStorage）；真实系统提交后由 HRBP 复核。',
+    fields:[
+      { key:'name', label:'姓名', req:true, value:p.name },
+      { key:'mail', label:'邮箱', req:true, value:p.mail },
+      { key:'dept', label:'部门', req:true, value:p.dept, hint:'格式：公司 · 中心 / 部门' },
+      { key:'tel',  label:'手机', value:p.tel, ph:'11 位手机号，用于评审催办短信' }
+    ],
+    validate: function (v) {
+      if (!v.name) return '请填写姓名';
+      if (!RE_MAIL.test(v.mail)) return '邮箱格式不正确，例如 name@chengxing.com';
+      if (!v.dept) return '请填写部门';
+      if (v.tel && !RE_TEL.test(v.tel)) return '手机号需为 11 位有效号码';
+      return '';
+    },
+    okText:'保存',
+    onOk: function (v) {
+      applyProfile(v);
+      FLOW.store.set('profile', Object.assign({ role: localStorage.getItem('cx-role') || 'hr' }, v));
+      FLOW.note('profileEdit', { name:v.name, mail:v.mail, dept:v.dept, tel:v.tel });
+      CX.toast('资料已保存 · 本机全站生效');
+    }
+  });
+}
+(function(){
+  var s = FLOW.store.get('profile', null);
+  if (s && s.name && s.role === (localStorage.getItem('cx-role') || 'hr')) applyProfile(s);
+})();
+
+/* ===== 系统内容可编辑：组织信息 / 头像标识 / 我的备注（FLOW.store('org') 持久 + 顶栏即时刷新 + 操作留痕） ===== */
+var ORG_DEF = { company:'承星科技有限公司', today:'2026年12月1日', me:'', meChar:'', ava:'amber' };
+var AVA_OPTS = [
+  { k:'amber', t:'品牌黄 · 默认', cls:'ava-4' },
+  { k:'ava-1', t:'浅黄', cls:'ava-1' },
+  { k:'ava-2', t:'浅灰', cls:'ava-2' },
+  { k:'ava-3', t:'米灰', cls:'ava-3' },
+  { k:'ava-4', t:'品牌黄', cls:'ava-4' },
+  { k:'ava-5', t:'灰绿', cls:'ava-5' }
+];
+var AVA_CSS = {
+  amber:{ bg:'#EAB423', fg:'#1A1A1A' },
+  'ava-1':{ bg:'#FBF4DE', fg:'#8C7A3F' },
+  'ava-2':{ bg:'#E9E9EA', fg:'#5F5F5F' },
+  'ava-3':{ bg:'#F0F0F0', fg:'#6E6E6E' },
+  'ava-4':{ bg:'#EAB423', fg:'#1A1A1A' },
+  'ava-5':{ bg:'#E4E9E5', fg:'#3E7A4E' }
+};
+function orgGet(){ return Object.assign({}, ORG_DEF, FLOW.store.get('org', {})); }
+function avaLabel(k){ var t = k; AVA_OPTS.forEach(function(a){ if (a.k === k) t = a.t; }); return t; }
+function orgTop(o){   /* 即时刷新顶栏：公司名 / 日期 / 署名 / 头像字与配色（shell.js 已读 cx-flow.org，刷新后天然一致） */
+  var co = document.querySelector('.top .co');
+  if (co) {
+    if (co.firstChild && co.firstChild.nodeType === 3) co.firstChild.nodeValue = o.company;
+    else co.insertBefore(document.createTextNode(o.company), co.firstChild);
+    var sm = co.querySelector('small'); if (sm) sm.textContent = o.today;
+  }
+  var av = document.getElementById('cxAvatar');
+  if (av) {
+    var ch = (o.meChar || o.me || '').charAt(0);
+    if (ch) av.textContent = ch;
+    if (o.ava === 'amber') { av.style.background = ''; av.style.color = ''; }
+    else { var p = AVA_CSS[o.ava] || AVA_CSS.amber; av.style.background = p.bg; av.style.color = p.fg; }
+  }
+  var who = document.getElementById('cxWho');
+  if (who && o.me) who.textContent = o.me + ' · ' + (who.textContent.split(' · ')[1] || 'HR 负责人');
+}
+function saveOrg(){
+  var company = (document.getElementById('orgCompany').value || '').trim();
+  var today = (document.getElementById('orgToday').value || '').trim();
+  var me = (document.getElementById('orgMe').value || '').trim();
+  var meChar = (document.getElementById('orgMeChar').value || '').trim().slice(0, 2);
+  if (!company) { CX.toast('企业名称不能为空 · 顶栏公司名以它为准'); return; }
+  var o = Object.assign(orgGet(), { company:company, today:today || ORG_DEF.today, me:me, meChar:meChar });
+  FLOW.store.set('org', o);
+  orgTop(o);
+  renderAvaPick();
+  FLOW.logAdd({ action:'修改系统配置', target:'组织信息',
+    detail:'企业「' + o.company + '」· 日期「' + o.today + '」· 署名「' + (o.me || '按身份') + '」· 头像字「' + ((o.meChar || o.me || '韩').charAt(0)) + '」',
+    undoable:false });
+  CX.toast('组织信息已保存 · 顶栏即时生效，全站刷新后保持');
+}
+function renderAvaPick(){
+  var box = document.getElementById('avaPick'); if (!box) return;
+  var o = orgGet();
+  var ch = FLOW.esc((o.meChar || o.me || '韩').charAt(0));
+  box.innerHTML = AVA_OPTS.map(function(a){
+    var sel = (o.ava || 'amber') === a.k;
+    return '<span class="ava ' + a.cls + '" data-ava="' + a.k + '" title="' + a.t + '" style="width:40px;height:40px;font-size:16px;cursor:pointer;border:1px solid var(--line)' + (sel ? ';box-shadow:0 0 0 2px var(--ink)' : '') + '">' + ch + '</span>';
+  }).join('');
+  box.querySelectorAll('[data-ava]').forEach(function(el){ el.onclick = function(){ pickAva(el.dataset.ava); }; });
+}
+function pickAva(k){
+  var o = orgGet();
+  if ((o.ava || 'amber') === k) { CX.toast('当前已是「' + avaLabel(k) + '」'); return; }
+  o.ava = k;
+  FLOW.store.set('org', o);
+  orgTop(o); renderAvaPick();
+  FLOW.logAdd({ action:'修改系统配置', target:'顶栏头像', detail:'配色切换为「' + avaLabel(k) + '」· 全站生效', undoable:false });
+  CX.toast('顶栏头像已切换为「' + avaLabel(k) + '」· 即时生效，刷新后保持');
+}
+function saveNote(){
+  var v = (document.getElementById('orgNote').value || '').trim();
+  FLOW.store.set('orgNote', v);
+  FLOW.logAdd({ action:'修改系统配置', target:'我的备注',
+    detail: v ? '备注已保存 · ' + v.slice(0, 24) + (v.length > 24 ? '…' : '') : '备注已保存（空）',
+    undoable:false });
+  CX.toast('备注已保存 · 仅本机可见，刷新后仍在');
+}
+function clearNote(){
+  FLOW.modal({ title:'清空我的备注', danger:true, okText:'确认清空',
+    intro:'清空后本机保存的团队约定与评审口径备注将被移除，此操作不可撤回。',
+    onOk: function(){
+      FLOW.store.set('orgNote', '');
+      document.getElementById('orgNote').value = '';
+      FLOW.logAdd({ action:'修改系统配置', target:'我的备注', detail:'备注已清空', undoable:false });
+      CX.toast('备注已清空');
+    } });
+}
+(function initOrg(){   /* 加载回填：四字段 + 备注 + 头像选中态，并把已存配置即时应用到顶栏 */
+  var o = orgGet();
+  document.getElementById('orgCompany').value = o.company;
+  document.getElementById('orgToday').value = o.today;
+  document.getElementById('orgMe').value = o.me;
+  document.getElementById('orgMeChar').value = o.meChar || '';
+  document.getElementById('orgNote').value = FLOW.store.get('orgNote', '');
+  orgTop(o);
+  renderAvaPick();
+})();
+
+/* ===== 面包屑（shell.js PAGES 未含 settings，页内补写） ===== */
+var cb = document.querySelector('.crumb');
+if (cb) cb.innerHTML = '<a href="workbench.html" class="cbk" title="返回上一页">‹ 返回</a>个人设置<i>›</i><b>账号与设置</b>';
+
+/* ===== 主题背景：上传 / 透明度 / 清除（localStorage 持久化） ===== */
+var bgEl = document.getElementById('cxThemeBg');
+
+function applyBg() {
+  var saved = localStorage.getItem('cx-bg');
+  var o = localStorage.getItem('cx-bg-o') || '0.08';
+  var sl = document.getElementById('bgO');
+  sl.value = o;
+  document.getElementById('bgOv').textContent = o;
+  if (saved) {
+    bgEl.style.backgroundImage = 'url(' + saved + ')';
+    bgEl.style.opacity = o;
+    document.getElementById('bgPrevImg').src = saved;
+    document.getElementById('prevO').textContent = o;
+    document.getElementById('bgPrev').style.display = '';
+  } else {
+    bgEl.style.backgroundImage = 'none';
+    bgEl.style.opacity = '0';
+    document.getElementById('bgPrev').style.display = 'none';
+    document.getElementById('bgPrevImg').removeAttribute('src');
+  }
+}
+
+document.getElementById('bgFile').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { CX.toast('请选择图片文件（JPG / PNG）'); this.value = ''; return; }
+  var r = new FileReader();
+  r.onload = function () {
+    try {
+      localStorage.setItem('cx-bg', r.result);
+    } catch (e) {
+      CX.toast('图片过大，本机存储失败，请换一张较小的图片');
+      return;
+    }
+    applyBg();
+    CX.toast('背景已更新 · 已应用到全站');
+  };
+  r.readAsDataURL(f);
+});
+
+document.getElementById('bgO').addEventListener('input', function () {
+  var v = this.value;
+  localStorage.setItem('cx-bg-o', v);
+  bgEl.style.opacity = v;
+  document.getElementById('bgOv').textContent = v;
+  document.getElementById('prevO').textContent = v;
+});
+
+function clearBg() {
+  localStorage.removeItem('cx-bg');
+  localStorage.removeItem('cx-bg-o');
+  var fi = document.getElementById('bgFile');
+  fi.value = '';
+  applyBg();
+  CX.toast('背景已清除 · 恢复默认底色');
+}
+
+applyBg();
+
+/* ===== 第二十四轮 · 持久化补齐（不改 DOM 结构与样式） =====
+   ① 通知开关 4 项 → FLOW.store('notify')，加载回填；
+   ② 组织信息四输入 + 我的备注 → 输入即防抖存草稿（FLOW.setState），加载回填不抢光标，保存成功后清草稿 */
+(function wireNotify(){
+  var cbs = Array.prototype.slice.call(document.querySelectorAll('.noterow input[type=checkbox]'));
+  if (!cbs.length) return;
+  var saved = FLOW.store.get('notify', null);
+  if (Array.isArray(saved)) cbs.forEach(function (c, i) { if (saved[i] !== undefined) c.checked = !!saved[i]; });
+  cbs.forEach(function (c) {
+    c.addEventListener('change', function () {
+      FLOW.store.set('notify', cbs.map(function (x) { return x.checked ? 1 : 0; }));
+    });
+  });
+})();
+(function wireOrgDraft(){
+  var ids = ['orgCompany', 'orgToday', 'orgMe', 'orgMeChar', 'orgNote'];
+  var t0 = null;
+  function save() {
+    var d = {};
+    ids.forEach(function (id) { var el = document.getElementById(id); if (el) d[id] = el.value; });
+    FLOW.setState('orgDraft', d);
+  }
+  ids.forEach(function (id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(save, 400); });
+  });
+  var d = FLOW.getState('orgDraft', null);
+  if (d && typeof d === 'object') ids.forEach(function (id) {
+    var el = document.getElementById(id);
+    /* 仅回填非空草稿：保存成功后草稿已置空，此时保留 initOrg 已回填的正式值 */
+    if (el && d[id] && document.activeElement !== el) el.value = d[id];
+  });
+})();
+var _saveOrgS0 = saveOrg, _saveNoteS0 = saveNote;
+saveOrg = function () {
+  _saveOrgS0();
+  if ((document.getElementById('orgCompany').value || '').trim()) {   /* 保存成功才清组织字段草稿，备注草稿保留 */
+    var d = FLOW.getState('orgDraft', null) || {};
+    ['orgCompany', 'orgToday', 'orgMe', 'orgMeChar'].forEach(function (id) { d[id] = ''; });
+    FLOW.setState('orgDraft', d);
+  }
+};
+saveNote = function () {
+  _saveNoteS0();
+  var d = FLOW.getState('orgDraft', null) || {};
+  d.orgNote = '';
+  FLOW.setState('orgDraft', d);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>成果材料提交 · 候选人端 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 页面内补充：新亮金变量 + 四步真实流程（容器 1000 / 字号提一档 / 卡片新基准） ===== */
+:root{--gold:#EAB423;--gold-bg:#FBF4DE;--gold-deep:#EAB423;--gold-line:#F0DC9E}
+/* 容器与卡片：max-width 1000、无描边纯投影圆角 14、卡内距 28/32 */
+.cand-wrap{max-width:1000px;margin:32px auto 64px;padding:0 28px}
+.cand-card{background:var(--white);border:none;border-radius:14px;box-shadow:0 1px 3px rgba(26,26,26,.06),0 8px 24px rgba(26,26,26,.06);padding:28px 32px}
+.cand-card .card-h{margin-bottom:18px}
+.cand-card .card-h h3{font-size:18px}
+.cand-card .card-h .more{font-size:13.5px}
+.cand-note{font-size:14px;color:var(--gray-l);margin-bottom:22px;line-height:1.75}
+.field-note{font-size:13.5px;color:var(--gray-l);margin-top:8px;line-height:1.7}
+/* 表单基准：label 15 / 输入 16 高 44 / 按钮 44 高 */
+.field{margin-bottom:20px}
+.field label{font-size:15px;color:var(--gray);margin-bottom:10px}
+.field .in,.field select{height:44px;font-size:16px;border-radius:9px;padding:0 14px}
+.field textarea{font-size:16px;padding:14px;min-height:112px;border-radius:9px}
+.btn{height:44px;padding:0 22px;font-size:15.5px;border-radius:9px}
+.radio-card{padding:14px 16px}
+.radio-card b{font-size:15px}
+.radio-card span{font-size:13.5px;margin-top:3px}
+.check{font-size:14.5px}
+.check input{width:17px;height:17px}
+/* 顶部四步：可点击导航（与卡片间距按新基准 32） */
+.steps{margin-bottom:32px}
+.step{cursor:pointer;user-select:none}
+.step .n{width:30px;height:30px;font-size:14px;transition:.18s}
+.step .t{font-size:15px;transition:.18s}
+.step .bar{margin:0 16px}
+.step.cur .n{border-color:var(--gold);background:var(--gold-bg);color:var(--gold-deep);box-shadow:0 0 0 3px rgba(234,180,35,.16)}
+.step.cur .t{color:var(--gold-deep);font-weight:700}
+.step.done .n{background:var(--ink);border-color:var(--ink);color:#fff}
+.step.done .t{color:var(--deep)}
+.step:hover .n{border-color:var(--gold-deep)}
+/* 新亮金覆盖到控件 */
+.btn-pri{background:var(--gold);border-color:var(--gold-deep)}
+.btn-pri:hover{background:#FFC93D;border-color:var(--gold-deep)}
+.btn-amber{background:var(--gold-bg);border-color:var(--gold-line);color:var(--gold-deep)}
+.tag-amber{background:var(--gold-bg);color:var(--gold-deep);border-color:var(--gold-line)}
+.radio-card.on{border-color:var(--gold-deep);background:var(--gold-bg);box-shadow:inset 0 0 0 1px var(--gold-deep)}
+.radio-card:hover{border-color:var(--gold)}
+.radio-cards.rc2{grid-template-columns:1fr 1fr}
+.pick-box{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--white);transition:.18s}
+.pick-box:hover{border-color:var(--gold)}
+.pick-box:has(input:checked){border-color:var(--gold-deep);background:var(--gold-bg);color:var(--gold-deep);font-weight:600}
+.check input{accent-color:var(--gold-deep)}
+.tl .ev.on::before{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 4px rgba(234,180,35,.18)}
+/* 面板显隐 */
+.pane{display:none}
+.pane.show{display:block;animation:drawin .34s ease-out}
+/* 步骤 2 · 项目列表：两列撑开（无边框嵌套） */
+.pj-list{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pj-list .pj-empty{grid-column:1/-1}
+.pj{background:var(--bg);border:0;border-radius:10px;padding:18px 20px;transition:.18s;display:flex;flex-direction:column}
+.pj:hover{background:#FFFDF4;box-shadow:inset 0 0 0 1px var(--gold)}
+.pj-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pj-top b{font-size:16px;color:var(--deep)}
+.pj-ops{margin-left:auto;display:flex;gap:14px}
+.pj-ops a{font-size:13.5px;color:var(--gray);cursor:pointer}
+.pj-ops a:hover{color:var(--gold-deep)}
+.pj-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pj-meta{font-size:13.5px;color:var(--gray-l);margin-top:12px;line-height:1.7}
+.pj-empty{background:var(--bg);border-radius:10px;padding:36px 16px;text-align:center;color:var(--gray-l);font-size:14.5px;line-height:1.8}
+.add-big{width:100%;margin-top:18px;border:1.5px dashed var(--line);background:var(--white);border-radius:10px;padding:24px 16px;text-align:center;cursor:pointer;color:var(--gray);font-size:15.5px;font-family:var(--font);transition:.18s}
+.add-big:hover{border-color:var(--gold);background:var(--gold-bg);color:var(--gold-deep)}
+.add-big .plus{display:block;font-size:22px;line-height:1;margin-bottom:8px}
+.add-big small{display:block;font-size:13px;color:var(--gray-l);margin-top:5px}
+.add-big:hover small{color:var(--gold-deep)}
+/* 添加项目：子步骤条 + 字段分组 */
+.substeps{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.substep{display:flex;align-items:center;gap:8px}
+.substep .sn{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:var(--white);color:var(--gray-l);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;transition:.18s}
+.substep .st{font-size:14.5px;color:var(--gray-l);white-space:nowrap}
+.substep .sbar{width:52px;height:1.5px;background:var(--line)}
+.substep.done .sn{background:var(--ink);border-color:var(--ink);color:#fff}
+.substep.done .st{color:var(--deep)}
+.substep.cur .sn{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-deep)}
+.substep.cur .st{color:var(--gold-deep);font-weight:700}
+.grp-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--deep);margin-bottom:18px}
+.grp-t::before{content:"";width:3px;height:15px;background:var(--gold);border-radius:2px}
+.grp-t span{font-weight:400;color:var(--gray-l);font-size:13px}
+.grp-t .gt-r{margin-left:auto;font-weight:400}
+.subpane{display:none}
+.subpane.show{display:block;animation:drawin .3s ease-out}
+/* 动态字段块 / 授权块：色块分组，不做卡片套卡片 */
+.dyn{background:var(--bg);border:0;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:18px 20px 2px;margin-bottom:18px}
+.dyn-tip{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--gold-deep);margin-bottom:16px;font-weight:600}
+.auth{background:var(--bg);border:0;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:18px 20px}
+.auth .auth-t{font-size:15px;color:var(--deep)}
+.upload{border:1.5px dashed var(--line);border-radius:10px;padding:24px 16px;text-align:center;color:var(--gray-l);cursor:pointer;background:var(--white);font-size:14.5px;transition:.18s}
+.upload:hover{border-color:var(--gold);background:var(--gold-bg);color:var(--gold-deep)}
+.upload .plus{display:block;font-size:22px;line-height:1;margin-bottom:8px}
+.upload .us{font-size:13px}
+.file-chip{display:inline-flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:13.5px;color:var(--deep)}
+.file-chip .x{color:var(--gray-l);cursor:pointer}
+.file-chip .x:hover{color:var(--red)}
+/* 校验错误态（复用 login 页 .err 模式） */
+.field .in.err,.field textarea.err,.field select.err{border-color:var(--red)}
+.field .in.err:focus,.field textarea.err:focus{border-color:var(--red)}
+.fmsg{display:none;font-size:13px;color:var(--red);margin-top:6px}
+.fmsg.show{display:block}
+/* 步骤 3 · 汇总 */
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.sum .r{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.sum .r .k{color:var(--gray-l);width:92px;flex:none}
+.sum .r .v{color:var(--deep);font-weight:600}
+.cf-pj{background:var(--bg);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.cf-pj .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cf-pj .h b{font-size:15.5px;color:var(--deep)}
+.cf-pj .m{font-size:13.5px;color:var(--gray-l);margin-top:10px;line-height:1.7}
+.mat-list{display:flex;flex-direction:column;gap:10px}
+.mat{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:14px 16px;font-size:14.5px;color:var(--deep)}
+.mat .sz{margin-left:auto;color:var(--gray-l);font-size:13px;white-space:nowrap}
+.auth-list{display:flex;flex-direction:column;gap:16px;margin-top:4px}
+.auth-item{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--deep);cursor:pointer}
+.auth-item input{accent-color:var(--gold-deep);width:18px;height:18px;margin-top:3px;flex:none}
+.auth-item em{font-style:normal;display:block;font-size:13.5px;color:var(--gray-l);margin-top:3px;line-height:1.7}
+/* 步骤 4 · 进度 */
+.pg-hd{display:flex;align-items:center;gap:12px;background:var(--gold-bg);border-radius:10px;padding:18px 20px;margin-bottom:24px}
+.pg-hd .st-b{font-size:16.5px;font-weight:700;color:var(--gold-deep)}
+.pg-hd .st-m{font-size:13.5px;color:var(--gray);margin-top:3px}
+.dots i{color:var(--gold-deep);font-weight:700}
+.tip-box{background:var(--bg);border-radius:10px;padding:16px 18px;font-size:13.5px;color:var(--gray);line-height:1.85}
+.tip-box b{color:var(--deep)}
+.tl .ev .h{font-size:15px}
+.tl .ev .m{font-size:13.5px}
+/* 底部导航条 */
+.pane-ft{display:flex;gap:12px;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--line-2)}
+.pane-ft .hint{font-size:13.5px;color:var(--gray-l);margin-right:auto}
+.btn.off{opacity:.45;cursor:not-allowed}
+.btn.off:hover{background:var(--gold);border-color:var(--gold-deep)}
+.btn[disabled]{cursor:not-allowed;opacity:.45}
+@media (max-width:900px){.pj-list{grid-template-columns:1fr}}
+@media (max-width:640px){.cand-wrap{padding:0 14px}.cand-card{padding:20px 18px}.sum{grid-template-columns:1fr}.pj-ops{margin-left:0;width:100%}}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body>
+
+<div class="cand-top">
+  <a href="index.html" class="logo" style="padding:0"><div class="logo-mark"></div><div><b>承星 HRM</b><span>CHENGXING · RESULT-FIRST HIRING</span></div></a>
+  <a href="#" style="margin-left:auto;font-size:14.5px;color:var(--gray)" onclick="goStep(4);return false" onmouseover="this.style.color='var(--gold-deep)'" onmouseout="this.style.color='var(--gray)'">投递进度 →</a>
+  <a href="index.html" style="font-size:14.5px;color:var(--gray);margin-left:24px" onmouseover="this.style.color='var(--ink)'" onmouseout="this.style.color='var(--gray)'">‹ 返回产品介绍</a>
+</div>
+
+<div class="cand-wrap">
+
+  <!-- 候选人 / 投递上下文 -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+    <div class="ava ava-1">张</div>
+    <div><b style="font-size:17px;color:var(--deep)">张一可</b>
+      <span style="color:var(--gray-l);font-size:14px">　应聘：高级视觉设计师 · 承星科技有限公司</span></div>
+    <span class="tag tag-amber" id="ctxTag" style="margin-left:auto">2026-11-26 · 进行中</span>
+  </div>
+
+  <!-- 主流程四步（可点击导航） -->
+  <div class="steps" id="steps">
+    <div class="step cur" id="step1" onclick="goStep(1)"><span class="n">1</span><span class="t">投递信息</span><span class="bar"></span></div>
+    <div class="step" id="step2" onclick="goStep(2)"><span class="n">2</span><span class="t">成果材料提交</span><span class="bar"></span></div>
+    <div class="step" id="step3" onclick="goStep(3)"><span class="n">3</span><span class="t">材料确认</span><span class="bar"></span></div>
+    <div class="step" id="step4" onclick="goStep(4)"><span class="n">4</span><span class="t">投递进度</span></div>
+  </div>
+
+  <!-- ============ 步骤 1 · 投递信息 ============ -->
+  <div class="cand-card pane show" id="pane1">
+    <div class="card-h"><h3>投递信息</h3><span class="more">用于建立你的候选人档案，仅招聘团队可见</span></div>
+    <div class="cand-note">带 <b style="color:var(--red)">*</b> 为必填项；信息提交后可在步骤 3 一并确认。</div>
+
+    <div class="field">
+      <label>姓名 <b>*</b></label>
+      <input class="in" id="in-name" placeholder="请输入真实姓名" oninput="clrErr('name')">
+      <div class="fmsg" id="msg-name"></div>
+    </div>
+    <div class="grid g2">
+      <div class="field">
+        <label>手机号 <b>*</b></label>
+        <input class="in" id="in-phone" placeholder="11 位手机号，用于接收补充通知" oninput="clrErr('phone')">
+        <div class="fmsg" id="msg-phone"></div>
+      </div>
+      <div class="field">
+        <label>邮箱 <b>*</b></label>
+        <input class="in" id="in-mail" placeholder="用于接收投递进度与面试安排" oninput="clrErr('mail')">
+        <div class="fmsg" id="msg-mail"></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="field">
+        <label>应聘岗位 <b>*</b></label>
+        <select id="in-job">
+          <option selected>高级视觉设计师 · 品牌设计中心</option>
+          <option>资深品牌设计师 · 品牌设计中心</option>
+          <option>新媒体运营专员 · 市场部</option>
+          <option>前端工程师 · 技术部</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>投递渠道</label>
+        <select id="in-src">
+          <option selected>企业官网候选人入口</option>
+          <option>AI 智聘邀约</option>
+          <option>员工内推</option>
+          <option>外部平台同步（BOSS直聘 / 智联 / 实习僧）</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="field">
+        <label>最早到岗时间</label>
+        <select id="in-join">
+          <option>随时可到岗</option>
+          <option selected>1 个月内</option>
+          <option>3 个月内</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>作品集 / 个人主页链接（选填）</label>
+        <input class="in" id="in-link" placeholder="如 zhangyike.behance.net">
+      </div>
+    </div>
+    <div class="field">
+      <label>一句话介绍你的核心成果（选填）</label>
+      <textarea id="in-intro" placeholder="例如：3 年品牌视觉经验，主导过 2 个消费品牌整体视觉升级并落地上线。"></textarea>
+    </div>
+
+    <div class="pane-ft">
+      <span class="hint">第 1 步 / 共 4 步 · 姓名、手机号、邮箱为必填</span>
+      <button class="btn btn-ghost off" onclick="CX.toast('已是流程第一步')">上一步</button>
+      <button class="btn btn-pri" onclick="goStep(2)">下一步：成果材料提交 →</button>
+    </div>
+  </div>
+
+  <!-- ============ 步骤 2 · 成果材料提交（项目列表） ============ -->
+  <div class="cand-card pane" id="pane2">
+    <div class="card-h"><h3>我的项目成果</h3><span class="more">已添加 <b id="pjCount" style="color:var(--gold-deep)">0</b> 个 · 至少 1 个才能进入下一步</span></div>
+    <div class="cand-note">项目成果是评审的核心依据。请按真实情况填写，AI 将自动解析材料并定位证据；已添加的项目可随时编辑或删除。</div>
+
+    <div class="pj-list" id="pjList"></div>
+
+    <button class="add-big" onclick="openAdd(0)">
+      <span class="plus">＋</span>添加项目成果
+      <small>填写基本信息 → 参与情况 → 成果与证明，三步完成一个项目</small>
+    </button>
+
+    <div class="pane-ft">
+      <span class="hint">第 2 步 / 共 4 步 · 共 <b id="matTotal" style="color:var(--deep)">0</b> 份材料</span>
+      <button class="btn btn-ghost" onclick="goStep(1)">上一步</button>
+      <button class="btn btn-pri" onclick="goStep(3)">下一步：材料确认 →</button>
+    </div>
+  </div>
+
+  <!-- ============ 步骤 2 · 添加项目（独立面板，三步子流程） ============ -->
+  <div class="cand-card pane" id="paneAdd">
+    <div class="card-h"><h3 id="addTitle">添加项目成果</h3><span class="more">大类二选一 × 属性多选 + 自定义标签 · 按大类出现对应字段</span></div>
+
+    <div class="substeps" id="substeps">
+      <div class="substep cur"><span class="sn">1</span><span class="st">基本信息</span><span class="sbar"></span></div>
+      <div class="substep"><span class="sn">2</span><span class="st">参与情况</span><span class="sbar"></span></div>
+      <div class="substep"><span class="sn">3</span><span class="st">成果与证明</span></div>
+    </div>
+
+    <!-- 子步骤 1 · 基本信息 -->
+    <div class="subpane show" id="sub1">
+      <div class="grp-t">基本信息<span>项目是什么、属于哪一类成果</span></div>
+      <div class="field">
+        <label>项目名称 <b>*</b></label>
+        <input class="in" id="af-name" placeholder="如：某品牌视觉升级 / 城市形象海报系列" oninput="clrErr('afname')">
+        <div class="fmsg" id="msg-afname"></div>
+      </div>
+      <div class="field">
+        <label>项目大类 <b>*</b>（二选一）</label>
+        <div class="radio-cards rc2" id="af-cat" data-radiogroup data-dynamic="dynFields">
+          <div class="radio-card on" data-val="biz" onclick="CX.pick(this);CX.toast('大类：商业落地项目')"><b>商业落地项目</b><span>已在真实业务或商业场景落地使用</span></div>
+          <div class="radio-card" data-val="unbiz" onclick="CX.pick(this);CX.toast('大类：未落地项目（个人创作）')"><b>未落地项目（个人创作）</b><span>个人创作、课程、竞赛等未落地作品</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>项目属性 <b>*</b>（可多选，与大类交叉）</label>
+        <div class="radio-cards" id="af-attr">
+          <label class="check pick-box"><input type="checkbox" data-attr="个人" onclick="CX.toast(this.checked?'已勾选属性：个人':'已取消属性：个人')">个人</label>
+          <label class="check pick-box"><input type="checkbox" data-attr="团体" onclick="CX.toast(this.checked?'已勾选属性：团体':'已取消属性：团体')">团体</label>
+          <label class="check pick-box"><input type="checkbox" data-attr="在校/课程" onclick="CX.toast(this.checked?'已勾选属性：在校/课程':'已取消属性：在校/课程')">在校 / 课程</label>
+        </div>
+        <div class="field-note">属性与大类交叉，可同时勾选；团体项目请在下一步说明分工。</div>
+      </div>
+      <div class="field">
+        <label>自定义标签（选填，自由填写）</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px" id="kwChips"></div>
+        <div style="display:flex;gap:8px">
+          <input class="in" id="kwIn" placeholder="如：自媒体爆款×128w阅读、开源项目×3.2k star" style="flex:1" onkeydown="if(event.key==='Enter'){addKw();event.preventDefault()}">
+          <button class="btn btn-ghost" style="white-space:nowrap" onclick="addKw()">添加标签</button>
+        </div>
+        <div class="field-note" style="margin-top:6px">自定义标签由你自由填写，HR 端原样展示、AI 不改写。</div>
+      </div>
+
+      <!-- 动态字段：随项目大类切换 -->
+      <div id="dynFields">
+        <div class="dyn" id="dyn-biz">
+          <div class="dyn-tip">✦ 商业落地项目 · 需补充落地实体、负责模块与落地证明</div>
+          <div class="field"><label>落地实体 / 项目背景 <b>*</b></label><textarea id="af-biz-bg" placeholder="在什么场景落地、服务哪个业务或客户"></textarea></div>
+          <div class="field"><label>个人负责模块 <b>*</b></label><input class="in" id="af-biz-mod" placeholder="如：品牌视觉规范手册编写、线上线下物料延展设计"></div>
+          <div class="field"><label>落地证明 <b>*</b></label>
+            <div class="upload" style="padding:18px" onclick="addMat('落地证明')"><b style="color:var(--gold-deep);font-size:15px">＋ 上传落地证明</b><span class="us" style="display:block;margin-top:5px">上线截图 / 交付文件 / 业务方确认记录，将自动关联为证据</span></div>
+          </div>
+          <div class="field"><label>可公开展示范围 <b>*</b></label>
+            <select id="af-biz-open"><option>全部可公开</option><option selected>仅脱敏后可展示</option><option>不可公开，仅供企业内评审</option></select>
+          </div>
+        </div>
+
+        <div class="dyn" id="dyn-unbiz" style="display:none">
+          <div class="dyn-tip">✦ 未落地项目（个人创作）· 需说明动机、过程与完成度</div>
+          <div class="field"><label>创作动机 <b>*</b></label><textarea id="af-un-mot" placeholder="为什么做这个作品，想解决什么问题（课程、竞赛、个人探索均可）"></textarea></div>
+          <div class="field"><label>研究与设计过程 <b>*</b></label><textarea id="af-un-proc" placeholder="调研、草图、方案迭代等关键过程"></textarea></div>
+          <div class="field"><label>完成度说明</label><input class="in" id="af-un-done" placeholder="如：高保真可交互原型 / 概念稿 / 参赛成片"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>项目简介 <b>*</b></label>
+        <textarea id="af-brief" placeholder="一段话说清项目做了什么、结果如何（将展示在 HR 端项目卡上）" oninput="clrErr('afbrief')"></textarea>
+        <div class="fmsg" id="msg-afbrief"></div>
+      </div>
+    </div>
+
+    <!-- 子步骤 2 · 参与情况 -->
+    <div class="subpane" id="sub2">
+      <div class="grp-t">参与情况<span>你在项目中的真实角色与贡献</span></div>
+      <div class="field">
+        <label>参与方式 <b>*</b></label>
+        <div class="radio-cards rc2" id="af-mode" data-radiogroup data-dynamic="teamFields">
+          <div class="radio-card" data-val="solo" onclick="CX.pick(this);CX.toast('参与方式：独立完成')"><b>独立完成</b><span>项目由本人独立承担</span></div>
+          <div class="radio-card on" data-val="team" onclick="CX.pick(this);CX.toast('参与方式：团队协作')"><b>团队协作</b><span>与他人共同完成，需说明分工</span></div>
+        </div>
+      </div>
+      <div id="teamFields">
+        <div class="dyn" id="dyn-solo" style="display:none">
+          <div class="dyn-tip">✦ 独立完成 · 请说明投入周期</div>
+          <div class="field"><label>独立承担说明</label><input class="in" id="af-solo-note" placeholder="如：全程独立完成调研、设计与交付，周期 6 周"></div>
+        </div>
+        <div class="dyn" id="dyn-team">
+          <div class="dyn-tip">✦ 团队协作 · 请如实填写个人贡献，便于评审核实</div>
+          <div class="field"><label>团队规模 <b>*</b></label>
+            <select id="af-team-size"><option>2 人</option><option>3 人</option><option selected>4 人</option><option>5 人及以上</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label>担任角色 <b>*</b></label><input class="in" id="af-role" placeholder="如：视觉设计师（规范与延展组）" oninput="clrErr('afrole')"><div class="fmsg" id="msg-afrole"></div></div>
+      <div class="field"><label>个人负责内容 <b>*</b></label><textarea id="af-duty" placeholder="写清你亲自完成的部分，以及他人负责的部分" oninput="clrErr('afduty')"></textarea><div class="fmsg" id="msg-afduty"></div></div>
+    </div>
+
+    <!-- 子步骤 3 · 成果与证明 -->
+    <div class="subpane" id="sub3">
+      <div class="grp-t">成果与证明<span>结果是什么、用什么材料证明</span></div>
+      <div class="field">
+        <label>项目状态 <b>*</b></label>
+        <div class="radio-cards" id="af-status" data-radiogroup>
+          <div class="radio-card on" data-val="live" onclick="CX.pick(this);CX.toast('项目状态：已上线 / 实际应用')"><b>已上线 / 实际应用</b><span>已在真实业务中使用</span></div>
+          <div class="radio-card" data-val="delivered" onclick="CX.pick(this);CX.toast('项目状态：已交付')"><b>已交付</b><span>已交付企业，暂未公开上线</span></div>
+          <div class="radio-card" data-val="running" onclick="CX.pick(this);CX.toast('项目状态：持续运营')"><b>持续运营</b><span>内容或项目仍在持续更新</span></div>
+          <div class="radio-card" data-val="concept" onclick="CX.pick(this);CX.toast('项目状态：概念方案')"><b>概念方案</b><span>练习或概念性产出</span></div>
+          <div class="radio-card" data-val="doing" onclick="CX.pick(this);CX.toast('项目状态：进行中')"><b>进行中</b><span>尚未完成，可后续补充</span></div>
+        </div>
+      </div>
+      <div class="field"><label>成果描述 <b>*</b></label><textarea id="af-out" placeholder="量化说明成果，如：完成规范手册 1 套（42P）、物料延展 6 类，上线后应用于门店与电商渠道" oninput="clrErr('afout')"></textarea><div class="fmsg" id="msg-afout"></div></div>
+      <div class="field">
+        <label>成果证明类型（可多选）</label>
+        <div style="display:flex;gap:18px;flex-wrap:wrap" id="af-proof">
+          <label class="check"><input type="checkbox" data-proof="交付文件" onclick="CX.toast(this.checked?'已勾选：交付文件':'已取消：交付文件')">交付文件</label>
+          <label class="check"><input type="checkbox" data-proof="业务数据" onclick="CX.toast(this.checked?'已勾选：业务数据':'已取消：业务数据')">业务数据</label>
+          <label class="check"><input type="checkbox" data-proof="应用截图" onclick="CX.toast(this.checked?'已勾选：应用截图':'已取消：应用截图')">应用截图</label>
+          <label class="check"><input type="checkbox" data-proof="获奖证明" onclick="CX.toast(this.checked?'已勾选：获奖证明':'已取消：获奖证明')">获奖证明</label>
+          <label class="check"><input type="checkbox" data-proof="用户反馈" onclick="CX.toast(this.checked?'已勾选：用户反馈':'已取消：用户反馈')">用户反馈</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>材料上传</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px" id="matChips"></div>
+        <div class="upload" onclick="addMat('')">
+          <span class="plus">＋</span>点击或拖拽上传成果材料<br>
+          <span class="us">支持 PDF、JPG/PNG、视频链接；单个 ≤ 100MB，AI 将自动解析并定位证据</span>
+        </div>
+      </div>
+      <div class="auth">
+        <b class="auth-t">材料授权将在步骤 3 统一确认</b>
+        <div class="field-note" style="margin-top:6px">提交前请确保材料为你本人成果或已获得授权；承星对材料仅用于本次招聘评估，访问范围、保留期限与撤回方式见下一步。</div>
+      </div>
+    </div>
+
+    <!-- 子流程按钮 -->
+    <div class="pane-ft">
+      <span class="hint" id="subHint">第 1 / 3 小步 · 基本信息</span>
+      <button class="btn btn-ghost" onclick="closeAdd()">返回列表</button>
+      <button class="btn btn-ghost off" id="btnPrev" onclick="subPrev()">上一步</button>
+      <button class="btn btn-pri" id="btnNext" onclick="subNext()">下一步</button>
+      <button class="btn btn-pri" id="btnSubmit" style="display:none" onclick="submitProject()">完成提交</button>
+    </div>
+  </div>
+
+  <!-- ============ 步骤 3 · 材料确认 ============ -->
+  <div class="cand-card pane" id="pane3">
+    <div class="card-h"><h3>材料确认</h3><span class="more">提交后进入 AI 解析与 HR 评审</span></div>
+    <div class="cand-note">请核对以下全部内容。提交后材料将锁定，如需修改可在「投递进度」中撤回申请。</div>
+
+    <div class="grp-t">基本信息摘要<span>来自步骤 1</span><span class="gt-r"><a href="#" style="color:var(--gold-deep);font-weight:600" onclick="goStep(1);return false">修改 →</a></span></div>
+    <div class="sum" id="cfSum"></div>
+
+    <div class="grp-t" style="margin-top:24px">项目成果清单<span id="cfPjCnt">共 0 个</span><span class="gt-r"><a href="#" style="color:var(--gold-deep);font-weight:600" onclick="goStep(2);return false">增删 / 编辑 →</a></span></div>
+    <div id="cfPj"></div>
+
+    <div class="grp-t" style="margin-top:24px">材料清单<span id="cfMatCnt">共 0 份</span></div>
+    <div class="mat-list" id="cfMat"></div>
+
+    <div class="grp-t" style="margin-top:24px">材料授权确认<span>4 项全部勾选后方可提交</span></div>
+    <div class="auth">
+      <div class="auth-list">
+        <label class="auth-item"><input type="checkbox" class="auth-cb" onchange="updAuth()"><span><b>材料用途</b><em>仅用于承星科技有限公司本次招聘评估，不用于任何其他用途、不对外提供。</em></span></label>
+        <label class="auth-item"><input type="checkbox" class="auth-cb" onchange="updAuth()"><span><b>访问范围</b><em>HR、业务负责人与指定专业面试官可见；其他人员需经你另行授权。</em></span></label>
+        <label class="auth-item"><input type="checkbox" class="auth-cb" onchange="updAuth()"><span><b>保留期限</b><em>自投递之日起 12 个月，到期自动归档并删除，删除后不可恢复。</em></span></label>
+        <label class="auth-item"><input type="checkbox" class="auth-cb" onchange="updAuth()"><span><b>撤回方式</b><em>可在「投递进度」随时撤回授权，撤回后材料立即停止访问并通知评审团队。</em></span></label>
+      </div>
+    </div>
+
+    <div class="pane-ft">
+      <span class="hint" id="authHint">已勾选 0 / 4 项授权</span>
+      <button class="btn btn-ghost" onclick="goStep(2)">上一步</button>
+      <button class="btn btn-pri off" id="btnApply" onclick="applySubmit()">提交申请</button>
+    </div>
+  </div>
+
+  <!-- ============ 步骤 4 · 投递进度 ============ -->
+  <div class="cand-card pane" id="pane4">
+    <div class="card-h"><h3>投递进度</h3><span class="more">承星科技有限公司 · 高级视觉设计师</span></div>
+
+    <div class="pg-hd">
+      <div style="flex:1">
+        <div class="st-b" id="pgState">申请已提交 · AI 解析中<span class="dots"><i>·</i><i>·</i><i>·</i></span></div>
+        <div class="st-m" id="pgMeta">提交时间 2026-11-26 · 项目 0 个 · 材料 0 份</div>
+      </div>
+      <span class="tag tag-amber">进行中</span>
+    </div>
+
+    <div class="grp-t">状态时间轴<span>每个节点更新会同步短信与邮件通知</span></div>
+    <div class="tl">
+      <div class="ev"><div class="h">投递成功 ✓</div><div class="m" id="tl1">2026-11-26 · 投递信息与成果材料已接收</div></div>
+      <div class="ev on"><div class="h">AI 解析中 <span class="dots"><i>·</i><i>·</i><i>·</i></span></div><div class="m">预计 3 分钟 · 正在识别项目封面、逐页提取作品名与证据锚点</div></div>
+      <div class="ev"><div class="h">HR 查看</div><div class="m">待 HR 负责人（韩女士）查阅你的结构化成果档案</div></div>
+      <div class="ev"><div class="h">待补充通知</div><div class="m">如材料不完整，评审团队会在此发起补充请求，可继续追加材料</div></div>
+      <div class="ev"><div class="h">面试安排</div><div class="m">通过初筛后，面试邀约与岗位能力标准将同步到此进度页</div></div>
+    </div>
+
+    <div class="grp-t" style="margin-top:24px">已提交材料<span id="pgMatCnt">共 0 份</span></div>
+    <div class="mat-list" id="pgMat"></div>
+
+    <div class="grp-t" style="margin-top:24px">「查看投递进度」说明</div>
+    <div class="tip-box">
+      <b>如何跟进进度：</b>本页即为你的投递进度入口，可随时从顶部「投递进度 →」进入；节点变化会通过短信与邮件通知。<br>
+      <b>授权与撤回：</b>材料访问范围、保留期限以步骤 3 的勾选为准；点击「撤回申请」可立即停止访问，撤回后项目与材料仍保留在本地草稿，可修改后重新提交。<br>
+      <b>补充材料：</b>收到「待补充通知」后，回到步骤 2 追加项目或材料，重新提交即可，历史版本对评审可见。
+    </div>
+
+    <div class="pane-ft">
+      <span class="hint"><a href="index.html" style="color:var(--gold-deep);font-weight:600">‹ 返回产品介绍</a></span>
+      <button class="btn btn-ghost" onclick="goStep(3)">上一步：材料确认单</button>
+      <button class="btn btn-danger" onclick="withdraw()">撤回申请</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ================= 状态 ================= */
+var STEP = 1, SUB = 1, editId = 0, uid = 2, submitted = false;
+var CAT = { biz: '商业落地', unbiz: '未落地（个人创作）' };
+var STATUS = { live: '已上线 / 实际应用', delivered: '已交付', running: '持续运营', concept: '概念方案', doing: '进行中' };
+var MAT_POOL = [
+  ['成果材料-作品集.pdf', '32 页 · 8.6MB'],
+  ['成果材料-上线截图 ×4', '4 张 · 2.2MB'],
+  ['成果材料-业务数据表.xlsx', '3 表 · 240KB'],
+  ['成果材料-获奖证书.jpg', '1 张 · 1.1MB'],
+  ['成果材料-演示视频链接', '外链 · 04:12']
+];
+var PROJECTS = [
+  { id: 1, name: '某品牌视觉升级', cat: 'biz', attrs: ['个人', '团体'], tags: ['自媒体爆款×128w阅读', '开源项目×3.2k star'],
+    status: '已上线 / 实际应用', brief: '某消费品牌视觉整体升级，覆盖品牌标识、视觉规范与应用延展，2025 年 9 月上线并应用于线上线下物料。',
+    mats: [['品牌视觉升级作品集.pdf', '50 页 · 12.4MB'], ['应用实拍截图 ×6', '6 张 · 3.1MB'], ['业务方确认记录.png', '1 张 · 640KB']] },
+  { id: 2, name: '文创周边视觉延展', cat: 'unbiz', attrs: ['个人'], tags: ['个人商业实践'],
+    status: '持续运营', brief: '基于城市文化 IP 的自主文创系列，完成 12 件周边视觉设计并在个人店铺持续售卖。',
+    mats: [['文创周边实拍图 ×9', '9 张 · 5.6MB']] }
+];
+/* 编辑态临时数据 */
+var editTags = [], editMats = [];
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+/* 校验字段：key → 输入框 id（错误文案统一为 #msg-{key}） */
+var ERRMAP = { name:'in-name', phone:'in-phone', mail:'in-mail', afname:'af-name', afbrief:'af-brief', afrole:'af-role', afduty:'af-duty', afout:'af-out' };
+function setErr(k, msg){
+  var i = $(ERRMAP[k]), m = $('msg-' + k);
+  if (i) i.classList.add('err');
+  if (m){ m.textContent = msg; m.classList.add('show'); }
+}
+function clrErr(k){
+  var i = $(ERRMAP[k]), m = $('msg-' + k);
+  if (i) i.classList.remove('err');
+  if (m){ m.textContent = ''; m.classList.remove('show'); }
+}
+function totalMats(){ var n = 0; PROJECTS.forEach(function(p){ n += p.mats.length; }); return n; }
+
+/* ================= 主流程：goStep ================= */
+function goStep(n, force){
+  if (n < 1 || n > 4) return;
+  var TITLES = ['', '第 1 步：投递信息', '第 2 步：成果材料提交', '第 3 步：材料确认', '第 4 步：投递进度'];
+  if (n === STEP){ if (!force) CX.toast('已在' + TITLES[n]); return; }
+  if (!force && n > STEP){                       /* 向前需逐级通过校验 */
+    for (var k = STEP; k < n; k++){
+      if (k === 1 && !validateStep1()) return;
+      if (k === 2 && !PROJECTS.length){ CX.toast('请先添加至少一个项目成果'); return; }
+    }
+  }
+  if (n === 4 && !submitted){ CX.toast('请先在步骤 3 勾选全部授权并点击「提交申请」'); return; }
+  STEP = n;
+  closeAdd(true);
+  for (var i = 1; i <= 4; i++){
+    $('pane' + i).classList.toggle('show', i === n);
+    var s = $('step' + i);
+    s.classList.remove('done', 'cur');
+    if (i < n){ s.classList.add('done'); s.querySelector('.n').textContent = '✓'; }
+    else if (i === n){ s.classList.add('cur'); s.querySelector('.n').textContent = i; }
+    else { s.querySelector('.n').textContent = i; }
+  }
+  if (n === 2) renderProjects();
+  if (n === 3) renderConfirm();
+  if (n === 4) renderProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!force) CX.toast(TITLES[n]);
+}
+
+/* ================= 步骤 1 校验 ================= */
+var RE_PHONE = /^1[3-9]\d{9}$/, RE_MAIL = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/;
+function validateStep1(){
+  var ok = true;
+  var nm = ($('in-name').value || '').trim();
+  var ph = ($('in-phone').value || '').trim();
+  var ml = ($('in-mail').value || '').trim();
+  if (!nm){ setErr('name', '请输入姓名'); ok = false; } else clrErr('name');
+  if (!ph){ setErr('phone', '请输入手机号'); ok = false; }
+  else if (!RE_PHONE.test(ph)){ setErr('phone', '请输入有效的 11 位手机号'); ok = false; }
+  else clrErr('phone');
+  if (!ml){ setErr('mail', '请输入邮箱'); ok = false; }
+  else if (!RE_MAIL.test(ml)){ setErr('mail', '格式不正确，请输入有效的邮箱地址'); ok = false; }
+  else clrErr('mail');
+  if (!ok) CX.toast('请完善姓名、手机号与邮箱后再进入下一步');
+  return ok;
+}
+
+/* ================= 步骤 2：项目列表 ================= */
+function renderProjects(){
+  var box = $('pjList');
+  if (!PROJECTS.length){
+    box.innerHTML = '<div class="pj-empty">还没有项目成果<br>点击下方「＋ 添加项目成果」，按三步填写你的第一个真实成果</div>';
+  } else {
+    box.innerHTML = PROJECTS.map(function(p){
+      var tags = p.tags.length
+        ? p.tags.map(function(t){ return '<span class="tag tag-gray">' + esc(t) + '</span>'; }).join('')
+        : '<span class="tag tag-gray">无自定义标签</span>';
+      return '<div class="pj">' +
+        '<div class="pj-top"><b>' + esc(p.name) + '</b>' +
+        '<span class="tag tag-amber">' + CAT[p.cat] + '</span>' +
+        '<span class="tag">' + (p.attrs.length ? esc(p.attrs.join(' · ')) : '未选属性') + '</span>' +
+        '<span class="tag tag-info">' + esc(p.status) + '</span>' +
+        '<span class="pj-ops"><a onclick="editProj(' + p.id + ')">编辑</a><a onclick="delProj(' + p.id + ')">删除</a></span>' +
+        '</div>' +
+        '<div class="pj-tags">' + tags + '</div>' +
+        '<div class="pj-meta">材料 ' + p.mats.length + ' 份 · ' + esc(p.brief || '（未填写项目简介）') + '</div>' +
+        '</div>';
+    }).join('');
+  }
+  $('pjCount').textContent = PROJECTS.length;
+  $('matTotal').textContent = totalMats();
+  FLOW.setState('csProjects', PROJECTS);   /* 项目成果持久：刷新/再进入仍在列表 */
+}
+function delProj(id){
+  if (submitted){ CX.toast('申请已提交，如需修改请先在步骤 4 撤回申请'); return; }
+  var p = PROJECTS.filter(function(x){ return x.id === id; })[0];
+  if (!p) return;
+  if (!window.confirm('确认删除项目「' + p.name + '」及其 ' + p.mats.length + ' 份材料？')) return;
+  PROJECTS = PROJECTS.filter(function(x){ return x.id !== id; });
+  renderProjects();
+  CX.toast('已删除项目：' + p.name);
+}
+function editProj(id){ openAdd(id); }
+
+/* ================= 步骤 2：添加项目（独立面板 + 三步子流程） ================= */
+function openAdd(id){
+  if (submitted){ CX.toast('申请已提交，如需修改请先在步骤 4 撤回申请'); return; }
+  editId = id || 0;
+  resetAdd();
+  if (editId){
+    var p = PROJECTS.filter(function(x){ return x.id === editId; })[0];
+    if (p) fillAdd(p);
+    $('addTitle').textContent = '编辑项目成果';
+  } else {
+    $('addTitle').textContent = '添加项目成果';
+    $('af-attr').querySelectorAll('input')[0].checked = true;   /* 默认属性：个人 */
+  }
+  $('pane2').classList.remove('show');
+  $('paneAdd').classList.add('show');
+  subGo(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  CX.toast(editId ? '正在编辑：' + $('af-name').value : '开始添加项目成果（共 3 小步）');
+}
+function closeAdd(silent){
+  if (!$('paneAdd').classList.contains('show')) return;
+  $('paneAdd').classList.remove('show');
+  $('pane2').classList.add('show');
+  if (!silent) CX.toast('已返回项目列表');
+}
+function resetAdd(){
+  ['af-name','af-biz-bg','af-biz-mod','af-un-mot','af-un-proc','af-un-done','af-brief','af-solo-note','af-role','af-duty','af-out','kwIn'].forEach(function(k){ var e = $(k); if (e) e.value = ''; });
+  setRadio('af-cat', 'biz');
+  setRadio('af-mode', 'team');
+  setRadio('af-status', 'live');
+  $('af-attr').querySelectorAll('input').forEach(function(c){ c.checked = false; });
+  $('af-proof').querySelectorAll('input').forEach(function(c){ c.checked = false; });
+  editTags = []; editMats = [];
+  $('kwChips').innerHTML = ''; $('matChips').innerHTML = '';
+  ['afname','afbrief','afrole','afduty','afout'].forEach(clrErr);
+}
+function fillAdd(p){
+  $('af-name').value = p.name;
+  $('af-brief').value = p.brief || '';
+  setRadio('af-cat', p.cat);
+  $('af-attr').querySelectorAll('input').forEach(function(c){ c.checked = p.attrs.indexOf(c.dataset.attr) >= 0; });
+  setRadio('af-status', Object.keys(STATUS).filter(function(k){ return STATUS[k] === p.status; })[0] || 'live');
+  editTags = p.tags.slice(); editMats = p.mats.slice();
+  $('kwChips').innerHTML = ''; editTags.forEach(function(t){ addChip('kwChips', t, function(){ editTags = editTags.filter(function(x){ return x !== t; }); }); });
+  $('matChips').innerHTML = ''; editMats.forEach(function(m){ addChip('matChips', '📄 ' + m[0] + ' · ' + m[1], function(){ editMats = editMats.filter(function(x){ return x[0] !== m[0]; }); }); });
+}
+function setRadio(gid, val){
+  var g = $(gid);
+  g.querySelectorAll('.radio-card').forEach(function(c){ c.classList.toggle('on', c.dataset.val === val); });
+  var dyn = document.getElementById(g.dataset.dynamic);
+  if (dyn){
+    dyn.querySelectorAll('.dyn').forEach(function(p){ p.style.display = 'none'; });
+    var t = document.getElementById('dyn-' + val);
+    if (t) t.style.display = '';
+  }
+}
+function addChip(boxId, text, onDel){
+  var box = $(boxId);
+  var s = document.createElement('span'); s.className = 'file-chip';
+  s.appendChild(document.createTextNode(text + ' '));
+  var x = document.createElement('span'); x.className = 'x'; x.textContent = '✕';
+  x.onclick = function(){ onDel(); s.remove(); };
+  s.appendChild(x); box.appendChild(s);
+}
+function addKw(){
+  var v = ($('kwIn').value || '').trim();
+  if (!v){ CX.toast('请先输入自定义标签内容'); return; }
+  if (editTags.indexOf(v) >= 0){ CX.toast('该自定义标签已存在'); return; }
+  editTags.push(v);
+  addChip('kwChips', v, function(){ editTags = editTags.filter(function(x){ return x !== v; }); });
+  $('kwIn').value = '';
+  CX.toast('已添加自定义标签：' + v);
+}
+function addMat(kind){
+  var i = editMats.length % MAT_POOL.length;
+  var m = MAT_POOL[i];
+  var name = kind ? (kind + '-' + (editMats.length + 1) + '.pdf') : m[0];
+  editMats.push([name, m[1]]);
+  if (window.FLOW) {
+    var who = ($('in-name') && $('in-name').value.trim()) || '张一可';
+    FLOW.parseAdd(who, name, m[1].indexOf('视频') >= 0 ? '视频' : (m[1].indexOf('PPT') >= 0 ? 'PPT' : 'PDF'), '', 'social');
+  }
+  var chip = addChip('matChips', '📄 ' + name + ' · ' + m[1], function(){
+    editMats = editMats.filter(function(x){ return x[0] !== name; });
+    CX.toast('已移除材料：' + name);
+  });
+  /* 真实解析状态：上传 → 解析中 → 已解析（带证据条数），状态写在 chip 上持久可见 */
+  var st = document.createElement('span');
+  st.className = 'tag tag-info'; st.style.marginLeft = '8px'; st.textContent = '解析中…';
+  if (chip) chip.appendChild(st);
+  var nm = name;
+  setTimeout(function(){
+    var ev = 3 + (nm.length % 9);
+    if (st && st.parentElement) { st.className = 'tag tag-green'; st.textContent = '已解析 · ' + ev + ' 条证据'; }
+    CX.toast('「' + nm + '」解析完成，已定位 ' + ev + ' 条证据，待评审核实');
+  }, 1400);
+  CX.toast('已上传「' + name + '」，AI 正在解析并定位证据');
+}
+function subGo(n){
+  if (n < 1 || n > 3) return;
+  SUB = n;
+  for (var i = 1; i <= 3; i++) $('sub' + i).classList.toggle('show', i === n);
+  var ss = $('substeps').querySelectorAll('.substep');
+  for (var j = 0; j < ss.length; j++){
+    ss[j].classList.remove('done', 'cur');
+    var cls = (j + 1 < n) ? 'done' : ((j + 1 === n) ? 'cur' : null);
+    if (cls) ss[j].classList.add(cls);
+  }
+  $('btnPrev').classList.toggle('off', n === 1);
+  $('btnNext').style.display = (n === 3) ? 'none' : '';
+  $('btnSubmit').style.display = (n === 3) ? '' : 'none';
+  $('subHint').textContent = '第 ' + n + ' / 3 小步 · ' + ['','基本信息','参与情况','成果与证明'][n];
+}
+function subPrev(){
+  if (SUB === 1){ CX.toast('已是第一个小步'); return; }
+  subGo(SUB - 1);
+  CX.toast('返回小步 ' + SUB + '：' + ['','基本信息','参与情况','成果与证明'][SUB]);
+}
+function subNext(){
+  if (SUB === 1){
+    var nm = ($('af-name').value || '').trim();
+    if (!nm){ setErr('afname', '请输入项目名称'); CX.toast('请先填写项目名称'); return; }
+    clrErr('afname');
+    var br = ($('af-brief').value || '').trim();
+    if (!br){ setErr('afbrief', '请填写项目简介'); CX.toast('请填写项目简介'); return; }
+    clrErr('afbrief');
+  }
+  if (SUB === 2){
+    var rl = ($('af-role').value || '').trim();
+    if (!rl){ setErr('afrole', '请填写担任角色'); CX.toast('请填写担任角色'); return; }
+    clrErr('afrole');
+    var dt = ($('af-duty').value || '').trim();
+    if (!dt){ setErr('afduty', '请填写个人负责内容'); CX.toast('请填写个人负责内容'); return; }
+    clrErr('afduty');
+  }
+  subGo(SUB + 1);
+  CX.toast('进入小步 ' + SUB + '：' + ['','基本信息','参与情况','成果与证明'][SUB]);
+}
+function submitProject(){
+  var nm = ($('af-name').value || '').trim();
+  if (!nm){ subGo(1); setErr('afname', '请输入项目名称'); CX.toast('请先填写项目名称'); return; }
+  var out = ($('af-out').value || '').trim();
+  if (!out){ setErr('afout', '请填写成果描述'); CX.toast('请填写成果描述后再提交'); return; }
+  clrErr('afout');
+  var cat = $('af-cat').querySelector('.radio-card.on').dataset.val;
+  var st = $('af-status').querySelector('.radio-card.on').dataset.val;
+  var attrs = []; $('af-attr').querySelectorAll('input').forEach(function(c){ if (c.checked) attrs.push(c.dataset.attr); });
+  if (!attrs.length){ subGo(1); CX.toast('请至少勾选一个项目属性'); return; }
+  var p = {
+    id: editId || (++uid),
+    name: nm, cat: cat, attrs: attrs, tags: editTags.slice(),
+    status: STATUS[st] || '进行中',
+    brief: ($('af-brief').value || '').trim(),
+    mats: editMats.slice()
+  };
+  if (!p.mats.length) CX.toast('提示：该项目暂未上传材料，可稍后在步骤 2 编辑补充');
+  if (editId) PROJECTS = PROJECTS.map(function(x){ return x.id === editId ? p : x; });
+  else PROJECTS.push(p);
+  var wasEdit = !!editId;
+  editId = 0;
+  closeAdd(true);
+  renderProjects();
+  $('pane2').classList.add('show');
+  CX.toast(wasEdit ? '项目已更新，已返回项目列表' : '项目已提交，已加入项目列表（当前 ' + PROJECTS.length + ' 个）');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================= 步骤 3：材料确认 ================= */
+function renderConfirm(){
+  var job = $('in-job').options[$('in-job').selectedIndex].text;
+  var src = $('in-src').options[$('in-src').selectedIndex].text;
+  var join = $('in-join').options[$('in-join').selectedIndex].text;
+  var rows = [
+    ['姓名', $('in-name').value.trim() || '—'],
+    ['手机号', $('in-phone').value.trim() || '—'],
+    ['邮箱', $('in-mail').value.trim() || '—'],
+    ['应聘岗位', job],
+    ['投递渠道', src],
+    ['到岗时间', join],
+    ['主页链接', $('in-link').value.trim() || '未填写'],
+    ['核心成果', $('in-intro').value.trim() || '未填写']
+  ];
+  $('cfSum').innerHTML = rows.map(function(r){
+    return '<div class="r"><span class="k">' + r[0] + '</span><span class="v">' + esc(r[1]) + '</span></div>';
+  }).join('');
+
+  $('cfPjCnt').textContent = '共 ' + PROJECTS.length + ' 个';
+  $('cfPj').innerHTML = PROJECTS.length ? PROJECTS.map(function(p){
+    var tags = p.tags.map(function(t){ return '<span class="tag tag-gray">' + esc(t) + '</span>'; }).join('');
+    return '<div class="cf-pj"><div class="h"><b>' + esc(p.name) + '</b>' +
+      '<span class="tag tag-amber">' + CAT[p.cat] + '</span>' +
+      '<span class="tag">' + esc(p.attrs.join(' · ')) + '</span>' +
+      '<span class="tag tag-info">' + esc(p.status) + '</span>' +
+      '<span class="tag">材料 ' + p.mats.length + ' 份</span></div>' +
+      (tags ? '<div class="pj-tags">' + tags + '</div>' : '') +
+      '<div class="m">' + esc(p.brief || '（未填写项目简介）') + '</div></div>';
+  }).join('') : '<div class="pj-empty">尚未添加项目成果，请返回步骤 2 添加</div>';
+
+  var mats = [];
+  PROJECTS.forEach(function(p){ p.mats.forEach(function(m){ mats.push([m[0], m[1], p.name]); }); });
+  $('cfMatCnt').textContent = '共 ' + mats.length + ' 份';
+  $('cfMat').innerHTML = mats.length ? mats.map(function(m){
+    return '<div class="mat">📄 <span>' + esc(m[0]) + '</span><span class="sz">来自「' + esc(m[2]) + '」 · ' + esc(m[1]) + '</span></div>';
+  }).join('') : '<div class="pj-empty">暂无材料，建议至少上传 1 份成果证明</div>';
+  updAuth();
+}
+function authCount(){ return document.querySelectorAll('.auth-cb:checked').length; }
+function updAuth(){
+  var n = authCount();
+  $('authHint').textContent = '已勾选 ' + n + ' / 4 项授权' + (n < 4 ? ' · 全部勾选后方可提交' : ' · 可以提交了');
+  $('btnApply').classList.toggle('off', n < 4);
+  FLOW.setState('csAuth', Array.prototype.map.call(document.querySelectorAll('.auth-cb'), function (c) { return c.checked ? 1 : 0; }));   /* 授权勾选持久 */
+}
+function applySubmit(){
+  if (authCount() < 4){
+    CX.toast('请先勾选全部 4 项材料授权（用途 / 访问范围 / 保留期限 / 撤回方式）');
+    return;
+  }
+  if (!PROJECTS.length){ CX.toast('请先添加至少一个项目成果'); goStep(2, true); return; }
+  submitted = true;
+  FLOW.setState('csSubmitted', true);   /* 提交态持久：下次进入仍停在投递进度 */
+  FLOW.clearState('csDraft');           /* 提交成功即清输入草稿 */
+    if (window.FLOW) {
+      var who2 = ($('in-name') && $('in-name').value.trim()) || '张一可';
+      editMats.forEach(function (mm) { FLOW.parseAdd(who2, mm[0], mm[1].indexOf('视频') >= 0 ? '视频' : 'PDF', '', 'social'); });
+      FLOW.logAdd({ action: '候选人端提交成果材料', target: who2, detail: editMats.length + ' 份材料已进入解析队列', undoable: false });
+    }
+  $('ctxTag').textContent = '2026-11-26 · 已提交，AI 解析中';
+  goStep(4, true);
+  CX.toast('申请已提交，AI 解析已开始（预计 3 分钟）');
+}
+
+/* ================= 步骤 4：投递进度 ================= */
+function renderProgress(){
+  var mats = [];
+  PROJECTS.forEach(function(p){ p.mats.forEach(function(m){ mats.push([m[0], m[1], p.name]); }); });
+  $('pgMatCnt').textContent = '共 ' + mats.length + ' 份';
+  $('pgMat').innerHTML = mats.length ? mats.map(function(m){
+    return '<div class="mat">📄 <span>' + esc(m[0]) + '</span><span class="sz">来自「' + esc(m[2]) + '」 · ' + esc(m[1]) + '</span></div>';
+  }).join('') : '<div class="pj-empty">暂无材料</div>';
+  $('pgMeta').textContent = '提交时间 2026-11-26 · 项目 ' + PROJECTS.length + ' 个 · 材料 ' + mats.length + ' 份';
+  $('tl1').textContent = '2026-11-26 · 投递信息与 ' + mats.length + ' 份成果材料已接收';
+}
+function withdraw(){
+  if (!submitted){ CX.toast('当前没有已提交的申请'); return; }
+  if (!window.confirm('撤回后材料将立即停止对评审团队可见，确认撤回本次申请？')) return;
+  submitted = false;
+  FLOW.setState('csSubmitted', false);   /* 撤回态持久 */
+  $('ctxTag').textContent = '2026-11-26 · 进行中';
+  CX.toast('已撤回申请，材料重新开放编辑');
+  goStep(2, true);
+}
+
+/* ================= 第二十四轮 · 持久化补齐（不改 DOM 结构与样式） =================
+   步骤位置 / 输入草稿 / 项目列表 / 授权勾选 / 提交态 → FLOW.setState（仅本页）
+   输入即防抖存草稿（只写 localStorage，不回写输入框、不抢光标）；提交成功清草稿 */
+var _goStepCs0 = goStep;
+goStep = function (n, force) {
+  _goStepCs0(n, force);
+  if (STEP === n) FLOW.setState('csStep', n);
+};
+(function wireCsDraft(){
+  var ids = ['in-name', 'in-phone', 'in-mail', 'in-job', 'in-src', 'in-join', 'in-link', 'in-intro'], t0 = null;
+  function save(){
+    var d = {};
+    ids.forEach(function (id) { var el = $(id); if (el) d[id] = el.value; });
+    FLOW.setState('csDraft', d);
+  }
+  ids.forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(save, 400); });
+    el.addEventListener('change', save);
+  });
+})();
+(function restoreCs(){
+  var d = FLOW.getState('csDraft', null);
+  if (d && typeof d === 'object') ['in-name', 'in-phone', 'in-mail', 'in-job', 'in-src', 'in-join', 'in-link', 'in-intro'].forEach(function (id) {
+    var el = $(id);
+    if (el && d[id] !== undefined && document.activeElement !== el) el.value = d[id];
+  });
+  var pj = FLOW.getState('csProjects', null);
+  if (Array.isArray(pj) && pj.length) {
+    PROJECTS = pj;
+    uid = PROJECTS.reduce(function (a, p) { return Math.max(a, p && p.id || 0); }, 1);
+  }
+  submitted = !!FLOW.getState('csSubmitted', false);
+  var au = FLOW.getState('csAuth', null);
+  if (Array.isArray(au)) document.querySelectorAll('.auth-cb').forEach(function (c, i) { if (au[i] !== undefined) c.checked = !!au[i]; });
+  var ctx = $('ctxTag');
+  if (ctx) ctx.textContent = submitted ? '2026-11-26 · 已提交，AI 解析中' : '2026-11-26 · 进行中';
+  renderProjects();
+  updAuth();
+  var st = parseInt(FLOW.getState('csStep', 1), 10) || 1;
+  if (st === 4 && !submitted) st = 3;
+  if (st > 1 && st <= 4) goStep(st, true);   /* 回到上次停留的步骤（force：跳过逐级校验，数据已在本机） */
+})();
+
+/* ================= 初始化 ================= */
+renderProjects();
+updAuth();
+</script>
+</body>
+</html>

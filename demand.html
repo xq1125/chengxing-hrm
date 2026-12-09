@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>岗位需求 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 字号新基准（页面级作用域覆盖，design.css 不改） ===== */
+.wrap .page-h .sub{font-size:15px}
+.wrap table.tb{font-size:15px}
+/* 表头层级（用户拍板）：design.css 的 th 底 = var(--line-2) #F0F0F0，与页面底 #F5F5F6 只差 6 档太融——
+   页内覆盖为 #EAEAEA（比页面底深一档但不黑）；表头文字 16.5px/700，明显大于内容行 15px */
+.wrap .tb th{height:52px;font-size:16.5px;font-weight:700;padding:0 16px;background:#EAEAEA}
+.wrap .tb td{height:60px;padding:0 16px}
+.wrap .tb .ops a{font-size:14px;margin-right:14px;cursor:pointer}
+/* ===== 折行巡检：操作列 / 一个词不拆成两行 ===== */
+.wrap .tb td.ops{white-space:nowrap}
+.wrap .tb td.ops a:hover{text-decoration:underline;color:var(--amber-deep)}
+.wrap .tb td.num{white-space:nowrap}
+.wrap .tag,.drawer .tag,.menu .tag{font-size:13px;padding:3px 12px;line-height:20px}
+.wrap .btn,.drawer .btn{height:40px;font-size:15px;padding:0 20px}
+.wrap .btn-sm,.drawer .btn-sm{height:34px;font-size:13.5px;padding:0 14px;border-radius:6px}
+.wrap .f-input,.wrap .f-select{height:40px;font-size:14px;padding:0 14px}
+.wrap .stat .k{font-size:15px;line-height:22px}
+.wrap .stat .d{font-size:13.5px;line-height:20px}
+.wrap .stat .v{line-height:36px}
+.menu.dmenu{min-width:246px}
+.menu.dmenu a{font-size:14px;padding:10px 12px}
+.toast{font-size:14.5px}
+/* ===== 页面内补充样式（仅本页） ===== */
+.grid.g4{margin-bottom:24px}
+.grid.g4 .stat{padding:20px 24px;min-height:124px;cursor:pointer}
+/* 工具行：搜索 + 部门筛选 + 视图切换 */
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.f-input input{border:0;outline:0;background:transparent;font:inherit;color:var(--deep);width:100%;min-width:150px}
+.f-select{cursor:pointer;white-space:nowrap}
+.f-select:hover{border-color:var(--ink);color:var(--deep)}
+/* 视图切换：分段按钮 */
+.seg{display:inline-flex;background:var(--line-2);border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}
+.seg i{font-style:normal;height:34px;display:flex;align-items:center;padding:0 18px;border-radius:6px;font-size:14px;color:var(--gray);cursor:pointer;user-select:none;transition:.16s}
+.seg i:hover{color:var(--deep)}
+.seg i.on{background:var(--white);color:var(--deep);font-weight:700;box-shadow:0 1px 3px rgba(26,26,26,.10)}
+/* 列表说明行 */
+.list-meta{font-size:13.5px;color:var(--gray-l);margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.list-meta b{color:var(--deep);font-variant-numeric:tabular-nums}
+.list-meta .tip{margin-left:auto}
+/* 表格卡：撑满、无底部留白 */
+.tcard{padding:0;overflow:hidden}
+/* 岗位名单元格 */
+.jn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.jn b{font-size:15px;color:var(--deep);font-weight:700}
+.hd-num{font-size:15px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums}
+.hd-split{display:block;font-size:13px;color:var(--gray-l);line-height:1.45;margin-top:1px}
+.cand-l{font-size:15px;font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums;cursor:pointer}
+.cand-l:hover{color:var(--amber-deep)}
+.cand-s{display:block;font-size:13px;color:var(--gray-l)}
+/* 智聘开关 */
+.sw{width:44px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:.2s;flex:none;display:inline-block;vertical-align:middle}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(26,26,26,.25);transition:.2s}
+.sw.on{background:var(--amber)}
+.sw.on::after{left:22px}
+.plan-cell{display:flex;align-items:center;gap:10px}
+.plan-cell .pl{font-size:13px;color:var(--gray);white-space:nowrap}
+.plan-cell .pl.on{color:var(--amber-deep);font-weight:600}
+/* 部门分组行 / 子行（提高选择器权重，压过 design.css 的 .tb tr:hover td）
+   层级配色：部门行=暖白底 #FAFAFA，hover 用 var(--line-2)；
+            岗位子行=纯白底，hover 用浅琥珀 var(--amber-bg)——不得变灰，与主行 hover 明确区分 */
+.wrap .tb tr.grp td{background:#FAFAFA;height:56px;cursor:pointer;border-bottom:1px solid var(--line)}
+.wrap .tb tr.grp:hover td{background:var(--line-2)}
+tr.grp .gcaret{display:inline-block;width:14px;color:var(--gray);font-size:13px;transition:transform .18s;transform:rotate(0deg)}
+tr.grp.open .gcaret{transform:rotate(90deg)}
+tr.grp b{font-size:15px;color:var(--deep)}
+tr.grp .gmeta{font-size:13.5px;color:var(--gray-l);margin-left:12px}
+tr.grp .gop{font-size:13px;color:var(--gray-l);white-space:nowrap}
+tr.grp:hover .gop{color:var(--amber-deep)}
+.wrap .tb tr.sub td{background:var(--white)}
+.wrap .tb tr.sub:hover td{background:var(--amber-bg)}
+tr.sub .jn{margin-left:18px;padding-left:14px;border-left:2px solid var(--amber-line)}
+tr.sub .dept-mute{color:var(--gray-l)}
+/* 空态 */
+.wrap .tb tr.empty td{height:120px;text-align:center;color:var(--gray-l);font-size:14px;background:var(--white)}
+/* 需求详情抽屉 */
+.dl{display:grid;grid-template-columns:88px 1fr;gap:10px 14px;font-size:14px;color:var(--deep);line-height:1.7}
+.dl .dt{color:var(--gray-l);font-size:13.5px}
+.dsec{font-size:13.5px;font-weight:700;color:var(--deep);margin:18px 0 8px}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.req-line{display:flex;gap:8px;font-size:13.5px;color:var(--gray);line-height:1.7;margin-top:7px}
+.req-line i{font-style:normal;color:var(--amber-deep);font-weight:700;flex:none}
+.dbox{background:var(--line-2);border-radius:8px;padding:12px 14px;font-size:13.5px;color:var(--gray);line-height:1.75}
+.dbox b{color:var(--deep)}
+.dft{display:flex;gap:10px;flex-wrap:wrap;margin-right:auto}
+.note-bar{display:flex;gap:10px;align-items:flex-start;background:var(--white);border:1px dashed var(--line);border-radius:var(--r-md);padding:14px 18px;font-size:13.5px;color:var(--gray);line-height:1.8}
+.note-bar .tag{flex:none;margin-top:2px}
+.note-bar b{color:var(--deep)}
+/* ===== 身份说明条（业务视角：数据范围收窄，浅金底） ===== */
+.role-bar{display:flex;align-items:center;gap:10px;background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:10px;padding:12px 18px;font-size:14px;color:var(--amber-deep);line-height:1.7;margin-bottom:20px}
+.role-bar .rb-ic{font-size:15px;line-height:1;flex:none}
+.role-bar b{color:var(--deep)}
+.role-bar .rb-r{margin-left:auto;font-size:13px;color:var(--gray);white-space:nowrap}
+/* ===== 业务发起需求弹窗 ===== */
+.modal .bd .field:last-child{margin-bottom:0}
+@media (max-width:1000px){.toolbar .right{margin-left:0;width:100%;justify-content:space-between}}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="demand">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+
+<div class="page-h">
+  <h1>岗位需求</h1>
+  <span class="sub">部门要什么人、招到什么程度——需求定义与岗位全景一览 · 视角由顶栏「全部/社招/校招」全局控制</span>
+  <div class="right">
+    <button class="btn btn-ghost" onclick="FLOW.histDrawer('岗位需求')" title="本板块明细操作历史 · 含撤销与清空">🕘 操作历史</button>
+    <a class="btn btn-pri" id="btnCreate" href="standard.html" title="进入岗位能力标准共创">＋ 创建招聘需求</a>
+  </div>
+</div>
+
+<!-- ===== 身份说明条：仅业务经理（张一鸣 · 设计中心总监）可见，数据范围收窄到设计部 / 品牌部 ===== -->
+<div class="role-bar" id="roleBar" style="display:none">
+  <span class="rb-ic">🏬</span>
+  <span><b>当前身份：业务经理 · 张一鸣（设计中心总监）</b> · 仅显示设计中心相关岗位（设计部 / 品牌部）· 统计卡与筛选同步收窄到可见范围</span>
+  <span class="rb-r" id="roleBarMeta">其他部门需求由 HR / HRBP 维护</span>
+</div>
+
+<!-- ===== 顶部四统计（数字随顶栏「全部/社招/校招」视角重算，与下方表格间距 24px） ===== -->
+<div class="grid g4">
+  <div class="stat" onclick="statToast(0)">
+    <div class="k">在招岗位</div>
+    <div class="v"><span id="stJob">0</span><small>个</small></div>
+    <div class="d" id="stJobD">—</div>
+  </div>
+  <div class="stat" onclick="statToast(1)">
+    <div class="k">招聘人数</div>
+    <div class="v"><span id="stHead">0</span><small>人</small></div>
+    <div class="d" id="stHeadD">—</div>
+  </div>
+  <div class="stat" onclick="statToast(2)">
+    <div class="k">活跃候选人</div>
+    <div class="v"><span id="stCand">0</span><small>人</small></div>
+    <div class="d" id="stCandD">—</div>
+  </div>
+  <div class="stat" onclick="statToast(3)">
+    <div class="k">智聘计划运行中</div>
+    <div class="v"><span id="stPlan">0</span><small>个</small></div>
+    <div class="d" id="stPlanD">—</div>
+  </div>
+</div>
+
+<!-- ===== 工具行：搜索 + 部门筛选 + 需求状态筛选 + 视图切换 ===== -->
+<div class="toolbar">
+  <div class="f-input" style="min-width:260px"><span style="color:var(--gray-l)">🔍</span><input id="dq" placeholder="搜索岗位名称 / 部门" autocomplete="off" oninput="qChange()"></div>
+  <div class="f-select" id="deptSel" onclick="openDeptMenu(event)">部门：全部 ▾</div>
+  <div class="f-select" id="stateSel" onclick="openStateMenu(event)">需求状态：全部 ▾</div>
+  <div class="right">
+    <div class="seg" id="viewSeg">
+      <i class="on" data-v="job" onclick="setView('job',this)">按岗位</i>
+      <i data-v="dept" onclick="setView('dept',this)">按部门</i>
+    </div>
+  </div>
+</div>
+
+<div class="list-meta" id="listMeta"></div>
+
+<!-- ===== 主表格卡 ===== -->
+<div class="card tcard">
+  <table class="tb" id="jobTb">
+    <thead>
+      <tr>
+        <th style="width:23%">岗位名称</th>
+        <th style="width:13%">所属部门</th>
+        <th style="width:14%">招聘人数</th>
+        <th style="width:12%">活跃候选人</th>
+        <th style="width:13%">智聘计划</th>
+        <th style="width:10%">负责 HR</th>
+        <th style="width:15%">操作</th>
+      </tr>
+    </thead>
+    <tbody id="tbBody"></tbody>
+  </table>
+</div>
+
+<div class="note-bar">
+  <span class="tag tag-amber">模块分工</span>
+  <span id="noteMain"><b>岗位需求</b>定义能力标准与成果要求；表格内的<b>智聘开关</b>只控制启停，AI 触达与初筛建议在「<a href="ai.html" class="ev-link">智聘中心</a>」执行；候选人阶段变更只在「<a href="review.html" class="ev-link">评审台</a>」发生，本页只读展示活跃人数。</span>
+</div>
+
+</div></div></div>
+
+<!-- ===== 部门筛选下拉（自制 .menu，非弹窗） ===== -->
+<div class="menu dmenu" id="deptMenu"></div>
+
+<!-- ===== 需求状态筛选下拉（自制 .menu，非弹窗） ===== -->
+<div class="menu dmenu" id="stateMenu"></div>
+
+<!-- ===== 行操作 ⋮ 菜单 ===== -->
+<div class="menu dmenu" id="rowMenu"></div>
+
+<!-- ===== 岗位需求详情抽屉 ===== -->
+<div class="drawer" id="jobDrawer">
+  <div class="hd"><h3 id="jdTitle">岗位需求详情</h3><span class="x" onclick="CX.closeDrawer('jobDrawer')">✕</span></div>
+  <div class="bd" id="jdBody"></div>
+  <div class="ft" id="jdFoot"></div>
+</div>
+
+<!-- ===== 业务发起招聘需求弹窗（仅业务经理身份走此流程：提交 → 待 HR 确认 → HR 确认发布转招聘中） ===== -->
+<div class="modal" id="createModal">
+  <div class="hd"><h3>创建招聘需求 · 业务发起</h3><span class="x" onclick="CX.closeModal('createModal')">✕</span></div>
+  <div class="bd">
+    <div class="note-bar" style="margin-bottom:18px">
+      <span class="tag tag-amber">流程说明</span>
+      <span>业务经理发起的需求<b>不直接对外发布</b>：提交后状态为「待 HR 确认」，由 <b>韩女士 · HR 负责人</b> 复核编制与能力标准后确认发布，进入「招聘中」并可在智聘中心开启 AI 触达。</span>
+    </div>
+    <div class="field"><label>岗位名称 <b>*</b></label><input class="in" id="cjName" placeholder="例：视觉设计师（品牌方向）"></div>
+    <div class="grid g2" style="gap:14px">
+      <div class="field"><label>所属部门 <b>*</b></label>
+        <select id="cjDept"><option value="设计部">设计部 · 品牌设计中心</option><option value="品牌部">品牌部 · 品牌设计中心</option></select>
+      </div>
+      <div class="field"><label>招聘人数 <b>*</b></label><input class="in" id="cjHead" type="number" min="1" max="20" value="1"></div>
+    </div>
+    <div class="field"><label>招聘类型</label>
+      <select id="cjType"><option value="social">社招</option><option value="campus">校招 / 实习</option></select>
+    </div>
+    <div class="field"><label>需求背景与成果期待（HR 确认时可见）</label>
+      <textarea id="cjNote" placeholder="例：品牌视觉升级二期，需具备完整品牌规范落地案例，能提供上线物料与业务方确认记录…"></textarea>
+    </div>
+  </div>
+  <div class="ft">
+    <span class="dft" style="margin-right:auto;font-size:13px;color:var(--gray-l)">提交后写入需求列表顶部，HR 侧操作列出现「确认发布」</span>
+    <button class="btn btn-ghost" onclick="CX.closeModal('createModal')">取消</button>
+    <button class="btn btn-pri" onclick="submitCreate()">提交给 HR 确认</button>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 岗位需求数据（mock · 与全站候选人字典一致） ===== */
+/* ===== 岗位需求数据（mock · 与全站候选人字典一致）
+   st      需求状态：ing 招聘中 / pause 已暂停 / done 已完成 / closed 已关闭 —— 供「需求状态」筛选与行内标签
+   recruit 视角归属：social 社招 / campus 校招实习 —— 供顶栏「全部/社招/校招」全局视角过滤（data-recruit） ===== */
+var JOBS = [
+  { job:'高级视觉设计师', dept:'设计部', center:'品牌设计中心', types:['社招'], st:'ing', recruit:'social', head:3, split:'正职 2 · 主管 1', cand:12, plan:true, hr:'韩女士', pub:'2026-10-12 发布',
+    caps:['品牌视觉设计','视觉规范构建','跨场景应用延展','动态视觉表达','跨部门协作'],
+    mats:['作品集 PDF / PPT ≥ 20 页，需含品牌主视觉、视觉规范手册与应用延展三类内容','落地证明任一：上线截图、物料实拍、业务方确认记录'],
+    ch:'BOSS直聘 · 智联招聘', quota:'每日 50 条 · 今日已用 46' },
+  { job:'产品经理', dept:'产品部', center:'产品与技术中心', types:['社招'], st:'ing', recruit:'social', head:2, split:'正职 2', cand:18, plan:true, hr:'韩女士', pub:'2026-10-28 发布',
+    caps:['需求洞察','产品设计','数据驱动','商业化思维','跨部门协作'],
+    mats:['需求文档或产品方案 1–2 份（可脱敏），需体现个人负责模块','上线效果证明：数据看板截图、复盘文档或应用市场链接'],
+    ch:'BOSS直聘 · 实习僧', quota:'每日 40 条 · 今日已用 38' },
+  { job:'内容运营', dept:'市场部', center:'市场与品牌中心', types:['校招'], st:'pause', recruit:'campus', head:4, split:'正职 3 · 实习 1', cand:25, plan:false, hr:'刘女士', pub:'2026-11-03 发布',
+    caps:['内容策划','数据复盘','渠道运营','用户洞察','跨团队协作'],
+    mats:['内容作品链接合集 ≥ 5 篇（图文 / 短视频），附账号与阅读数据','操盘复盘 1 份：选题逻辑、投放方式与转化结果说明'],
+    ch:'智联招聘 · 实习僧', quota:'已暂停 · HC 待复核' },
+  { job:'前端工程师', dept:'技术部', center:'产品与技术中心', types:['社招'], st:'ing', recruit:'social', head:3, split:'正职 3', cand:20, plan:false, hr:'刘女士', pub:'2026-11-10 发布',
+    caps:['组件化工程','性能优化','可视化交互','工程化能力','协作规范'],
+    mats:['GitHub 或线上 Demo 链接，需含组件库 / 工程化配置等可核验内容','项目说明：本人负责模块与性能优化前后的指标对比'],
+    ch:'未配置渠道', quota:'未开启 · 待确认 JD 与渠道授权' },
+  { job:'新媒体运营', dept:'品牌部', center:'品牌设计中心', types:['社招'], st:'ing', recruit:'social', head:2, split:'正职 1 · 实习 1', cand:14, plan:true, hr:'刘女士', pub:'2026-11-06 发布',
+    caps:['账号运营','短视频策划','数据复盘','热点敏感','品牌调性把控'],
+    mats:['账号后台或作品合集 ≥ 8 条，需含播放与转化数据','至少 1 条可播放成片链接（showreel / 短视频原片）'],
+    ch:'BOSS直聘 · 智联招聘', quota:'每日 35 条 · 今日已用 29' },
+  { job:'新媒体运营', dept:'市场部', center:'市场与品牌中心', types:['校招'], st:'ing', recruit:'campus', head:3, split:'实习 3', cand:9, plan:false, hr:'韩女士', pub:'2026-11-18 发布',
+    caps:['内容策划','平台运营','数据复盘','用户洞察','跨团队协作'],
+    mats:['校园账号或实习期作品 ≥ 5 篇，附真实阅读 / 播放数据','内容选题复盘 1 份：说明个人贡献边界'],
+    ch:'实习僧', quota:'未开启 · 与品牌部岗位共用话术待拆分' },
+  { job:'后端工程师', dept:'技术部', center:'产品与技术中心', types:['校招'], st:'ing', recruit:'campus', head:4, split:'正职 2 · 实习 2', cand:15, plan:true, hr:'刘女士', pub:'2026-11-14 发布',
+    caps:['服务端基础','数据结构与算法','工程规范','问题定位','协作沟通'],
+    mats:['课程项目或开源贡献 ≥ 1 个，需可运行或可查提交记录','技术说明：本人负责模块、接口设计与性能数据'],
+    ch:'实习僧 · 智联招聘', quota:'每日 30 条 · 今日已用 22' },
+  { job:'视频编导', dept:'内容中心', center:'品牌设计中心', types:['实习'], st:'done', recruit:'campus', head:2, split:'实习 2', cand:9, plan:false, hr:'韩女士', pub:'2026-11-20 发布',
+    caps:['脚本策划','镜头语言','剪辑节奏','选题能力','现场执行'],
+    mats:['成片 ≥ 3 条（可播放链接），需标注本人承担环节','脚本或分镜文档 1 份，体现从选题到成片的完整思路'],
+    ch:'未配置渠道', quota:'未开启 · 待内容中心确认额度' },
+  { job:'HRBP', dept:'人力资源部', center:'职能中心', types:['社招'], st:'closed', recruit:'social', head:1, split:'正职 1', cand:6, plan:false, hr:'韩女士', pub:'2026-11-22 发布',
+    caps:['组织诊断','招聘运营','绩效与激励','员工关系','数据化思考'],
+    mats:['支持业务案例 ≥ 2 个：背景、动作与可量化结果','招聘或组织项目复盘文档 1 份'],
+    ch:'内推 · 智联招聘', quota:'未开启 · 由人力资源部自招' }
+];
+var DEPTS = ['设计部','品牌部','内容中心','产品部','市场部','技术部','人力资源部'];
+var TYPE_CLS = { '社招':'', '校招':'tag-info', '实习':'tag-green' };
+
+/* ===== 身份数据范围（与 shell.js ROLES / NAV 一致：demand 模块对 hr / hrbp / biz 可见，interviewer 无此模块） =====
+   hr / hrbp：全部 9 行（HRBP 与 HR 的权限差异见评估报告——此处按同一数据范围，差异体现在操作权）
+   biz（张一鸣 · 设计中心总监）：只看自己的部门 —— 设计部 + 品牌部
+   interviewer：导航已过滤，直接访问 URL 时按最小权限处理（只读、无创建入口） */
+var ROLE = localStorage.getItem('cx-role') || 'hr';
+var ROLE_WHO = { hr:'韩女士 · HR 负责人', hrbp:'沈亦白 · HRBP', biz:'张一鸣 · 业务经理', interviewer:'陈建宏 · 资深设计专家' };
+if (!ROLE_WHO[ROLE]) ROLE = 'hr';
+var BIZ_DEPTS = ['设计部','品牌部'];                 /* 业务经理的部门数据范围 */
+var HR_SIDE = (ROLE === 'hr' || ROLE === 'hrbp');    /* HR 侧：可见全部行 + 确认发布 */
+function inScope(j){
+  if (ROLE === 'biz') return BIZ_DEPTS.indexOf(j.dept) > -1;
+  return true;
+}
+function visible(j){ return inView(j) && inScope(j); }   /* 统计与列表的统一口径：视角 ∩ 身份范围 */
+function scopeTag(){
+  return ROLE === 'biz' ? '<span class="tag tag-amber">范围：设计中心 · 设计部 / 品牌部</span>' : '';
+}
+
+/* ===== 需求状态 / 全局视角字典 =====
+   STATES 五档 + 全部（招聘中 / 待 HR 确认 / 已暂停 / 已完成 / 已关闭）；「已完成」需求只在「全部」中展示
+   pending 待 HR 确认：业务经理在「岗位需求」页发起、HR 尚未确认发布的需求，不计入在招统计 */
+var ST_LABEL = { ing:'招聘中', pause:'已暂停', done:'已完成', closed:'已关闭', pending:'待 HR 确认' };
+var ST_CLS   = { ing:'tag-green', pause:'tag-gray', done:'tag-info', closed:'tag-red', pending:'tag-amber' };
+var STATES   = [['all','全部'],['ing','招聘中'],['pending','待 HR 确认'],['pause','已暂停'],['done','已完成'],['closed','已关闭']];
+var VIEW_LABEL = { all:'全部', social:'社招', campus:'校招' };
+
+var mode = 'job';
+var curQ = '', curDept = 'all', curState = 'all';
+var curView = localStorage.getItem('cx-view') || 'all';   /* 顶栏全局视角：all / social / campus */
+if (!VIEW_LABEL[curView]) curView = 'all';
+var open = { '设计部':true, '技术部':true };   /* 默认展开：品牌设计中心（设计部）与技术部 */
+var curIdx = -1;
+
+/* ===== 持久化：智聘开关 / 需求状态 / 关闭申请 / 归档 / 业务发起需求 → FLOW.store('demandState') + 全局操作记录 =====
+   回填口径：oplog 按时间序重放、已撤回项直接跳过（撤回真实生效）；demandState 为镜像，加载时按重放结果重写 */
+function replayVal(key, dflt){
+  var arr = FLOW.logList(), v = dflt;
+  for (var i = arr.length - 1; i >= 0; i--){
+    var e = arr[i];
+    if (e && e.undoKey === key && !e.undone) v = e.next;
+  }
+  return v;
+}
+function replaySt(id, b){             /* demandSt 记录为增量对象（st/pub/caps）：合并全部未撤回项 */
+  var arr = FLOW.logList(), v = null;
+  for (var i = arr.length - 1; i >= 0; i--){
+    var e = arr[i];
+    if (e && e.undoKey === 'demandSt:' + id && !e.undone && e.next) v = Object.assign(v || {}, e.next);
+  }
+  if (!v) return { st:b.st, pub:b.pub, caps:b.caps.slice() };
+  return { st:v.st || b.st, pub:v.pub || b.pub, caps:(v.caps || b.caps).slice() };
+}
+function jobId(j){ return j.job + ' | ' + j.dept; }
+var BASE = {};                        /* 每行原始基准（含业务新建行入列时补录）：撤回后恢复原状的兜底 */
+JOBS.forEach(function(j){ BASE[jobId(j)] = { st:j.st, plan:j.plan, pub:j.pub, closeReq:'', caps:j.caps.slice() }; });
+function loadPersist(){
+  var st = FLOW.store, arr = FLOW.logList();
+  /* 1) 业务发起的新需求：重放未撤回记录（新行以创建值为基准，最新提交在最上） */
+  for (var i = arr.length - 1; i >= 0; i--){
+    var e = arr[i];
+    if (e && !e.undone && e.undoKey && e.undoKey.indexOf('demandNew:') === 0 && e.next && e.next.job && e.next.dept){
+      var nj = e.next, id = jobId(nj);
+      if (!BASE[id]){
+        BASE[id] = { st:nj.st, plan:nj.plan, pub:nj.pub, closeReq:'', caps:(nj.caps || []).slice() };
+        JOBS.unshift(nj);
+      }
+    }
+  }
+  /* 2) 每行：需求状态 / 智聘开关 / 关闭申请 重放回填 */
+  var ds = st.get('demandState', {});
+  JOBS.forEach(function(j){
+    var id = jobId(j), b = BASE[id];
+    if (!b) return;
+    var v = replaySt(id, b);
+    j.st = v.st; j.pub = v.pub; j.caps = v.caps;
+    /* 智聘计划以智聘中心为权威方：读写同一 key，两页开关状态天然一致 */
+    j.plan = replayVal('aiPlans:' + j.job, replayVal('demandPlan:' + id, b.plan));   /* 与智聘中心同一 key（纯岗位名），两页开关天然一致 */
+    var rq = replayVal('demandCloseReq:' + id, b.closeReq);
+    if (rq) j.closeReq = rq; else delete j.closeReq;
+    ds[id] = { st:j.st, plan:j.plan, closeReq:rq || '', pub:j.pub };
+  });
+  st.set('demandState', ds);
+}
+function applyPersist(){              /* 撤回后即时重放：统计卡按持久化后的真实数据重算 */
+  loadPersist();
+  renderStats();
+  render();
+}
+function restoreUI(){                 /* 视图 / 搜索 / 部门 / 状态筛选 / 部门组展开态：FLOW.setState 页面命名空间持久，刷新保持 */
+  var m = FLOW.getState('mode', 'job');
+  if (m === 'job' || m === 'dept'){
+    mode = m;
+    Array.prototype.forEach.call(document.querySelectorAll('#viewSeg i'), function(b){ b.classList.toggle('on', b.dataset.v === mode); });
+  }
+  var op = FLOW.getState('open', null);
+  if (op && typeof op === 'object') open = op;
+  curQ = FLOW.getState('q', '');
+  document.getElementById('dq').value = curQ;
+  curDept = FLOW.getState('dept', 'all');
+  document.getElementById('deptSel').textContent = '部门：' + (curDept === 'all' ? '全部' : curDept) + ' ▾';
+  curState = FLOW.getState('state', 'all');
+  if (curState !== 'all' && !ST_LABEL[curState]) curState = 'all';
+  document.getElementById('stateSel').textContent = '需求状态：' + (curState === 'all' ? '全部' : ST_LABEL[curState]) + ' ▾';
+}
+function openOpLog(){                 /* 页头「🕘 操作记录（全系统）」：全局共享记录 + 撤回（撤回后本页状态即时回滚、统计重算） */
+  var dr = FLOW.logDrawer();
+  dr.el.querySelectorAll('[data-undo]').forEach(function(b){
+    b.onclick = function(){
+      var e = FLOW.logList()[+b.dataset.undo];
+      if (!e || e.undone) return;
+      FLOW.logUndo(+b.dataset.undo);
+      applyPersist();
+      dr.close();
+      openOpLog();
+      CX.toast('已撤回「' + e.action + (e.target ? ' · ' + e.target : '') + '」· 需求状态已回滚，统计卡同步重算');
+    };
+  });
+}
+/* 页头入口已改为本板块「操作历史」，全系统撤回走顶栏；此处把撤回后的本页回滚接到顶栏通道上（沿用 applyPersist，不另造机制） */
+window.addEventListener('cx-undo', function () { applyPersist(); });
+
+/* ===== 过滤：身份数据范围 → 全局视角（顶栏）→ 部门 → 需求状态 → 关键词，取交集 ===== */
+function inView(j){ return curView === 'all' || j.recruit === curView; }
+function match(j){
+  if (!inScope(j)) return false;   /* 业务经理只看设计部 / 品牌部 */
+  if (!inView(j)) return false;
+  if (curDept !== 'all' && j.dept !== curDept) return false;
+  if (curState !== 'all' && j.st !== curState) return false;
+  if (!curQ) return true;
+  return j.job.indexOf(curQ) > -1 || j.dept.indexOf(curQ) > -1 || j.center.indexOf(curQ) > -1;
+}
+function typeTags(j){ return j.types.map(function(t){ return '<span class="tag ' + TYPE_CLS[t] + '">' + t + '</span>'; }).join(''); }
+function stTag(j){ return j.st !== 'ing' ? '<span class="tag ' + ST_CLS[j.st] + '">' + ST_LABEL[j.st] + '</span>' : ''; }
+function viewBadge(){
+  return '<span class="tag' + (curView === 'all' ? '' : ' tag-amber') + '">视角：' + VIEW_LABEL[curView]
+    + ' · 状态：' + (curState === 'all' ? '全部' : ST_LABEL[curState]) + '</span>';
+}
+
+/* ===== 岗位行：data-recruit 供顶栏全局视角过滤（shell.js 识别），data-state 供需求状态筛选，
+   data-owner-dept 供身份数据范围过滤（业务经理=设计部/品牌部） ===== */
+function rowHtml(j, i, isSub){
+  var cls = isSub ? ' class="sub"' : '';
+  var deptCell = isSub
+    ? '<td><span class="dept-mute">' + j.dept + '</span><span class="hd-split">' + j.center + '</span></td>'
+    : '<td>' + j.dept + '<span class="hd-split">' + j.center + '</span></td>';
+  var sw = (ROLE === 'biz' || ROLE === 'interviewer')
+    ? '<span class="sw' + (j.plan ? ' on' : '') + '" title="智聘计划由 HR 启停，你的身份只读" onclick="swPlan(this,' + i + ')"></span>'
+    : '<span class="sw' + (j.plan ? ' on' : '') + '" title="智聘计划开关" onclick="swPlan(this,' + i + ')"></span>';
+  return '<tr' + cls + ' data-i="' + i + '" data-recruit="' + j.recruit + '" data-state="' + j.st + '" data-owner-dept="' + j.dept + '">'
+    + '<td><div class="jn"><b>' + j.job + '</b>' + typeTags(j) + stTag(j) + '</div></td>'
+    + deptCell
+    + '<td><span class="hd-num">' + j.head + '</span> 人<span class="hd-split">' + j.split + '</span></td>'
+    + '<td><span class="cand-l" onclick="goCand(' + i + ')">' + j.cand + '</span><span class="hd-split">人 · 在投简历</span></td>'
+    + '<td><div class="plan-cell">' + sw
+      + '<span class="pl' + (j.plan ? ' on' : '') + '">' + (j.plan ? '运行中' : '已暂停') + '</span></div></td>'
+    + '<td>' + j.hr + '</td>'
+    + '<td class="ops"><a onclick="openJob(' + i + ')">详情</a><a href="standard.html">共创</a>'
+      + (canPublish(j) ? '<a onclick="confirmPub(' + i + ')">确认发布</a>' : '')
+      + '<a style="padding:0 6px;margin:0" onclick="openRowMenu(event,' + i + ')" title="更多操作">⋮</a></td>'
+    + '</tr>';
+}
+/* HR 侧对「待 HR 确认」行的操作权 */
+function canPublish(j){ return HR_SIDE && j.st === 'pending'; }
+function emptyRow(){
+  var why = [];
+  if (ROLE === 'biz') why.push('身份范围「设计中心 · 设计部 / 品牌部」');
+  if (curView !== 'all') why.push('视角「' + VIEW_LABEL[curView] + '」');
+  if (curDept !== 'all') why.push('部门「' + curDept + '」');
+  if (curState !== 'all') why.push('状态「' + ST_LABEL[curState] + '」');
+  if (curQ) why.push('关键词「' + curQ + '」');
+  return '<tr class="empty"><td colspan="7">未找到匹配 ' + (why.length ? why.join(' + ') : '当前条件')
+    + ' 的岗位需求 · ' + (ROLE === 'biz'
+      ? '业务身份仅显示本部门岗位，其他部门需求由 HR / HRBP 维护；可用页头「＋ 创建招聘需求」发起'
+      : '可切换顶栏视角，或把部门 / 需求状态放宽到「全部」') + '</td></tr>';
+}
+
+/* ===== 按岗位视图（排序：智聘运行中 → 已暂停，同组内按活跃候选人降序） ===== */
+function renderJobView(){
+  var list = [];
+  JOBS.forEach(function(j,i){ if (match(j)) list.push([j,i]); });
+  list.sort(function(a,b){ return (b[0].plan?1:0)-(a[0].plan?1:0) || b[0].cand-a[0].cand; });
+  var h = '', n = 0, run = 0, heads = 0;
+  list.forEach(function(k){ h += rowHtml(k[0],k[1],false); n++; if (k[0].plan) run++; heads += k[0].head; });
+  document.getElementById('tbBody').innerHTML = h || emptyRow();
+  document.getElementById('listMeta').innerHTML =
+      '共 <b>' + n + '</b> 个岗位需求 · 智聘运行中 <b>' + run + '</b> 个 · 招聘人数合计 <b>' + heads + '</b> 人'
+    + viewBadge() + scopeTag()
+    + '<span class="tip">' + (ROLE === 'biz'
+        ? '排序：智聘运行中 → 已暂停，同组内按活跃候选人降序；页头可发起新需求（提交后待 HR 确认）'
+        : '排序：智聘运行中 → 已暂停，同组内按活跃候选人降序；点击行内「详情」查看需求概览') + '</span>';
+}
+
+/* ===== 按部门视图：部门行（grp）+ 岗位子行（sub） ===== */
+function renderDeptView(){
+  var h = '', shown = 0, run = 0, groups = 0;
+  DEPTS.forEach(function(d){
+    var kids = [];
+    JOBS.forEach(function(j,i){ if (j.dept === d && match(j)) kids.push([j,i]); });
+    if (!kids.length) return;                 /* 该部门在当前视角 / 筛选下无岗位，整组不显示 */
+    groups++;
+    var isOpen = isGrpOpen(d);
+    var cands = 0, heads = 0, r = 0;
+    kids.forEach(function(k){ cands += k[0].cand; heads += k[0].head; if (k[0].plan) r++; });
+    run += r; shown += kids.length;
+    h += '<tr class="grp' + (isOpen ? ' open' : '') + '" data-dept="' + d + '" data-owner-dept="' + d + '" role="button" tabindex="0" title="点击展开 / 收起该部门岗位">'
+      + '<td colspan="7"><span class="gcaret">▸</span><b>' + d + '</b>'
+      + '<span class="tag">' + kids[0][0].center + '</span>'
+      + '<span class="gmeta">在招岗位 ' + kids.length + ' 个 · 招聘人数 ' + heads + ' 人 · 活跃候选人 ' + cands + ' 人 · 智聘运行中 ' + r + ' 个</span>'
+      + '<span class="gop" style="float:right">' + (isOpen ? '收起 ▴' : '展开 ▾') + '</span></td></tr>';
+    if (isOpen) kids.forEach(function(k){ h += rowHtml(k[0], k[1], true); });
+  });
+  document.getElementById('tbBody').innerHTML = h || emptyRow();
+  document.getElementById('listMeta').innerHTML =
+      '共 <b>' + shown + '</b> 个岗位需求 · 分布在 <b>' + groups + '</b> 个部门 · 智聘运行中 <b>' + run + '</b> 个'
+    + viewBadge() + scopeTag()
+    + '<span class="tip">点击部门行展开 / 收起该部门岗位；子行 hover 为浅琥珀底，与部门行 hover 区分</span>';
+}
+
+/* ===== 部门分组展开状态（修复：状态显式落表，点击必翻转） =====
+   open[d] === undefined 时按当前筛选初始化——搜索 / 部门 / 状态任一生效则默认展开，
+   之后完全以用户点击为准，不再被 auto 逻辑覆盖（原实现里 auto 分支会让首次点击"看起来没反应"）。 */
+function isGrpOpen(d){
+  if (open[d] === undefined) open[d] = !!(curQ || curDept !== 'all' || curState !== 'all');
+  return open[d] !== false;
+}
+function toggleGrp(d){
+  if (!d) return;
+  open[d] = !isGrpOpen(d);
+  FLOW.setState('open', open);   /* 部门组展开/收起态持久：刷新保持 */
+  render();
+  var n = 0;
+  JOBS.forEach(function(j){ if (j.dept === d && match(j)) n++; });
+  CX.toast('「' + d + '」部门组已' + (open[d] ? '展开 · 显示 ' + n + ' 个岗位子行' : '收起 · 隐藏 ' + n + ' 个岗位子行'));
+}
+
+/* ===== 渲染入口 ===== */
+function render(){ mode === 'job' ? renderJobView() : renderDeptView(); }
+function setView(v, el){
+  if (v === mode) return;
+  mode = v;
+  FLOW.setState('mode', v);   /* 视图切换持久：刷新保持 */
+  Array.prototype.forEach.call(document.querySelectorAll('#viewSeg i'), function(b){ b.classList.toggle('on', b === el); });
+  render();
+  var n = JOBS.filter(match).length;
+  CX.toast(v === 'job'
+    ? '已切换到「按岗位」视图 · ' + n + ' 行岗位需求平铺' + (curView === 'all' ? '（新媒体运营在品牌部、市场部同时招聘）' : '（视角：' + VIEW_LABEL[curView] + '）')
+    : '已切换到「按部门」视图 · 按部门分组，点击部门行展开 / 收起岗位');
+}
+function qChange(){ curQ = (document.getElementById('dq').value || '').trim(); FLOW.setState('q', curQ); render(); }
+
+/* ===== 统计卡：口径 = 顶栏视角 ∩ 身份数据范围的全部可见行（不受搜索/部门/状态筛选影响） ===== */
+var S = {};
+function setNum(el, to){
+  if (!el) return;
+  var from = parseInt(String(el.textContent).replace(/[^\d-]/g, ''), 10); if (isNaN(from)) from = 0;
+  if (from === to) { el.textContent = to; return; }
+  var t0 = Date.now(), dur = 520;
+  (function step(){
+    var k = Math.min(1, (Date.now() - t0) / dur);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) setTimeout(step, 16); else el.textContent = to;
+  })();
+}
+function renderStats(){
+  var vs = JOBS.filter(visible);   /* 身份数据范围收窄后重算：业务经理只统计设计部 / 品牌部可见行 */
+  var act = vs.filter(function(j){ return j.st === 'ing' || j.st === 'pause'; });   /* 在招 = 招聘中 + 已暂停（待 HR 确认不计入） */
+  var pendN = vs.filter(function(j){ return j.st === 'pending'; }).length;
+  var heads = 0, cands = 0, plan = 0, ing = 0, pause = 0;
+  act.forEach(function(j){ heads += j.head; if (j.st === 'ing') ing++; else pause++; });
+  vs.forEach(function(j){ cands += j.cand; if (j.plan) plan++; });
+  var depts = {}, dual = {};
+  act.forEach(function(j){ depts[j.dept] = 1; (dual[j.job] = dual[j.job] || {})[j.dept] = 1; });
+  var nDual = 0; Object.keys(dual).forEach(function(k){ if (Object.keys(dual[k]).length > 1) nDual++; });
+  var mix = { '正职':0, '实习':0, '主管':0 };
+  act.forEach(function(j){ j.split.split('·').forEach(function(p){
+    var m = p.trim().match(/^(\D+?)\s*(\d+)$/); if (m && mix[m[1]] !== undefined) mix[m[1]] += (+m[2]);
+  }); });
+  var today = Math.round(cands / 128 * 12), ai = Math.round(today * 0.75);
+  S = { job:act.length, head:heads, cand:cands, plan:plan, rows:vs.length, depts:Object.keys(depts).length,
+        dual:nDual, ing:ing, pause:pause, pend:pendN, today:today, ai:ai,
+        mixTxt:Object.keys(mix).filter(function(k){ return mix[k]; }).map(function(k){ return k + ' ' + mix[k]; }).join(' · ') };
+  setNum(document.getElementById('stJob'), S.job);
+  setNum(document.getElementById('stHead'), S.head);
+  setNum(document.getElementById('stCand'), S.cand);
+  setNum(document.getElementById('stPlan'), S.plan);
+  document.getElementById('stJobD').textContent = '视角「' + VIEW_LABEL[curView] + '」· 招聘中 ' + ing + ' · 已暂停 ' + pause
+    + (pendN ? ' · 待 HR 确认 ' + pendN : '') + ' · 覆盖 ' + S.depts + ' 个部门'
+    + (ROLE === 'biz' ? '（业务视角：仅设计部 / 品牌部）' : '');
+  document.getElementById('stHeadD').textContent = S.mixTxt;
+  document.getElementById('stCandD').innerHTML = '今日新增 <span class="up">' + today + ' 人</span> · ' + ai + ' 人来自 AI 触达';
+  document.getElementById('stPlanD').textContent = '另有 ' + (vs.length - plan) + ' 个已暂停或未开启';
+}
+function statToast(i){
+  var v = ' · 视角「' + VIEW_LABEL[curView] + '」由顶栏切换'
+    + (ROLE === 'biz' ? ' · 身份范围「设计中心 · 设计部 / 品牌部」' : '');
+  CX.toast([
+    '在招岗位 ' + S.job + ' 个（招聘中 ' + S.ing + ' · 已暂停 ' + S.pause + '）· 覆盖 ' + S.depts + ' 个部门'
+      + (S.pend ? ' · 另有 ' + S.pend + ' 个「待 HR 确认」未计入在招' : '')
+      + (S.dual ? '，其中 ' + S.dual + ' 个岗位双部门在招' : '') + v,
+    '招聘人数合计 ' + S.head + ' 人 · ' + S.mixTxt + '（示例数据）' + v,
+    '活跃候选人 ' + S.cand + ' 人 · 今日新增 ' + S.today + ' 人，其中 ' + S.ai + ' 人来自 AI 智聘触达；明细见「候选人与作品」' + v,
+    ROLE === 'biz'
+      ? '智聘运行中 ' + S.plan + ' 个计划 · 启停与执行由 HR 在「智聘中心」负责，业务身份可查看状态、不代为开关' + v
+      : '智聘运行中 ' + S.plan + ' 个计划 · 执行与建议统一在「智聘中心」管理，本页开关只控制启停' + v
+  ][i]);
+}
+
+/* ===== 智聘开关：HR 侧可启停；业务 / 面试官身份只读（执行权在智聘中心，属 HR 侧模块） ===== */
+function swPlan(el, i){
+  if (!HR_SIDE){
+    CX.toast('「' + JOBS[i].job + ' · ' + JOBS[i].dept + '」智聘计划的启停由 HR 负责——你的身份可查看运行状态，不代为开关');
+    return;
+  }
+  el.classList.toggle('on');
+  var on = el.classList.contains('on');
+  JOBS[i].plan = on;
+  var id = jobId(JOBS[i]);
+  var ds = FLOW.store.get('demandState', {});
+  ds[id] = ds[id] || {}; ds[id].plan = on; FLOW.store.set('demandState', ds);
+  var ap = FLOW.store.get('aiPlans', {}); ap[JOBS[i].job] = on; FLOW.store.set('aiPlans', ap);
+  FLOW.logAdd({ action: on ? '开启智聘计划' : '暂停智聘计划', target: JOBS[i].job + ' · ' + JOBS[i].dept,
+    detail: on ? '已暂停 → 运行中 · 智聘中心按额度继续触达' : '运行中 → 已暂停 · 不再产生新触达',
+    undoable: true, undoKey: 'aiPlans:' + JOBS[i].job, next: on });
+  var lab = el.parentNode.querySelector('.pl');
+  lab.textContent = on ? '运行中' : '已暂停';
+  lab.classList.toggle('on', on);
+  renderStats(); render();   /* 统计卡与列表说明随之重算（按岗位视图会重新排序） */
+  CX.toast('「' + JOBS[i].job + ' · ' + JOBS[i].dept + '」智聘计划已' + (on ? '开启' : '暂停') + '——已持久保存并写入本板块操作历史，可撤销');
+}
+
+/* ===== 活跃候选人 → 候选人列表 ===== */
+function goCand(i){
+  var j = JOBS[i];
+  CX.toast(j.cand + ' 位活跃候选人 · 正在跳转「候选人与作品」并按「' + j.job + '」过滤');
+  setTimeout(function(){ location.href = 'candidates.html'; }, 700);
+}
+
+/* ===== 部门筛选下拉（业务身份只列自己的部门） ===== */
+function deptList(){ return ROLE === 'biz' ? DEPTS.filter(function(d){ return BIZ_DEPTS.indexOf(d) > -1; }) : DEPTS; }
+function openDeptMenu(e){
+  var m = document.getElementById('deptMenu');
+  var dl = deptList();
+  var h = '<a data-d="all" onclick="pickDept(this)">全部部门（' + dl.length + ' 个' + (ROLE === 'biz' ? ' · 设计中心' : '') + '）</a>';
+  dl.forEach(function(d){
+    var n = 0; JOBS.forEach(function(j){ if (j.dept === d && inScope(j)) n++; });
+    h += '<a data-d="' + d + '" onclick="pickDept(this)">' + (curDept === d ? '✓ ' : '&nbsp;&nbsp;') + d + '<span style="margin-left:auto;font-size:13px;color:var(--gray-l)">' + n + ' 个岗位</span></a>';
+  });
+  if (ROLE === 'biz') h += '<hr><div style="font-size:12.5px;color:var(--gray-l);padding:2px 12px 6px;line-height:1.6">身份数据范围：仅设计中心（设计部 / 品牌部）· 其他部门需求不可见</div>';
+  m.innerHTML = h;
+  var r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = r.left + 'px';
+  m.classList.toggle('show');
+}
+function pickDept(el){
+  curDept = el.dataset.d;
+  FLOW.setState('dept', curDept);   /* 部门筛选持久：刷新保持 */
+  document.getElementById('deptSel').textContent = '部门：' + (curDept === 'all' ? '全部' : curDept) + ' ▾';
+  document.getElementById('deptMenu').classList.remove('show');
+  render();
+  CX.toast((curDept === 'all' ? '已显示全部部门' : '已筛选部门：' + curDept)
+    + ' · 当前命中 ' + JOBS.filter(match).length + ' 个岗位需求（' + (mode === 'job' ? '按岗位视图' : '按部门视图') + '）');
+}
+
+/* ===== 需求状态筛选下拉（真正可用：展开 .menu → 选择 → 过滤表格行 + 计数 + toast） ===== */
+function openStateMenu(e){
+  var m = document.getElementById('stateMenu');
+  var h = '';
+  STATES.forEach(function(s){
+    var n = JOBS.filter(function(j){ return visible(j) && (s[0] === 'all' || j.st === s[0]); }).length;
+    h += '<a data-s="' + s[0] + '" onclick="pickState(this)">' + (curState === s[0] ? '✓ ' : '&nbsp;&nbsp;') + s[1]
+      + '<span style="margin-left:auto;font-size:13px;color:var(--gray-l)">' + n + ' 个</span></a>';
+  });
+  h += '<hr><div style="font-size:12.5px;color:var(--gray-l);padding:2px 12px 6px;line-height:1.6">'
+    + (ROLE === 'biz'
+        ? '「待 HR 确认」= 你在本页发起、HR 尚未确认发布的需求<br>计数随顶栏视角「' + VIEW_LABEL[curView] + '」与身份范围联动'
+        : '「已完成」需求（视频编导）仅在<b>全部</b>状态下展示<br>计数随顶栏视角「' + VIEW_LABEL[curView] + '」联动') + '</div>';
+  m.innerHTML = h;
+  var r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = r.left + 'px';
+  m.classList.toggle('show');
+}
+function pickState(el){
+  curState = el.dataset.s;
+  FLOW.setState('state', curState);   /* 状态筛选持久：刷新保持 */
+  document.getElementById('stateSel').textContent = '需求状态：' + (curState === 'all' ? '全部' : ST_LABEL[curState]) + ' ▾';
+  document.getElementById('stateMenu').classList.remove('show');
+  render();
+  var n = JOBS.filter(match).length;
+  CX.toast(curState === 'all'
+    ? '需求状态已放宽为「全部」· 视角「' + VIEW_LABEL[curView] + '」下展示 ' + n + ' 个岗位需求'
+    : '已筛选需求状态「' + ST_LABEL[curState] + '」· 命中 ' + n + ' 个岗位需求（视角：' + VIEW_LABEL[curView] + '）');
+}
+
+/* ===== 行操作 ⋮ 菜单（按身份给操作权：智聘执行入口只给 HR 侧） ===== */
+function openRowMenu(e, i){
+  e.stopPropagation();
+  curIdx = i;
+  var j = JOBS[i];
+  var m = document.getElementById('rowMenu');
+  var h = '<div style="font-size:13px;color:var(--gray-l);padding:6px 12px 8px">' + j.job + ' · ' + j.dept
+    + (j.st === 'pending' ? ' · <span style="color:var(--amber-deep);font-weight:600">' + ST_LABEL.pending + '</span>' : '') + '</div>';
+  if (HR_SIDE){
+    h += '<a href="ai.html">→ 进入智聘中心（执行与建议）</a>'
+      + '<a onclick="menuAct(\'sync\')">同步到智聘规则</a>';
+  } else {
+    h += '<a href="review.html">→ 查看评审台（该岗位候选人）</a>'
+      + '<div style="font-size:12.5px;color:var(--gray-l);padding:2px 12px 8px;line-height:1.6">智聘执行与初筛建议由 HR 在「智聘中心」负责，业务身份不含该模块</div>';
+  }
+  h += '<hr>'
+    + (canPublish(j) ? '<a onclick="confirmPub(' + i + ')">确认发布（转招聘中）</a>' : '')
+    + '<a onclick="menuAct(\'close\')">关闭申请</a>';
+  if (HR_SIDE) h += '<a onclick="menuAct(\'arch\')">归档需求</a>';
+  h += '<a onclick="menuAct(\'exp\')">导出需求表</a>';
+  m.innerHTML = h;
+  var r = e.currentTarget.getBoundingClientRect();
+  m.classList.add('show');
+  var w = 246;
+  m.style.top = (r.bottom + 6) + 'px';
+  m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 12)) + 'px';
+}
+function menuAct(kind){
+  var j = JOBS[curIdx] || JOBS[0];
+  document.getElementById('rowMenu').classList.remove('show');
+  if (kind === 'sync') CX.toast('「' + j.job + '」能力维度与材料要求已同步为智聘初筛规则：仅影响后续建议，历史采纳记录保留');
+  else if (kind === 'close') reqClose(j);
+  else if (kind === 'arch') reqArch(j);
+  else reqExport(j);
+}
+
+/* ===== 行操作真实化（新增）：导出 = FLOW.csv 下载需求表；关闭/归档 = FLOW.modal（原因+确认）后行状态 tag 真实改变，统计卡与筛选同步重算 ===== */
+ST_LABEL.arch = '已归档';   /* 归档态沿用既有 tag 体系：tag-gray，不计入在招（act 口径只含 ing/pause） */
+ST_CLS.arch = 'tag-gray';
+function reqNow(){
+  var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function reqClose(j){
+  FLOW.modal({
+    title: '关闭申请 · ' + j.job + ' · ' + j.dept, danger: true,
+    okText: HR_SIDE ? '确认关闭' : '提交关闭申请',
+    intro: '关闭后该岗位需求停止对外展示；在投 <b>' + j.cand + '</b> 位候选人继续当前评审，需求与候选人记录保留可查。',
+    fields: [
+      { key: 'reason', label: '关闭原因', type: 'select', options: ['HC 取消', '岗位已满编', '预算冻结', '方向调整', '其他'], value: 'HC 取消' },
+      { key: 'note', label: '补充说明', type: 'textarea', ph: HR_SIDE ? '选填：关闭背景…' : '选填：向 ' + j.hr + ' 说明背景…' }
+    ],
+    onOk: function (vals) {
+      if (HR_SIDE) {
+        j.st = 'closed';
+        j.pub = j.pub + ' · ' + reqNow() + ' 关闭（' + vals.reason + '）· ' + ROLE_WHO[ROLE];
+        FLOW.logAdd({ action:'关闭需求', target:j.job + ' · ' + j.dept, detail:'状态 → 已关闭（' + vals.reason + '）· 停止对外展示',
+          undoable: true, undoKey:'demandSt:' + jobId(j), next:{ st:'closed', pub:j.pub } });
+        renderStats(); render();
+        CX.toast('「' + j.job + ' · ' + j.dept + '」已关闭 · 状态转为「已关闭」· 停止对外展示（在投 ' + j.cand + ' 人继续评审）· 已持久保存，可在「🕘 操作记录（全系统）」撤回');
+      } else {
+        j.closeReq = vals.reason + (vals.note ? ' · ' + vals.note : '');
+        FLOW.logAdd({ action:'提交关闭申请', target:j.job + ' · ' + j.dept, detail:'已提交至 ' + j.hr + ' 复核 · 已通知负责 HR，不可撤回',
+          undoable: false, undoKey:'demandCloseReq:' + jobId(j), next:j.closeReq });
+        render();
+        CX.toast('「' + j.job + ' · ' + j.dept + '」关闭申请已提交至 ' + j.hr + ' 复核 · 复核通过后停止对外展示（在投 ' + j.cand + ' 人继续评审）');
+      }
+    }
+  });
+}
+function reqArch(j){
+  FLOW.modal({
+    title: '归档需求 · ' + j.job + ' · ' + j.dept, okText: '确认归档',
+    intro: '归档后：需求与候选人记录保留，不再计入在招岗位统计；决策与评审留痕仍可在列表「全部」状态查看。',
+    fields: [{ key: 'reason', label: '归档原因', type: 'select', options: ['已完成交付', '岗位取消', '并入其他岗位', '其他'], value: '已完成交付' }],
+    onOk: function (vals) {
+      j.st = 'arch';
+      FLOW.logAdd({ action:'归档需求', target:j.job + ' · ' + j.dept, detail:'状态 → 已归档（' + vals.reason + '）· 不再计入在招统计',
+        undoable: true, undoKey:'demandSt:' + jobId(j), next:{ st:'arch' } });
+      renderStats(); render();
+      CX.toast('「' + j.job + ' · ' + j.dept + '」已归档 · 状态转为「已归档」· 不再计入在招岗位统计（' + vals.reason + '）· 已持久保存，可在「🕘 操作记录（全系统）」撤回');
+    }
+  });
+}
+function reqExport(j){
+  FLOW.csv('需求表_' + j.job + '_' + j.dept + '.csv', ['字段', '内容'], [
+    ['岗位名称', j.job], ['所属部门', j.dept], ['所属中心', j.center],
+    ['招聘类型', j.types.join(' / ')], ['需求状态', ST_LABEL[j.st] || j.st],
+    ['招聘人数', j.head + ' 人（' + j.split + '）'], ['在投候选人', j.cand + ' 人'],
+    ['跟进 HR', j.hr], ['发布与流转', j.pub],
+    ['能力维度', j.caps.join('、')], ['成果材料要求', j.mats.join('；')],
+    ['投放渠道', j.ch], ['智聘额度', j.quota], ['导出时间', reqNow()]
+  ]);
+}
+
+/* ===== HR 侧：确认发布「待 HR 确认」需求 → 状态转招聘中 ===== */
+function confirmPub(i){
+  var j = JOBS[i];
+  document.getElementById('rowMenu').classList.remove('show');
+  CX.closeAll();   /* 抽屉 / 弹窗与遮罩一并收起，避免确认后遮罩残留 */
+  if (j.st !== 'pending'){ CX.toast('「' + j.job + '」当前状态为「' + ST_LABEL[j.st] + '」，无需确认发布'); return; }
+  j.st = 'ing';
+  j.pub = '2026-11-26 15:10 确认发布 · ' + ROLE_WHO[ROLE];
+  j.caps = ['待与业务共创能力标准'];
+  FLOW.logAdd({ action:'确认发布需求', target:j.job + ' · ' + j.dept, detail:'待 HR 确认 → 招聘中 · 对外发布，可开启智聘触达',
+    undoable: true, undoKey:'demandSt:' + jobId(j), next:{ st:'ing', pub:j.pub, caps:j.caps.slice() } });
+  renderStats(); render();
+  CX.toast('「' + j.job + ' · ' + j.dept + '」已确认发布 · 状态转为「招聘中」，可开启智聘计划对外触达');
+}
+
+/* ===== 业务经理：页头发起招聘需求（提交 → 待 HR 确认） ===== */
+function openCreate(){
+  CX.openModal('createModal');
+  var d = FLOW.getState('cjDraft', null);   /* 发起需求草稿回填：上次未提交的输入仍在 */
+  if (d && typeof d === 'object') ['cjName', 'cjDept', 'cjHead', 'cjType', 'cjNote'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && d[id] !== undefined && document.activeElement !== el) el.value = d[id];
+  });
+  setTimeout(function(){ var el = document.getElementById('cjName'); if (el) el.focus(); }, 140);
+}
+function submitCreate(){
+  var name = (document.getElementById('cjName').value || '').trim();
+  var dept = document.getElementById('cjDept').value || '设计部';
+  if (BIZ_DEPTS.indexOf(dept) < 0) dept = '设计部';   /* 兜底：业务身份只能在自己的部门范围内发起 */
+  var head = parseInt(document.getElementById('cjHead').value, 10) || 1;
+  var rc = document.getElementById('cjType').value || 'social';
+  var note = (document.getElementById('cjNote').value || '').trim();
+  if (!name){ CX.toast('请填写岗位名称 · 业务发起需求至少要有岗位名'); document.getElementById('cjName').focus(); return; }
+  if (JOBS.some(function(j){ return j.job === name && j.dept === dept; })){ CX.toast('「' + name + ' · ' + dept + '」已存在需求，请在列表中查看状态'); return; }
+  JOBS.unshift({ job:name, dept:dept, center:'品牌设计中心', types:[rc === 'social' ? '社招' : '校招'], st:'pending', recruit:rc,
+    head:head, split:'正职 ' + head, cand:0, plan:false, hr:'韩女士', pub:'2026-11-26 15:02 业务提交 · 待 HR 确认',
+    caps:['待与 HR 共创能力标准'],
+    mats:[note || '待 HR 复核后补充成果材料要求', '业务发起需求：编制与 JD 由 ' + ROLE_WHO.biz + ' 与 ' + '韩女士' + ' 共同确认'],
+    ch:'未配置渠道', quota:'未开启 · 待 HR 确认发布' });
+  /* 业务发起的需求（待 HR 确认）持久：入列即快照基准 + 写全局记录（已通知 HR，不可撤回） */
+  var nj = JOBS[0], nid = jobId(nj);
+  BASE[nid] = { st:nj.st, plan:nj.plan, pub:nj.pub, closeReq:'', caps:nj.caps.slice() };
+  FLOW.logAdd({ action:'发起招聘需求', target:nj.job + ' · ' + nj.dept, detail:'待 HR 确认 · 已提交至 ' + nj.hr + ' 复核，不可撤回',
+    undoable: false, undoKey:'demandNew:' + nid, next: JSON.parse(JSON.stringify(nj)) });
+  document.getElementById('cjName').value = ''; document.getElementById('cjNote').value = '';
+  FLOW.clearState('cjDraft');   /* 提交成功即清草稿 */
+  CX.closeModal('createModal');
+  if (curState !== 'all'){ curState = 'all'; FLOW.setState('state', 'all'); document.getElementById('stateSel').textContent = '需求状态：全部 ▾'; }
+  if (curDept !== 'all'){ curDept = 'all'; FLOW.setState('dept', 'all'); document.getElementById('deptSel').textContent = '部门：全部 ▾'; }
+  renderStats(); render();
+  CX.toast('需求已提交，HR 韩女士确认后进入招聘中——已持久保存，刷新后仍在列表顶部'
+    + (curView !== 'all' && rc !== curView ? '（新需求为' + (rc === 'social' ? '社招' : '校招') + '，当前顶栏视角「' + VIEW_LABEL[curView] + '」下暂不可见）' : ''));
+}
+document.addEventListener('click', function(e){
+  ['deptMenu','stateMenu','rowMenu'].forEach(function(id){
+    var m = document.getElementById(id);
+    var onAnchor = e.target.closest && e.target.closest('#deptSel,#stateSel');
+    if (m.classList.contains('show') && !m.contains(e.target) && !onAnchor) m.classList.remove('show');
+  });
+});
+
+/* ===== 发起需求表单：输入即防抖存草稿（只写 localStorage，不回写输入框、不抢光标） ===== */
+(function wireCjDraft(){
+  var ids = ['cjName', 'cjDept', 'cjHead', 'cjType', 'cjNote'], t0 = null;
+  function save(){
+    var d = {};
+    ids.forEach(function (id) { var el = document.getElementById(id); if (el) d[id] = el.value; });
+    FLOW.setState('cjDraft', d);
+  }
+  ids.forEach(function (id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(save, 400); });
+    el.addEventListener('change', save);
+  });
+})();
+
+/* ===== 需求详情抽屉 ===== */
+function openJob(i){
+  curIdx = i;
+  var j = JOBS[i];
+  document.getElementById('jdTitle').textContent = j.job + ' · 需求详情';
+  var chips = j.caps.map(function(c){ return '<span class="tag tag-info">' + c + '</span>'; }).join('');
+  var mats = j.mats.map(function(m,k){ return '<div class="req-line"><i>' + (k+1) + '</i><span>' + m + '</span></div>'; }).join('');
+  document.getElementById('jdBody').innerHTML =
+      '<div class="jn" style="margin-bottom:14px"><b style="font-size:16px">' + j.job + '</b>' + typeTags(j)
+    + '<span class="tag ' + ST_CLS[j.st] + '"><span class="dot" style="background:currentColor"></span>' + ST_LABEL[j.st] + '</span>'
+    + '<span class="tag ' + (j.plan ? 'tag-amber' : 'tag-gray') + '">智聘' + (j.plan ? '运行中' : '已暂停') + '</span></div>'
+    + '<div class="dl">'
+    + '<span class="dt">所属部门</span><span>' + j.dept + ' · ' + j.center + '</span>'
+    + '<span class="dt">视角归属</span><span>' + (j.recruit === 'social' ? '社招' : '校招 / 实习') + ' · 由顶栏「全部/社招/校招」全局过滤</span>'
+    + '<span class="dt">招聘人数</span><span>' + j.head + ' 人（' + j.split + '）</span>'
+    + '<span class="dt">活跃候选人</span><span>' + j.cand + ' 人 · 明细见「候选人与作品」</span>'
+    + '<span class="dt">负责 HR</span><span>' + j.hr + '</span>'
+    + '<span class="dt">发布时间</span><span>' + j.pub + '</span>'
+    + '</div>'
+    + '<div class="dsec">能力维度（岗位独立配置，可随时增删）</div><div class="chiprow">' + chips + '</div>'
+    + '<div class="dsec">成果材料要求</div>' + mats
+    + '<div class="dsec">智聘执行配置</div>'
+    + '<div class="dbox">渠道：<b>' + j.ch + '</b><br>额度：<b>' + j.quota + '</b><br>'
+    + (HR_SIDE ? 'AI 触达与初筛建议统一在「智聘中心」查看与采纳。'
+               : 'AI 触达与初筛建议由 HR 在「智聘中心」执行与采纳——业务身份可查看配置结果，执行与规则调整由 HR 负责。') + '</div>';
+  var foot = '<span class="dft"><a class="btn btn-ghost btn-sm" href="standard.html">编辑能力标准 →</a>';
+  if (HR_SIDE) foot += '<a class="btn btn-ghost btn-sm" href="ai.html">进入智聘中心 →</a>';
+  foot += '</span>';
+  if (j.st === 'pending'){
+    foot += HR_SIDE
+      ? '<button class="btn btn-pri btn-sm" onclick="confirmPub(' + i + ')">确认发布（转招聘中）</button>'
+      : '<span class="dft" style="font-size:13px;color:var(--amber-deep);margin:0">已提交 · 待 HR 韩女士确认发布</span>';
+  } else if (HR_SIDE){
+    foot += '<button class="btn btn-pri btn-sm" onclick="CX.toast(\'「' + j.job + '」需求已同步至智聘规则：能力维度与材料要求将作为初筛依据\')">同步到智聘规则</button>';
+  } else {
+    foot += '<a class="btn btn-ghost btn-sm" href="review.html">查看该岗位评审进展 →</a>';
+  }
+  document.getElementById('jdFoot').innerHTML = foot;
+  CX.openDrawer('jobDrawer');
+  CX.toast('已打开「' + j.job + ' · ' + j.dept + '」需求详情：能力维度 / 材料要求 / 智聘配置');
+}
+
+/* ===== 部门行展开 / 收起：事件委托绑定（不再用行内 onclick 拼字符串，中文部门名零转义风险） ===== */
+(function bindGrp(){
+  var tb = document.getElementById('tbBody');
+  tb.addEventListener('click', function(e){
+    var g = e.target.closest('tr.grp');
+    if (!g) return;                       /* 子行内的智聘开关 / 详情 / ⋮ 操作不触发折叠 */
+    toggleGrp(g.dataset.dept);
+  });
+  tb.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var g = e.target.closest('tr.grp'); if (!g) return;
+    e.preventDefault(); toggleGrp(g.dataset.dept);
+  });
+})();
+
+/* ===== 顶栏全局视角联动：shell.js 切换时广播 window 'cxview' 事件，本页重算统计 + 重画表格 ===== */
+window.addEventListener('cxview', function(e){
+  curView = (e && e.detail) || localStorage.getItem('cx-view') || 'all';
+  if (!VIEW_LABEL[curView]) curView = 'all';
+  renderStats(); render();
+});
+
+/* ===== 持久回填 + 界面恢复：先于身份初始化与首屏渲染（统计卡、roleBar 计数均按持久化后的真实数据） ===== */
+loadPersist();
+restoreUI();
+
+/* ===== 身份初始化 =====
+   hr / hrbp：全部 9 行 + 「待 HR 确认」行的「确认发布」操作权 + 智聘开关
+   biz：数据范围收窄到设计部 / 品牌部 + 身份说明条 + 页头创建按钮改为「发起需求」流程
+   interviewer：导航无此模块（shell 已过滤），直接访问时按最小权限只读处理 */
+(function initRole(){
+  var btn = document.getElementById('btnCreate'), bar = document.getElementById('roleBar');
+  if (ROLE === 'biz'){
+    bar.style.display = 'flex';
+    document.getElementById('roleBarMeta').textContent = '可见 ' + JOBS.filter(inScope).length + ' 行 / 全公司 ' + JOBS.length + ' 行';
+    btn.removeAttribute('href'); btn.onclick = openCreate; btn.title = '业务发起招聘需求 · 提交后由 HR 确认发布'; btn.style.cursor = 'pointer';
+    document.getElementById('noteMain').innerHTML =
+        '<b>岗位需求</b>定义能力标准与成果要求；业务身份可<b>发起需求</b>（提交后状态「待 HR 确认」，HR 确认发布转「招聘中」）并查看本部门岗位全景；'
+      + '<b>智聘执行</b>与初筛建议由 HR 在「智聘中心」负责，候选人阶段变更只在「<a href="review.html" class="ev-link">评审台</a>」发生。';
+  } else if (ROLE === 'interviewer'){
+    btn.style.display = 'none';
+    bar.style.display = 'flex';
+    bar.innerHTML = '<span class="rb-ic">🔒</span><span><b>当前身份：面试官 · 陈建宏</b> · 岗位需求不在你的模块范围内（导航已隐藏），此处仅只读查看岗位与能力标准，用于面试准备</span>'
+      + '<span class="rb-r">评审与意见请在「评审台」完成</span>';
+    document.getElementById('noteMain').innerHTML =
+        '<b>岗位需求</b>定义能力标准与成果要求——面试官身份下本页只读，用于面试前了解岗位职责与能力维度；'
+      + '评审意见与证据引用请在「<a href="review.html" class="ev-link">评审台</a>」完成，AI 触达与初筛由 HR 负责。';
+  }
+})();
+
+renderStats();   /* 初始即按 localStorage 的 cx-view + 身份范围过滤后统计 */
+render();
+
+/* ===== 板块「操作历史」（FLOW.histDrawer('岗位需求')）的撤销接线 =====
+   flow.js 的 histUndo 只标 hist:岗位需求 的 undone，不碰系统操作记录；这里把同一条动作在 oplog 里也标为已撤回，
+   再转投页面既有的 cx-undo 通道——页内状态即时回滚，刷新后按重放回填也不会复活。 */
+window.addEventListener('cx-hundo', function (ev) {
+  var d = ev && ev.detail; if (!d || d.mod !== '岗位需求' || !d.entry) return;
+  var k = d.entry, list = FLOW.logList();
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i];
+    if (!x.undone && x.action === k.action && (x.target || '') === (k.target || '')) { FLOW.logUndo(i); break; }
+  }
+  try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: k })); } catch (e) { }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>工作台 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 亮金新色板（design.css 变量名不变，仅本页重设取值：主强调 #EAB423 / 浅底 #FBF4DE / 深阶 #EAB423） ===== */
+:root{
+  --amber:#EAB423; --amber-hi:#FFCE57; --amber-deep:#EAB423; --amber-bg:#FBF4DE; --amber-line:#F2DFAC;
+}
+/* ===== 全局节奏：行二固定 350 不动，行三 flex:1（min 300）吸收全部富余高度——
+    高屏（实测 2432×1280 比 1440×900 高）下第三行三卡自动拉长，卡底始终贴到视口折叠线，任何屏高都填满不留大片空白；
+    撑不下时（视口<900 或展开当日明细）min-height 300 兜底、整页下滑（顶栏 72px 对齐）；
+    .screen 用 min-height 而非 height，内容超高时卡片不会溢出压到第四行 ===== */
+.wrap{padding-top:8px;height:calc(100vh - 72px);display:flex;flex-direction:column;overflow-y:auto;padding-bottom:24px}
+.screen{display:flex;flex-direction:column;flex:none;min-height:100%}
+.crumb{margin-bottom:12px;flex:none}
+.grid{margin-bottom:14px}
+.grid>.card{margin-bottom:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card-h{margin-bottom:12px}
+.rowbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.rowbody>[data-tabpane]{flex:1;min-height:0;display:flex;flex-direction:column}
+/* ===== ① 统计行：六宫格 100px，标签 16px，数字 32px，小注 13px，「智能筛选」22px；
+   行高收紧（k 1.15 / b 1.05 / span 1.2）保证 16+18 内边距下 100px 不贴边、不溢出 ===== */
+.g6{grid-template-columns:repeat(6,1fr);flex:none}
+.g6 .stat{height:100px;padding:16px 18px;margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;border-radius:12px}
+.g6 .stat .k{font-size:16px;line-height:1.15;color:var(--gray);white-space:nowrap}
+.g6 .stat .pair{flex:1;min-height:0}
+.stat .pair{display:flex;align-items:flex-end}
+.stat .cell{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+.stat .cell+.cell{border-left:1px solid var(--line);padding-left:12px}
+.stat .cell span{display:block;font-size:13px;color:var(--gray-l);line-height:1.2}
+.stat .cell b{font-size:32px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px;line-height:1.05}
+.arw{font-style:normal;font-size:10px;line-height:1}
+.arw.g{color:var(--green)}.arw.r{color:var(--red)}
+.stat-ai{background:var(--amber-bg);border-color:var(--amber-line)}
+.stat-ai .k{color:var(--amber-deep);font-weight:600}
+.stat-ai .go{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1}
+.stat-ai .go b{font-size:22px;font-weight:800;color:var(--amber-deep);white-space:nowrap;line-height:1.2}
+/* ===== ② 第二行（弹性 1.15）：月历 1.15fr | 通知·动态 1fr | 待办 1.2fr（列平衡，grid stretch 底部对齐） =====
+   ⚠ 列宽基准：1.15fr 1fr 1.2fr —— 第三行 .g3b 必须与此完全一致，上下列一一对应
+   ⚠ 首屏预算：min-height 350（明细区默认收起时月历内容下限 ≈320，不撑破） ===== */
+.g3a{grid-template-columns:1.15fr 1fr 1.2fr;flex:none;height:350px}
+/* 月历：卡 padding 20px 24px，格子行撑满卡高，foot 紧贴卡底 */
+.cal-card{padding:20px 24px}
+.cal-nav{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex:none}
+.cal-nav .ar{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--white);color:var(--gray);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--font)}
+.cal-nav .ar:hover{border-color:var(--ink);color:var(--deep)}
+.cal-nav b{margin:0 auto;font-size:14px;color:var(--deep);letter-spacing:1px}
+.cal7{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto repeat(5,minmax(34px,1fr));gap:4px;flex:1;min-height:0}
+/* 展开「当日面试」后：格子行下限保持 34（与基准一致），卡高随明细增长 → 允许整页微滚 */
+.cal-card.hasdp .cal7{grid-template-rows:auto repeat(5,minmax(34px,1fr))}
+.cal7 .wd{text-align:center;font-size:11.5px;color:var(--gray-l);padding:2px 0}
+.cal7 .dy{position:relative;min-height:34px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;font-size:14px;color:var(--deep);cursor:pointer;font-variant-numeric:tabular-nums}
+.cal7 .dy:hover{background:var(--line-2)}
+.cal7 .dy.off{color:var(--gray-l)}
+.cal7 .dy.out{color:var(--gray-l);opacity:.5}
+.cal7 .dy.today{background:transparent;color:var(--deep);font-weight:700;box-shadow:inset 0 0 0 2px var(--amber-deep)}   /* 当天：只显示描边 */
+.cal7 .dy.today:hover{background:var(--amber-hi)}
+.cal7 .dy.sel{background:var(--amber);color:#1A1A1A;font-weight:700;box-shadow:none}   /* 选中：纯黄填充、无描边 */
+.cal7 .dy.today.sel{background:var(--amber);color:#1A1A1A;box-shadow:inset 0 0 0 2px var(--amber-deep)}   /* 选中当天：黄填充 + 深黄描边 */
+.cal7 .dy i{font-style:normal;font-size:11px;line-height:1.2;color:var(--amber-deep)}
+.cal7 .dy.today i{color:#1A1A1A}
+/* ===== 当日面试明细（月历卡底部、cal-foot 上方；行式左金条，点击行→视频/地点弹窗）
+   默认收起（display:none），点击日期 .hasdp 才展开——为首屏 900px 预算让位
+   分层：半透明白 + 背景模糊 + 细描边 + 上高光/下柔影，让明细区明显「浮」在月历卡浅灰底之上 ===== */
+.day-panel{flex:none;display:none;margin-top:10px;padding:12px 14px;background:rgba(255,255,255,.72);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid var(--line);border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 10px rgba(26,26,26,.05)}
+.cal-card.hasdp .day-panel{display:block}
+.dp-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray-l);margin-bottom:4px}
+.dp-h b{font-size:13px;color:var(--deep);font-weight:700}
+.dp-h .n{margin-left:auto;font-variant-numeric:tabular-nums}
+.dp-list{display:flex;flex-direction:column;gap:5px;max-height:64px;overflow-y:auto}
+.dp-it{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:4px 10px;cursor:pointer;font-size:13px;line-height:1.4;flex:none}
+.dp-it:hover{border-left-color:var(--amber-deep);background:var(--amber-bg)}
+.dp-it .t{font-size:13px;font-weight:800;color:var(--amber-deep);flex:none;font-variant-numeric:tabular-nums;min-width:38px}
+.dp-it .nm{font-size:13.5px;font-weight:700;color:var(--deep);flex:none;white-space:nowrap}
+.dp-it .rl{color:var(--gray);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-it .kd{flex:none;font-size:12px;color:var(--gray-l);white-space:nowrap}
+.dp-it.call{border-left-color:var(--info)}
+.dp-it.call .t{color:var(--info)}
+.dp-none{font-size:12.5px;color:var(--gray-l);padding:2px 2px 3px}
+/* 日历卡底部统计条（无边框分区，紧贴卡底） */
+.cal-foot{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--gray-l);display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+.cal-foot b{color:var(--deep);font-weight:800;font-variant-numeric:tabular-nums}
+.cal-foot .em{color:var(--amber-deep);font-weight:800;font-variant-numeric:tabular-nums}
+.cal-foot .r{margin-left:auto}
+/* tabs（通知/动态 与 待办 共用） */
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:8px;flex:none}
+.tab-btn{padding:6px 2px;font-size:13.5px;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab-btn.on{color:var(--deep);font-weight:700;border-bottom-color:var(--amber)}
+/* 通知行：14.5px，6 条 flex 均分撑满卡高（350 行高下每行 ≈37px，padding 收到 6px 防文字溢出） */
+.ntc{display:flex;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px dashed var(--line-2);cursor:pointer;font-size:14.5px;flex:1;min-height:0}
+.ntc:last-child{border-bottom:0}
+.ntc .t{color:var(--deep);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntc:hover .t{color:var(--amber-deep)}
+.ntc .d{color:var(--gray-l);font-size:12px;flex:none;font-variant-numeric:tabular-nums}
+/* 动态行（纵向列表，并入通知卡「动态」tab） */
+.fz{display:flex;gap:8px;align-items:flex-start;padding:8px 2px;border-bottom:1px dashed var(--line-2);cursor:pointer}
+.fz:last-child{border-bottom:0}
+.fz .fd{width:7px;height:7px;border-radius:50%;background:var(--white);border:2px solid var(--gray-l);flex:none;margin-top:6px}
+.fz.on .fd{border-color:var(--amber);background:var(--amber)}
+.fz .tx{flex:1;min-width:0}
+.fz .tx b{display:block;font-size:13.5px;color:var(--deep);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz .tx span{display:block;font-size:12px;color:var(--gray-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz:hover .tx b{color:var(--amber-deep)}
+.fz .tm{font-size:11.5px;color:var(--gray-l);flex:none;margin-top:3px;font-variant-numeric:tabular-nums}
+.feed-all{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);text-align:center;font-size:13px;color:var(--ink);cursor:pointer;flex:none}
+.feed-all:hover{color:var(--amber-deep)}
+/* 待办面试行：行高 60px，姓名 15px，tag 13px；时间列=浅灰小字日期标签在上（今天/明天/12/03/11/28 具体日期，
+   禁用 3天前/昨天 相对时间）、时间在下 */
+.iv{display:flex;align-items:center;gap:8px;height:60px;padding:0 2px;border-bottom:1px dashed var(--line-2);flex:none}
+.iv:last-child{border-bottom:0}
+.iv .tm{flex:none;width:66px}
+.iv .tm span{display:block;font-size:11.5px;color:var(--gray-l);line-height:1.3}
+.iv .tm b{display:block;font-size:13.5px;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1.4}
+.iv .who{flex:1;min-width:0}
+.iv .who b{display:block;font-size:15px;color:var(--deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv .who span{display:block;font-size:12.5px;color:var(--gray-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv .who span.addr{cursor:pointer;border-bottom:1px dashed var(--line)}
+.iv .who span.addr:hover{color:var(--amber-deep);border-bottom-color:var(--amber)}
+.iv .tag{font-size:13px}
+.iv .lnk{flex:none;font-size:13px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:1px;white-space:nowrap}
+.iv .lnk:hover{color:var(--amber-deep);border-bottom-color:var(--amber)}
+.vico{flex:none;width:24px;height:24px;border-radius:5px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray);background:var(--white)}
+.vico:hover{border-color:var(--amber);color:var(--amber-deep);background:var(--amber-bg)}
+.vico svg{width:14px;height:14px}
+.iv-empty{padding:12px 2px;font-size:12.5px;color:var(--gray-l);text-align:center}
+/* 三档 chips */
+.chips3{display:flex;gap:8px;margin-bottom:6px;flex:none}
+.chips3 .chip{height:26px;font-size:12px;padding:0 12px}
+/* ===== ③ 第三行：渠道数据总览 | 漏斗 | 快捷入口（grid-template-columns 与 ② .g3a 严格相同，上下列一一对应）
+   ⚠ flex:1 + min-height:300（用户拍板，勿改回固定高）：900 视口下 8+40.4(面包屑)+100(统计)+14+350(行二)+14 = 526.4，
+     wrap 可视 828（100vh−72 顶栏）→ g3b 仍 ≈300，与旧版首屏预算一致；
+     屏更高时全部富余高度归行三——三卡底边始终贴到折叠线，任何屏高都填满；
+     卡内随卡高伸展：渠道 chartbox flex:1、漏斗 frow flex:1、快捷 qk flex:1，卡内不出现未分布的连续空白 ===== */
+.g3b{grid-template-columns:1.15fr 1fr 1.2fr;flex:1;min-height:300px;margin-bottom:0}
+.g3b>.card{padding:12px 20px 18px}
+.g3b .card-h{margin-bottom:8px}
+.g3b .btn-sm{height:26px;padding:0 10px}
+/* 三数字（无边框分区，竖线分隔；标签换行到数字下方，杜绝横向重叠）
+   ⚠ 渠道卡 300 下限预算：30 padding + 34 卡头(26+8) + 47.8 kv3(35.8+12) + 15.2 小标(13.2+2) + ≥120 折线 + 23 chips(1+22)；
+     卡高全部富余由 chartbox（flex:1）吸收，其余段固定——卡内无连续空白 ===== */
+.kv3{display:flex;align-items:flex-start;margin:0 0 12px}
+.kv3 .kv{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px;cursor:pointer}
+.kv3 .kv+.kv{border-left:1px solid var(--line);padding-left:12px;margin-left:8px}
+.kv3 .kv:hover b{color:var(--amber-deep)}
+.kv3 b{font-size:20px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1}
+.kv3 i{font-style:normal;font-size:10.5px;color:var(--gray-l)}
+.kv3 span{width:100%;font-size:12px;color:var(--gray);line-height:1.15}
+/* 折线图（JS 按渠道重绘）：chartbox flex:1 随卡高伸展（min 120 兜底），svg height:100% 吃满 chartbox；
+   viewBox 320×150 + preserveAspectRatio="none" 非等比拉伸可接受，轴标基线 y=142 不裁切；
+   tooltip 按 p.x/320、p.y/150 百分比定位——与拉伸后的 svg 同一线性映射，卡高变化不漂移、不跑出卡底 */
+.chartbox{position:relative;flex:1;min-height:120px}
+.chartbox svg{display:block;width:100%;height:100%}
+.ln-cap{display:flex;align-items:center;gap:6px;font-size:11px;line-height:1.2;color:var(--gray-l);margin-bottom:2px}
+.ln-cap::before{content:"";width:3px;height:12px;background:var(--amber);border-radius:2px}
+.ln-cap b{color:var(--deep);font-weight:600}
+.ln-area{fill:var(--amber-bg)}
+.ln-path{fill:none;stroke:var(--amber);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ln-grid{stroke:var(--line-2);stroke-width:1;stroke-dasharray:3 3}
+.ln-axis{stroke:var(--line);stroke-width:1}
+.ln-guide{stroke:var(--amber);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.l-txt{font-size:8.5px;fill:var(--gray-l)}
+.l-txt.cur{fill:var(--amber-deep);font-weight:700}
+.lnp{fill:var(--white);stroke:var(--amber);stroke-width:2;cursor:pointer;transition:r .15s}
+.lnp:hover{r:5.5}
+.lnp.on{fill:var(--amber);stroke:var(--white);stroke-width:1.5}
+.ctip{position:absolute;pointer-events:none;background:var(--white);border:1px solid var(--amber-line);border-radius:6px;
+  box-shadow:0 4px 12px rgba(26,26,26,.12);padding:4px 9px;font-size:11.5px;color:var(--deep);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctip .dot{background:var(--amber);margin-right:5px}
+.ctip b{font-weight:800;margin-left:4px}
+/* 渠道 chips 一行（6 渠道切换数据：字号 11.5px、内距 8px 保证一行放得下；margin-top:auto 贴底，
+   预算 23 = 1 虚线 + 2 上距 + 20 chip 高） */
+.chipsrow{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:10px;flex-wrap:wrap}
+.chipsrow .chip{height:34px;font-size:14px;padding:0 14px;flex:1 1 auto;justify-content:center}
+/* 漏斗：5 行 flex:1 均分卡内全部高度——卡变高行距均匀分布，不出现连续空白；洞察小字贴底（27.4 = 1 虚线 + 8 上距 + 18.4 文字）
+   300 下限预算：30 padding + 34 卡头 + 208.6 五行 + 27.4 洞察 = 300 ===== */
+.frow{display:flex;align-items:center;gap:10px;flex:1;min-height:0}
+.frow .fl{width:56px;flex:none;font-size:17px;color:var(--deep);font-weight:600;line-height:1.6}
+.frow .ft{flex:1;height:22px;background:var(--line-2);border-radius:4px;overflow:hidden}
+.frow .ft i{display:block;height:100%;border-radius:4px}
+.frow .fv{width:104px;flex:none;text-align:right;font-size:12px;color:var(--gray-l);font-variant-numeric:tabular-nums;line-height:1.6}
+.frow .fv b{font-size:17px;color:var(--deep);margin-right:5px}
+.f-ins{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--gray-l);line-height:1.6;flex:none}
+.f-ins b{color:var(--amber-deep);font-weight:600}
+/* 快捷入口：4 行 flex:1 均分卡内全部高度（300 下限每行 59）——卡变高行均匀拉伸，不出现连续空白；
+   行内图标+标题+tag+进入垂直居中；卡底内边距 18px（.g3b>.card padding 12px 20px 18px），min-height 54 兜底不塌
+   下限预算：30 padding + 34 卡头 + 236 四行 = 300；行内容 max(50 图标, 52.2 文字) ≤ 59 ===== */
+.qk{display:flex;align-items:center;gap:12px;flex:1;min-height:54px;padding:0 2px;border-bottom:1px dashed var(--line-2)}
+.qk:last-child{border-bottom:0}
+.qk .qi{width:54px;height:54px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;background:var(--line-2)}
+.qk .tx{flex:1;min-width:0}
+.qk .tx .l1{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.qk .tx b{font-size:16px;color:var(--deep);margin-right:2px;white-space:nowrap;line-height:1.6}
+.qk .tx .tag{font-size:13px}
+.qk .tx .ds{display:block;font-size:14px;color:var(--gray-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;line-height:1.6}
+.qk .lnk{flex:none;font-size:13px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:1px}
+.qk .lnk:hover{color:var(--amber-deep);border-bottom-color:var(--amber)}
+.qk:hover .qi{background:var(--amber-bg)}
+/* ===== ④ 第四行（首屏下）：工作报告卡（AI人才库已迁往人才库页）
+   ⚠ margin-top 40 保持（勿改）：g3b flex:1 卡底贴折叠线，报告卡自其下再 +40 起排——
+     任何屏高下第一屏绝不出现报告卡，整卡沉到折叠线以下 ===== */
+.rep-card{min-height:320px;margin-top:14px;margin-bottom:24px;display:flex;flex-direction:column;justify-content:center}
+/* 卡头：口径说明小字紧跟 h3，周期分段选择器（复用 design.css 的 .seg/.segb）靠右 */
+.rep-card .card-h{flex-wrap:wrap}
+.rep-card .card-h .rep-note{font-size:12.5px;color:var(--gray-l);font-weight:400;line-height:1.4}
+.rep-card .card-h .seg{margin-left:auto}
+.rep-card .card-h .segb{padding:5px 12px;font-size:12.5px}
+.rep-body{display:flex;gap:28px;min-height:0;align-items:center}
+.rep-left,.rep-right{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.rep-right{align-items:stretch;text-align:left}
+.rep-left{flex:1;min-width:0;display:flex;flex-direction:column}
+.rep-kpis{display:flex;gap:12px;margin-bottom:14px;flex:none}
+.rk{flex:1;background:var(--line-2);border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:10px 14px;cursor:pointer;transition:.18s}
+.rk:hover{background:var(--line)}
+.rk span{display:block;font-size:12.5px;color:var(--gray)}
+.rk b{font-size:26px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1.35}
+.rk i{font-style:normal;font-size:12px;color:var(--gray-l);margin-left:3px;font-weight:400}
+.rep-pts{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.rep-pts li{position:relative;padding-left:16px;font-size:13.5px;color:var(--gray);line-height:1.65}
+.rep-pts li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.rep-pts li b{color:var(--deep)}
+.rep-right{width:250px;flex:none;border-left:1px dashed var(--line);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding-left:28px}
+.rep-right .rep-sub{font-size:12.5px;color:var(--gray-l);line-height:1.7}
+/* ===== 视频面试 / 地点弹窗 ===== */
+.vm-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-2);font-size:14px}
+.vm-row .lb{width:64px;flex:none;color:var(--gray-l);font-size:13px}
+.vm-row b{color:var(--deep)}
+.vm-meet{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:8px;padding:12px 16px}
+.vm-meet .ml{font-size:13px;color:var(--gray);flex:none}
+.vm-meet b{font-size:20px;font-weight:800;color:var(--amber-deep);letter-spacing:2px;font-variant-numeric:tabular-nums;margin-right:auto}
+.vm-tip{margin-top:12px;font-size:12.5px;color:var(--gray-l);line-height:1.7}
+.loc-main{margin-top:14px;font-size:18px;font-weight:800;color:var(--deep)}
+.loc-crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.loc-crumb .lb2{background:var(--line-2);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:13px;color:var(--gray)}
+.loc-crumb .lb2.on{background:var(--amber);border-color:var(--amber);color:#1A1A1A;font-weight:700}
+.loc-crumb i{font-style:normal;color:var(--gray-l)}
+.loc-note{margin-top:12px;font-size:12.5px;color:var(--gray-l);line-height:1.7}
+/* 会议链接文本行（与会议号同源，点击复制） */
+.vm-link{margin-top:8px;padding:8px 12px;background:var(--line-2);border:1px solid var(--line);border-radius:8px;
+  font-size:12.5px;color:var(--gray);word-break:break-all;cursor:pointer;line-height:1.6}
+.vm-link:hover{color:var(--amber-deep);border-color:var(--amber-line);background:var(--amber-bg)}
+/* ===== 动态抽屉（公告中心 / 操作记录 / 选择器）收起位按最大宽度外移
+   design.css 的 .drawer 基线是 right:-460px，而本页抽屉宽 520——不覆盖就会在关闭后残留约 60px 边 ===== */
+#flowDrawer{right:-560px}
+#flowDrawer.show{right:0}
+/* ===== 全部功能抽屉 ===== */
+.ad-grp{margin-bottom:18px}
+.ad-grp:last-child{margin-bottom:0}
+.ad-h{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--deep);font-weight:700;margin-bottom:6px}
+.ad-h::before{content:"";width:3px;height:14px;background:var(--amber);border-radius:2px}
+.ad-h small{font-weight:400;font-size:11.5px;color:var(--gray-l);margin-left:auto}
+.ad-it{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--deep)}
+.ad-it:hover{background:var(--amber-bg);color:var(--amber-deep)}
+.ad-it .em{width:22px;text-align:center;flex:none}
+.ad-it small{margin-left:auto;font-size:11.5px;color:var(--gray-l)}
+/* ===== 页内响应式 ===== */
+@media (max-width:1280px){
+  .g6{grid-template-columns:repeat(3,1fr)}
+  .g3a{grid-template-columns:1fr 1fr;height:auto;flex:none;min-height:0}.g3a>.card{min-height:350px}.g3a>.card:first-child{grid-column:1/-1;min-height:0}
+  .g3b{grid-template-columns:1fr 1fr;height:auto;flex:none;min-height:0}.g3b>.card{min-height:300px}.g3b>.card:first-child{grid-column:1/-1;min-height:0}  .rep-body{flex-direction:column;gap:16px}
+  .rep-right{width:auto;border-left:0;border-top:1px dashed var(--line);padding:14px 0 0;flex-direction:row;align-items:center}
+}
+@media (max-width:1000px){
+  .g3a,.g3b{grid-template-columns:1fr}
+  .g3a>.card:first-child,.g3b>.card:first-child{grid-column:auto}
+  .g3a>.card,.g3b>.card{min-height:0}
+}
+@media (max-width:640px){
+  .g6{grid-template-columns:repeat(2,1fr)}
+  .kv3{flex-wrap:wrap;gap:8px}.kv3 .kv+.kv{border-left:0;padding-left:0;margin-left:0}
+  .rep-kpis{flex-wrap:wrap}.rk{min-width:44%}
+}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="workbench">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="screen">
+<div class="crumb" data-crumb></div>
+
+<!-- ① 统计行：六宫格 100px（标签 16px / 数字 32px / 小注 13px / 「智能筛选」22px，去筛选按钮保持 btn-sm） -->
+<div class="grid g6">
+  <div class="stat">
+    <div class="k">🗓 今日面试</div>
+    <div class="pair">
+      <div class="cell"><span>未面试</span><b><span data-count="2">2</span><i class="arw r" title="较昨日 +1">▲</i></b></div>
+      <div class="cell"><span>已面试</span><b><span data-count="6">6</span><i class="arw g" title="较昨日 +2">▲</i></b></div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="k">📄 简历初筛</div>
+    <div class="pair">
+      <div class="cell"><span>未筛选</span><b><span data-count="45">45</span><i class="arw g" title="较昨日 -6">▼</i></b></div>
+      <div class="cell"><span>已筛选</span><b><span data-count="98">98</span><i class="arw g" title="较昨日 +12">▲</i></b></div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="k">📞 今日跟进</div>
+    <div class="pair">
+      <div class="cell"><span>待跟进</span><b><span data-count="1">1</span><i class="arw g" title="较昨日 -3">▼</i></b></div>
+      <div class="cell"><span>已跟进</span><b><span data-count="5">5</span><i class="arw g" title="较昨日 +1">▲</i></b></div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="k">🎉 今日入职</div>
+    <div class="pair">
+      <div class="cell"><span>待入职</span><b><span data-count="8">8</span><i class="arw g" title="较昨日 +2">▲</i></b></div>
+      <div class="cell"><span>已入职</span><b><span data-count="2">2</span><i class="arw g" title="较昨日 +1">▲</i></b></div>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="k">🗂 全部简历</div>
+    <div class="pair">
+      <div class="cell"><span>未查看</span><b><span data-count="4">4</span><i class="arw g" title="较昨日 -2">▼</i></b></div>
+      <div class="cell"><span>已查看</span><b><span data-count="8">8</span><i class="arw g" title="较昨日 +3">▲</i></b></div>
+    </div>
+  </div>
+  <div class="stat stat-ai">
+    <div class="k">✨ 智聘执行</div>
+    <div class="go">
+      <b>智能筛选</b>
+      <a class="btn btn-pri btn-sm" href="ai.html" onclick="CX.toast('正在进入「智聘中心」智能筛选')">去筛选 →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ② 第二行：月历（1.15fr，格子撑满）+ 通知·动态双 tab（1fr，6 条撑满）+ 待办（1.2fr，11 行三档筛选） -->
+<div class="grid g3a">
+
+  <!-- 月历卡：格子行 flex 撑满卡高，角标 11px；点击日期 → 顶栏日期联动 + 卡底「当日面试」明细（默认收起，点日期才展开） -->
+  <div class="card cal-card" id="calCard">
+    <div class="cal-nav">
+      <button class="ar" title="上一年" onclick="calNav(-12)">«</button>
+      <button class="ar" title="上一月" onclick="calNav(-1)">‹</button>
+      <b>2026 年 12 月</b>
+      <button class="ar" title="下一月" onclick="calNav(1)">›</button>
+      <button class="ar" title="下一年" onclick="calNav(12)">»</button>
+    </div>
+    <div class="cal7" id="cal7">
+      <div class="wd">一</div><div class="wd">二</div><div class="wd">三</div><div class="wd">四</div><div class="wd">五</div><div class="wd">六</div><div class="wd">日</div>
+      <div class="dy out" data-out="1" onclick="pickDay(this)">30</div>
+      <div class="dy today" data-d="1" onclick="pickDay(this)">1<i>面2</i></div>
+      <div class="dy" data-d="2" onclick="pickDay(this)">2<i>面1</i></div>
+      <div class="dy" data-d="3" onclick="pickDay(this)">3<i>面2</i></div>
+      <div class="dy" data-d="4" onclick="pickDay(this)">4<i>面1</i></div>
+      <div class="dy off" data-d="5" onclick="pickDay(this)">5</div>
+      <div class="dy off" data-d="6" onclick="pickDay(this)">6</div>
+      <div class="dy" data-d="7" onclick="pickDay(this)">7<i>面1</i></div>
+      <div class="dy" data-d="8" onclick="pickDay(this)">8<i>面3</i></div>
+      <div class="dy" data-d="9" onclick="pickDay(this)">9</div>
+      <div class="dy" data-d="10" onclick="pickDay(this)">10<i>面1</i></div>
+      <div class="dy" data-d="11" onclick="pickDay(this)">11</div>
+      <div class="dy off" data-d="12" onclick="pickDay(this)">12</div>
+      <div class="dy off" data-d="13" onclick="pickDay(this)">13</div>
+      <div class="dy" data-d="14" onclick="pickDay(this)">14<i>面1</i></div>
+      <div class="dy" data-d="15" onclick="pickDay(this)">15<i>面2</i></div>
+      <div class="dy" data-d="16" onclick="pickDay(this)">16</div>
+      <div class="dy" data-d="17" onclick="pickDay(this)">17<i>面1</i></div>
+      <div class="dy" data-d="18" onclick="pickDay(this)">18</div>
+      <div class="dy off" data-d="19" onclick="pickDay(this)">19</div>
+      <div class="dy off" data-d="20" onclick="pickDay(this)">20</div>
+      <div class="dy" data-d="21" onclick="pickDay(this)">21</div>
+      <div class="dy" data-d="22" onclick="pickDay(this)">22<i>面2</i></div>
+      <div class="dy" data-d="23" onclick="pickDay(this)">23</div>
+      <div class="dy" data-d="24" onclick="pickDay(this)">24<i>面1</i></div>
+      <div class="dy" data-d="25" onclick="pickDay(this)">25<i>面1</i></div>
+      <div class="dy off" data-d="26" onclick="pickDay(this)">26</div>
+      <div class="dy off" data-d="27" onclick="pickDay(this)">27</div>
+      <div class="dy" data-d="28" onclick="pickDay(this)">28</div>
+      <div class="dy" data-d="29" onclick="pickDay(this)">29<i>面1</i></div>
+      <div class="dy" data-d="30" onclick="pickDay(this)">30</div>
+      <div class="dy" data-d="31" onclick="pickDay(this)">31</div>
+      <div class="dy out" data-out="1" onclick="pickDay(this)">1</div>
+      <div class="dy out off" data-out="1" onclick="pickDay(this)">2</div>
+      <div class="dy out off" data-out="1" onclick="pickDay(this)">3</div>
+    </div>
+    <!-- 当日面试明细（cal-foot 上方，JS 渲染） -->
+    <div class="day-panel" id="dayPanel"></div>
+    <div class="cal-foot">
+      <span><span class="dot" style="background:var(--amber)"></span> 今天已面试 <em class="em">6</em> · 未面试 <b>14</b> · 完成率 <b>30%</b></span>
+      <span class="r">本月共 <b>20</b> 场 · 待办 <b>6</b> 场</span>
+    </div>
+  </div>
+
+  <!-- 通知公告卡：双 tab「通知(6) / 动态(6)」，通知 6 条=本系统功能更新与使用说明（与 notices.html 前 6 条同源），
+       点行→notices.html?id=n 二级页；「更多」→公告中心抽屉；全系统摘要级留痕走顶栏「🕘 操作记录（全系统）」，本卡不再挂操作记录入口 -->
+  <div class="card">
+    <div class="card-h"><h3>通知公告</h3><button class="btn btn-ghost btn-sm" onclick="openNoticeCenter()">更多</button></div>
+    <div class="tabs">
+      <span class="tab-btn on" onclick="tabSwitch(this,'ntc')">通知(6)</span>
+      <span class="tab-btn" onclick="tabSwitch(this,'act')">动态(6)</span>
+    </div>
+    <div class="rowbody">
+      <div data-tabpane="ntc">
+        <div class="ntc" onclick="openAnn(1)"><span class="dot" style="background:var(--red);flex:none"></span><span class="t">「智聘中心」上线：AI 初筛建议与人工确认闭环</span><span class="d">12/01</span></div>
+        <div class="ntc" onclick="openAnn(2)"><span class="dot" style="background:var(--red);flex:none"></span><span class="t">工作报告迁至工作台：日周月季年五档周期</span><span class="d">11/30</span></div>
+        <div class="ntc" onclick="openAnn(3)"><span class="dot" style="background:var(--line);flex:none"></span><span class="t">评审台「轮次配置」上线：按岗位独立定义轮次</span><span class="d">11/28</span></div>
+        <div class="ntc" onclick="openAnn(4)"><span class="dot" style="background:var(--line);flex:none"></span><span class="t">全站「操作记录」与撤回：动作可回溯</span><span class="d">11/26</span></div>
+        <div class="ntc" onclick="openAnn(5)"><span class="dot" style="background:var(--line);flex:none"></span><span class="t">顶栏「全部 / 社招 / 校招」全局视角上线</span><span class="d">11/24</span></div>
+        <div class="ntc" onclick="openAnn(6)"><span class="dot" style="background:var(--line);flex:none"></span><span class="t">人才库「再发现」使用说明：匹配与批量邀约</span><span class="d">11/20</span></div>
+      </div>
+      <div data-tabpane="act" style="display:none">
+        <div class="fz on" onclick="CX.toast('10:24 张一可提交「某品牌视觉升级」应用截图 ×4，已进入待核实队列')">
+          <span class="fd"></span><div class="tx"><b>张一可提交补充材料</b><span>「某品牌视觉升级」应用截图 ×4</span></div><span class="tm">今天 10:24</span>
+        </div>
+        <div class="fz on" onclick="CX.toast('09:50 陈建宏完成对张一可的专业评审，结论：建议进入业务评审')">
+          <span class="fd"></span><div class="tx"><b>陈建宏完成专业评审</b><span>张一可 · 高级视觉设计师</span></div><span class="tm">今天 09:50</span>
+        </div>
+        <div class="fz on" onclick="CX.toast('09:12 刘可欣投递高级视觉设计师，附作品集 PDF，待初筛')">
+          <span class="fd"></span><div class="tx"><b>新候选人刘可欣投递</b><span>高级视觉设计师 · 附作品集 PDF</span></div><span class="tm">今天 09:12</span>
+        </div>
+        <div class="fz" onclick="CX.toast('昨日 17:40 李一明确认高级视觉设计师 5 项能力标准')">
+          <span class="fd"></span><div class="tx"><b>能力标准获业务确认</b><span>李一明确认 5 项能力标准</span></div><span class="tm">昨日 17:40</span>
+        </div>
+        <div class="fz" onclick="CX.toast('昨日 16:05 王雨桐作品集解析完成，关键词标签已生成，待人工核实')">
+          <span class="fd"></span><div class="tx"><b>成果材料解析完成</b><span>王雨桐 · 待人工核实</span></div><span class="tm">昨日 16:05</span>
+        </div>
+        <div class="fz" onclick="CX.toast('昨日 11:36 陈建宏提交刘可欣专业面试反馈，待汇总')">
+          <span class="fd"></span><div class="tx"><b>面试反馈已提交</b><span>刘可欣 · 高级视觉设计师</span></div><span class="tm">昨日 11:36</span>
+        </div>
+        <div class="feed-all" onclick="CX.openModal('feedModal')">查看全部动态 →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 待办事项卡：三档 chips（未开始6/待评价3/已评价2，共 11 行），行高 60px，视频→videoModal / 线下→locModal；
+       时间列规则：今天(12/01)→「今天」+时间、明天(12/02)→「明天」、12/03 及以后→具体日期、待评价/已评价（过去）→具体日期（11/28 式），
+       一律不出现「N 天前/昨天」相对时间（未开始行=今天或未来） -->
+  <div class="card" data-tabtoast="待办">
+    <div class="card-h"><h3>待办事项</h3><a class="btn btn-ghost btn-sm" style="margin-left:auto" href="review.html" onclick="CX.toast('正在进入「评审台」查看全部待办')">更多</a></div>
+    <div class="tabs">
+      <span class="tab-btn on" onclick="tabSwitch(this,'iv')">我的面试(11)</span>
+      <span class="tab-btn" onclick="tabSwitch(this,'ev')">简历评估(2)</span>
+    </div>
+    <div class="chips3" id="todoChips" data-chipgroup>
+      <span class="chip on" data-st="ns" onclick="todoChip(this)">未开始(6)</span>
+      <span class="chip" data-st="pe" onclick="todoChip(this)">待评价(3)</span>
+      <span class="chip" data-st="ed" onclick="todoChip(this)">已评价(2)</span>
+    </div>
+    <div class="rowbody">
+      <div data-tabpane="iv" id="paneIv">
+        <div class="iv" data-st="ns">
+          <div class="tm"><span>今天</span><b>10:30</b></div>
+          <span class="ava ava-s ava-1">张</span>
+          <div class="who"><b>张一可</b><span>高级视觉设计师</span></div>
+          <span class="tag tag-amber">视频面试</span>
+          <a class="vico" href="javascript:void(0)" title="进入视频面试房间" onclick="openVideo('张一可','高级视觉设计师','12/01 10:30 · 今天')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openVideo('张一可','高级视觉设计师','12/01 10:30 · 今天')">进入</a>
+        </div>
+        <div class="iv" data-st="ns">
+          <div class="tm"><span>今天</span><b>16:30</b></div>
+          <span class="ava ava-s ava-3">刘</span>
+          <div class="who"><b>刘可欣</b><span class="addr" title="查看面试地点" onclick="openLoc('刘可欣','12/01 16:30 · 今天')">视觉设计师 · 西语园区 B 座 3F</span></div>
+          <span class="tag">线下面试</span>
+          <a class="vico" href="javascript:void(0)" title="查看面试地点" onclick="openLoc('刘可欣','12/01 16:30 · 今天')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openLoc('刘可欣','12/01 16:30 · 今天')">进入</a>
+        </div>
+        <div class="iv" data-st="ns">
+          <div class="tm"><span>12/03</span><b>10:00</b></div>
+          <span class="ava ava-s ava-4">陈</span>
+          <div class="who"><b>陈思远</b><span>视觉设计师</span></div>
+          <span class="tag tag-amber">视频面试</span>
+          <a class="vico" href="javascript:void(0)" title="进入视频面试房间" onclick="openVideo('陈思远','视觉设计师','12/03 10:00')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openVideo('陈思远','视觉设计师','12/03 10:00')">进入</a>
+        </div>
+        <div class="iv" data-st="ns">
+          <div class="tm"><span>12/04</span><b>14:00</b></div>
+          <span class="ava ava-s ava-5">赵</span>
+          <div class="who"><b>赵一凡</b><span class="addr" title="查看面试地点" onclick="openLoc('赵一凡','12/04 14:00')">高级视觉设计师 · 西语园区 B 座 3F</span></div>
+          <span class="tag">线下面试</span>
+          <a class="vico" href="javascript:void(0)" title="查看面试地点" onclick="openLoc('赵一凡','12/04 14:00')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openLoc('赵一凡','12/04 14:00')">进入</a>
+        </div>
+        <div class="iv" data-st="ns">
+          <div class="tm"><span>12/07</span><b>15:00</b></div>
+          <span class="ava ava-s ava-3">刘</span>
+          <div class="who"><b>刘可欣</b><span>视觉设计师 · 作品集讲解</span></div>
+          <span class="tag tag-amber">视频面试</span>
+          <a class="vico" href="javascript:void(0)" title="进入视频面试房间" onclick="openVideo('刘可欣','视觉设计师','12/07 15:00')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openVideo('刘可欣','视觉设计师','12/07 15:00')">进入</a>
+        </div>
+        <div class="iv" data-st="ns">
+          <div class="tm"><span>12/08</span><b>10:00</b></div>
+          <span class="ava ava-s ava-2">王</span>
+          <div class="who"><b>王雨桐</b><span>高级视觉设计师</span></div>
+          <span class="tag tag-amber">视频面试</span>
+          <a class="vico" href="javascript:void(0)" title="进入视频面试房间" onclick="openVideo('王雨桐','高级视觉设计师','12/08 10:00')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openVideo('王雨桐','高级视觉设计师','12/08 10:00')">进入</a>
+        </div>
+        <div class="iv" data-st="pe">
+          <div class="tm"><span>11/28</span><b>14:00</b></div>
+          <span class="ava ava-s ava-2">王</span>
+          <div class="who"><b>王雨桐</b><span>高级视觉设计师</span></div>
+          <span class="tag tag-amber">视频面试</span>
+          <a class="vico" href="review.html" title="补录面试评价" onclick="CX.toast('提示：面试评价须在 24 小时内录入，该场已超时待评价')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/></svg></a>
+          <a class="lnk" href="canddetail.html">查看详情</a>
+        </div>
+        <div class="iv" data-st="pe">
+          <div class="tm"><span>11/27</span><b>10:00</b></div>
+          <span class="ava ava-s ava-4">陈</span>
+          <div class="who"><b>陈思远</b><span class="addr" title="查看面试地点" onclick="openLoc('陈思远','11/27 10:00 · 待补录评价')">视觉设计师 · 西语园区 B 座 3F</span></div>
+          <span class="tag">线下面试</span>
+          <a class="vico" href="review.html" title="补录面试评价" onclick="CX.toast('提示：业务复试评价待陈建宏提交，可在评审台催办')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openLoc('刘可欣','12/07 15:00')">进入</a>
+        </div>
+        <div class="iv" data-st="pe">
+          <div class="tm"><span>11/26</span><b>15:30</b></div>
+          <span class="ava ava-s ava-1">孙</span>
+          <div class="who"><b>孙悦</b><span>内容运营 · 账号矩阵复盘</span></div>
+          <span class="tag tag-amber">视频面试</span>
+          <a class="vico" href="review.html" title="补录面试评价" onclick="CX.toast('提示：孙悦 一面评价待录入，可在评审台一键催办')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/></svg></a>
+          <a class="lnk" href="canddetail.html">查看详情</a>
+        </div>
+        <div class="iv" data-st="ed">
+          <div class="tm"><span>11/25</span><b>15:00</b></div>
+          <span class="ava ava-s ava-5">赵</span>
+          <div class="who"><b>赵一凡</b><span>高级视觉设计师</span></div>
+          <span class="tag tag-amber">视频面试</span>
+          <a class="vico" href="review.html" title="查看面试评价" onclick="CX.toast('评价已完成：建议补充落地证明后进入业务评审')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/></svg></a>
+          <a class="lnk" href="canddetail.html">查看详情</a>
+        </div>
+        <div class="iv" data-st="ed">
+          <div class="tm"><span>11/24</span><b>11:00</b></div>
+          <span class="ava ava-s ava-1">李</span>
+          <div class="who"><b>李承宇</b><span class="addr" title="查看面试地点" onclick="openLoc('李承宇','11/24 11:00 · 已完成评价')">产品经理 · 西语园区 B 座 3F</span></div>
+          <span class="tag">线下面试</span>
+          <a class="vico" href="review.html" title="查看面试评价" onclick="CX.toast('评价已完成：成果结构化识别 4 项，待评审台汇总')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></a>
+          <a class="lnk" href="javascript:void(0)" onclick="openLoc('王雨桐','12/08 10:00')">进入</a>
+        </div>
+        <div class="iv-empty" id="todoEmpty" style="display:none">该档位下本卡暂无面试 · 全部 28 场请在评审台查看</div>
+      </div>
+      <div data-tabpane="ev" style="display:none">
+        <div class="iv">
+          <div class="tm"><span>今天</span><b>09:12</b></div>
+          <span class="ava ava-s ava-4">陈</span>
+          <div class="who"><b>陈思远</b><span>城市形象海报系列 · 待评估</span></div>
+          <span class="tag tag-amber">待初筛</span>
+          <a class="lnk" href="outcomes.html">去评估</a>
+        </div>
+        <div class="iv">
+          <div class="tm"><span>11/30</span><b>17:58</b></div>
+          <span class="ava ava-s ava-5">赵</span>
+          <div class="who"><b>赵一凡</b><span>落地证明待补充 · 待评估</span></div>
+          <span class="tag tag-red">催办中</span>
+          <a class="lnk" href="outcomes.html">去评估</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ③ 第三行：渠道数据总览（chips 切换数据+折线重绘） + 招聘转化漏斗 + 快捷入口 -->
+<div class="grid g3b">
+
+  <!-- ③-1 渠道数据总览：三数字 + JS 折线 + 6 渠道 chips（含「其他」= 自定义 / 线下 / 内外部推荐等） -->
+  <div class="card">
+    <div class="card-h"><h3>渠道数据总览</h3><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openChannelSettings()">渠道设置</button></div>
+    <div class="kv3">
+      <div class="kv" title="查看沟通明细" onclick="kvToast(0)"><b id="kvGt">35,620</b><i>次</i><span>沟通次数</span></div>
+      <div class="kv" title="查看今日入库" onclick="kvToast(1)"><b id="kvRk">205</b><i>份</i><span>今日入库</span></div>
+      <div class="kv" title="查看邀约明细" onclick="kvToast(2)"><b id="kvYq">24</b><i>人</i><span>面试邀约</span></div>
+    </div>
+    <div class="ln-cap">近7天简历投递折线 · <b id="lnChName">BOSS直聘</b></div>
+    <div class="chartbox drawin" id="lnBox">
+      <svg id="lnSvg" viewBox="0 0 320 150" preserveAspectRatio="none" role="img" aria-label="近7天简历投递折线图（按渠道切换）"></svg>
+      <div class="ctip" id="lnTip"></div>
+    </div>
+    <div class="chipsrow" data-chipgroup>
+      <span class="chip on" onclick="chPick(this)">BOSS直聘</span>
+      <span class="chip" onclick="chPick(this)">51智聘</span>
+      <span class="chip" onclick="chPick(this)">实习僧</span>
+      <span class="chip" onclick="chPick(this)">内推</span>
+      <span class="chip" onclick="chPick(this)">企业官网</span>
+      <span class="chip" onclick="chPick(this)">其他</span>
+    </div>
+  </div>
+
+  <!-- ③-2 招聘转化漏斗：5 行 flex:1 均分撑满卡高（随卡高伸展）+ 洞察小字贴底 -->
+  <div class="card">
+    <div class="card-h"><h3>招聘转化漏斗</h3><span class="more">近 30 天 · 4 个岗位合计</span></div>
+    <div class="frow">
+      <span class="fl">投递</span>
+      <span class="ft"><i class="growbar" style="width:100%;background:#EAB423"></i></span>
+      <span class="fv"><b>75</b>人 · 100%</span>
+    </div>
+    <div class="frow">
+      <span class="fl">初筛</span>
+      <span class="ft"><i class="growbar" style="width:43%;background:#F6C93F;animation-delay:.08s"></i></span>
+      <span class="fv"><b>32</b>人 · 42.7%</span>
+    </div>
+    <div class="frow">
+      <span class="fl">评审</span>
+      <span class="ft"><i class="growbar" style="width:19%;background:#FBF4DE;box-shadow:inset 0 0 0 1px #F0E3C0;animation-delay:.16s"></i></span>
+      <span class="fv"><b>14</b>人 · 43.8%</span>
+    </div>
+    <div class="frow">
+      <span class="fl">面试</span>
+      <span class="ft"><i class="growbar" style="width:11%;background:#D9D9D9;animation-delay:.24s"></i></span>
+      <span class="fv"><b>8</b>人 · 57.1%</span>
+    </div>
+    <div class="frow">
+      <span class="fl">offer</span>
+      <span class="ft"><i class="growbar" style="width:6%;background:#C9C9C9;animation-delay:.32s"></i></span>
+      <span class="fv"><b>3</b>人 · 37.5%</span>
+    </div>
+    <div class="f-ins">💡 <b>初筛→评审</b>为主要流失段，多缺量化证据。</div>
+  </div>
+
+  <!-- ③-3 快捷入口：4 行 flex:1 均分撑满卡高，图标+标题+tag+描述+进入垂直居中；全部功能→右侧抽屉 -->
+  <div class="card">
+    <div class="card-h"><h3>快捷入口</h3><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="CX.openDrawer('allDrawer');CX.toast('已打开「全部功能」· 按六大模块分组')">全部功能</button></div>
+    <div class="qk">
+      <span class="qi">📄</span>
+      <div class="tx"><div class="l1"><b>简历查看</b><span class="tag tag-amber">候选人</span><span class="tag">全部简历</span></div><span class="ds">75 名候选人 · 8 份新投递待查看</span></div>
+      <a class="lnk" href="candidates.html" onclick="CX.toast('正在进入「候选人与作品 · 全部简历」')">进入</a>
+    </div>
+    <div class="qk">
+      <span class="qi">✨</span>
+      <div class="tx"><div class="l1"><b>AI筛选</b><span class="tag tag-amber">智聘中心</span><span class="tag">简历筛选</span></div><span class="ds">4 个智聘计划运行中 · 5 条建议待确认</span></div>
+      <a class="lnk" href="ai.html" onclick="CX.toast('正在进入「智聘中心 · AI 筛选」')">进入</a>
+    </div>
+    <div class="qk">
+      <span class="qi">💼</span>
+      <div class="tx"><div class="l1"><b>岗位添加</b><span class="tag tag-info">岗位需求</span><span class="tag">添加岗位</span></div><span class="ds">4 个在招岗位 · 支持能力标准共创</span></div>
+      <a class="lnk" href="demand.html" onclick="CX.toast('正在进入「岗位需求 · 添加岗位」')">进入</a>
+    </div>
+    <div class="qk">
+      <span class="qi">🕐</span>
+      <div class="tx"><div class="l1"><b>最近访问</b><span class="tag">张一可详情</span><span class="tag">评审台</span></div><span class="ds">张一可详情 · 评审台 · 智聘中心 · 工作报告</span></div>
+      <a class="lnk" href="javascript:void(0)" onclick="openRecent()">进入</a>
+    </div>
+  </div>
+</div>
+</div><!-- /screen：前三行撑满首屏 -->
+
+<!-- ④ 第四行（首屏下，下滑可见）：工作报告卡（卡内周期分段切换 · 原「AI人才库」整卡已迁往人才库页 analytics.html） -->
+<div class="card rep-card">
+  <div class="card-h">
+    <h3>工作报告</h3>
+    <span class="rep-note" id="repNote">由智聘执行与评审数据自动汇总 · 2026 年第 48 周</span>
+    <div class="seg" id="repSeg" title="切换报告周期：KPI 与要点随之更新">
+      <span class="segb" data-k="daily" onclick="repPick(this)">日报</span>
+      <span class="segb on" data-k="weekly" onclick="repPick(this)">周报</span>
+      <span class="segb" data-k="monthly" onclick="repPick(this)">月报</span>
+      <span class="segb" data-k="quarterly" onclick="repPick(this)">季报</span>
+      <span class="segb" data-k="yearly" onclick="repPick(this)">年报</span>
+    </div>
+  </div>
+  <div class="rep-body">
+    <div class="rep-left">
+      <div class="rep-kpis" id="repKpis"></div>
+      <ul class="rep-pts" id="repPts"></ul>
+    </div>
+    <div class="rep-right">
+      <a class="btn btn-pri" id="repGo" href="report.html?period=weekly" onclick="repToast()">查看完整报告 →</a>
+      <span class="rep-sub">日/周/月/季/年五档周期见上方切换，完整报告支持复制摘要、导出 PDF</span>
+    </div>
+  </div>
+</div>
+
+<!-- 全部动态弹窗（保留） -->
+<div class="modal" id="feedModal">
+  <div class="hd"><h3>全部动态</h3><span class="x" onclick="CX.closeModal('feedModal')">✕</span></div>
+  <div class="bd">
+    <div data-chipgroup data-filter="1" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <span class="chip on" data-val="all" onclick="CX.chips(this)">全部</span>
+      <span class="chip" data-val="mat" onclick="CX.chips(this)">材料提交</span>
+      <span class="chip" data-val="rev" onclick="CX.chips(this)">评审完成</span>
+      <span class="chip" data-val="job" onclick="CX.chips(this)">岗位事件</span>
+    </div>
+    <div class="tl">
+      <div class="ev on" data-row-src="mat"><div class="h">张一可提交项目补充材料</div><div class="m">「某品牌视觉升级」应用截图 ×4 · 今天 10:24</div></div>
+      <div class="ev on" data-row-src="rev"><div class="h">陈建宏完成专业评审</div><div class="m">张一可 · 高级视觉设计师 · 今天 09:50</div></div>
+      <div class="ev on" data-row-src="job"><div class="h">新候选人刘可欣投递</div><div class="m">高级视觉设计师 · 附作品集 PDF · 今天 09:12</div></div>
+      <div class="ev" data-row-src="job"><div class="h">岗位能力标准获业务确认</div><div class="m">李一明确认高级视觉设计师 5 项能力标准 · 昨日 17:40</div></div>
+      <div class="ev" data-row-src="mat"><div class="h">成果材料解析完成</div><div class="m">王雨桐作品集解析完成，待人工核实 · 昨日 16:05</div></div>
+      <div class="ev" data-row-src="job"><div class="h">业务负责人确认面试时间</div><div class="m">李一明确认张一可业务评审 · 昨日 15:20</div></div>
+      <div class="ev" data-row-src="mat"><div class="h">刘可欣补充成果材料</div><div class="m">品牌 IP 形象设计过程稿 · 昨日 14:02</div></div>
+      <div class="ev" data-row-src="rev"><div class="h">陈建宏提交专业面试反馈</div><div class="m">刘可欣 · 高级视觉设计师 · 昨日 11:36</div></div>
+      <div class="ev" data-row-src="job"><div class="h">材料补充提醒已发送</div><div class="m">赵一凡 · 落地证明待补充 · 11-24 17:58</div></div>
+      <div class="ev" data-row-src="job"><div class="h">张一可通过初筛</div><div class="m">进入业务评审环节 · 11-24 16:40</div></div>
+      <div class="ev" data-row-src="rev"><div class="h">王雨桐完成评审意见提交</div><div class="m">产品经理岗位 · 11-24 15:12</div></div>
+      <div class="ev" data-row-src="job"><div class="h">新候选人李承宇投递</div><div class="m">产品经理岗位 · 内推渠道 · 11-24 10:05</div></div>
+    </div>
+  </div>
+  <div class="ft">
+    <div style="margin-right:auto;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--gray-l)">
+      <button class="btn btn-ghost btn-sm" style="height:28px;padding:0 10px" onclick="feedPrev()">‹</button>
+      <span class="chip on" style="height:28px" onclick="feedGo(1)">1</span>
+      <span class="chip" style="height:28px" onclick="feedGo(2)">2</span>
+      <button class="btn btn-ghost btn-sm" style="height:28px;padding:0 10px" onclick="feedNext()">›</button>
+      <span id="feedInfo">共 12 条动态</span>
+    </div>
+    <button class="btn btn-ghost" onclick="CX.closeModal('feedModal')">关闭</button>
+  </div>
+</div>
+
+<!-- 视频面试进入弹窗 -->
+<div class="modal" id="videoModal" style="width:520px">
+  <div class="hd"><h3>🎥 视频面试 · 进入房间</h3><span class="x" onclick="CX.closeModal('videoModal')">✕</span></div>
+  <div class="bd">
+    <div class="vm-row"><span class="lb">候选人</span><b id="vmName">张一可</b><span class="tag tag-amber" id="vmRole">高级视觉设计师</span></div>
+    <div class="vm-row"><span class="lb">面试时间</span><b id="vmTime">12/01 10:30 · 今天</b></div>
+    <div class="vm-row" style="border-bottom:0"><span class="lb">面试官</span><b>韩女士 · HR 负责人（本账号）</b></div>
+    <div class="vm-meet">
+      <span class="ml">会议号</span><b>883 216 450</b>
+      <button class="btn btn-ghost btn-sm" onclick="copyMeetLink()">复制链接</button>
+    </div>
+    <div class="vm-link" id="vmLink" title="点击复制会议链接" onclick="copyMeetLink()">https://meeting.cx-hrm.demo/883-216-450</div>
+    <div class="vm-tip">入会后摄像头与麦克风将按浏览器授权弹窗申请；候选人端材料（作品集 PDF / 视频）可在会议侧栏同步展示。</div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-pri" onclick="joinMeet()">一键入会</button>
+    <button class="btn btn-ghost" onclick="openMeetLink()">打开会议链接</button>
+  </div>
+</div>
+
+<!-- 线下面试地点弹窗 -->
+<div class="modal" id="locModal" style="width:520px">
+  <div class="hd"><h3>📍 线下面试 · 面试地点</h3><span class="x" onclick="CX.closeModal('locModal')">✕</span></div>
+  <div class="bd">
+    <div class="vm-row"><span class="lb">候选人</span><b id="lmName">刘可欣</b></div>
+    <div class="vm-row" style="border-bottom:0"><span class="lb">面试时间</span><b id="lmTime">12/01 16:30 · 今天</b></div>
+    <div class="loc-main">Xiyu 园区 B 座 3F · 302 会议室</div>
+    <div class="loc-crumb">
+      <span class="lb2">承星 · Xiyu 园区</span><i>›</i><span class="lb2">B 座</span><i>›</i><span class="lb2">3F</span><i>›</i><span class="lb2 on">302 会议室</span>
+    </div>
+    <div class="loc-note">到达 B 座大堂后右侧电梯至 3F，出电梯右转走廊尽头；请提前 10 分钟在前台签到，携带纸质作品集或平板演示稿。面试官：陈建宏 · 资深设计专家。</div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-pri" onclick="openNav()">导航前往</button>
+    <button class="btn btn-ghost" onclick="contactIv()">联系面试官</button>
+  </div>
+</div>
+
+<!-- 全部功能抽屉：按六大模块分组列出全部页面入口 -->
+<div class="drawer" id="allDrawer">
+  <div class="hd"><h3>全部功能</h3><span class="x" onclick="CX.closeDrawer('allDrawer')">✕</span></div>
+  <div class="bd">
+    <div class="ad-grp"><div class="ad-h">工作台<small>2 页</small></div>
+      <a class="ad-it" href="workbench.html"><span class="em">🏠</span>工作台总览<small>统计 / 日历 / 待办</small></a>
+      <a class="ad-it" href="report.html"><span class="em">📊</span>工作报告<small>日 / 周 / 月 / 季 / 年</small></a>
+    </div>
+    <div class="ad-grp"><div class="ad-h">岗位需求<small>2 页</small></div>
+      <a class="ad-it" href="demand.html"><span class="em">💼</span>岗位列表<small>需求与招聘执行</small></a>
+      <a class="ad-it" href="standard.html"><span class="em">🧭</span>能力标准共创<small>AI 辅助定义</small></a>
+    </div>
+    <div class="ad-grp"><div class="ad-h">智聘中心<small>1 页</small></div>
+      <a class="ad-it" href="ai.html"><span class="em">✨</span>招聘执行<small>计划 / 触达 / 初筛建议</small></a>
+    </div>
+    <div class="ad-grp"><div class="ad-h">候选人与作品<small>6 页</small></div>
+      <a class="ad-it" href="outcomes.html"><span class="em">🗂</span>作品档案<small>以人和作品为中心</small></a>
+      <a class="ad-it" href="candidates.html"><span class="em">👥</span>人员档案<small>候选人列表与导入</small></a>
+      <a class="ad-it" href="canddetail.html"><span class="em">📇</span>候选人详情<small>张一可 · 三栏简历</small></a>
+      <a class="ad-it" href="aireport.html"><span class="em">🔍</span>AI 成果解析报告<small>六维结构化识别</small></a>
+      <a class="ad-it" href="evidence.html"><span class="em">📌</span>证据定位<small>页级锚点回溯</small></a>
+      <a class="ad-it" href="try.html"><span class="em">🧪</span>成果试用<small>上传体验 · 访客可用</small></a>
+    </div>
+    <div class="ad-grp"><div class="ad-h">评审台<small>2 页</small></div>
+      <a class="ad-it" href="review.html"><span class="em">⚖️</span>评审管线<small>多轮面试与意见</small></a>
+      <a class="ad-it" href="decision.html"><span class="em">✅</span>决策汇总<small>offer 与复盘</small></a>
+    </div>
+    <div class="ad-grp"><div class="ad-h">人才库<small>1 页</small></div>
+      <a class="ad-it" href="analytics.html"><span class="em">📈</span>人才画像与数据看板<small>雷达 / 渠道分布</small></a>
+    </div>
+    <div class="ad-grp"><div class="ad-h">其他<small>1 页</small></div>
+      <a class="ad-it" href="settings.html"><span class="em">⚙️</span>账号与设置<small>主题背景 / 通知开关</small></a>
+    </div>
+  </div>
+  <div class="ft">
+    <span style="margin-right:auto;font-size:12px;color:var(--gray-l);align-self:center">共 15 个页面 · 按六大模块分组</span>
+    <button class="btn btn-ghost" onclick="CX.closeDrawer('allDrawer')">关闭</button>
+  </div>
+</div>
+
+</div></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script>
+/* ===== 双 tab 切换（CX.tab 同逻辑，但限定在本卡内，避免通知/待办两组 tab 互相干扰） ===== */
+function tabSwitch(el, name){
+  var card = el.closest('.card');
+  card.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('on'); });
+  el.classList.add('on');
+  card.querySelectorAll('[data-tabpane]').forEach(function(p){ p.style.display = (p.dataset.tabpane === name) ? '' : 'none'; });
+  var cg = card.querySelector('.chips3');
+  if (cg) cg.style.display = (name === 'iv') ? 'flex' : 'none';
+  var h3 = card.querySelector('.card-h h3');
+  FLOW.setState('tab:' + (h3 ? h3.textContent.trim() : 'c'), name);   /* tab 选择持久：刷新保持 */
+  if (card.dataset.tabtoast) CX.toast(card.dataset.tabtoast + '：' + el.textContent.trim());
+}
+
+/* ===== 日历交互（重做）：点击日期 → ①顶栏公司名下方日期同步 ②月历卡底部展开「当日面试」明细
+   不再使用顶部黑色 toast 呈现面试安排；点回今天（12/1）恢复顶栏原始日期文字 ===== */
+var TODAY = 1;                                            /* 页面锚定：今天 = 2026 年 12 月 1 日 */
+var TOPDATE = document.querySelector('.top .co small');   /* shell.js 顶栏日期节点 */
+var TOPDATE_DEF = TOPDATE ? TOPDATE.textContent : '';
+/* 当日面试数据：[时间, 姓名, 岗位, 方式文字, 类型 video|loc|call|fin]，与「面N」角标一一对应，本月共 20 场 */
+var DAYIV = {
+  1:[['10:30','张一可','高级视觉设计师','视频面试','video'],['16:30','刘可欣','视觉设计师','线下面试','loc']],
+  2:[['14:00','王雨桐','高级视觉设计师','电话初筛','call']],
+  3:[['10:00','陈思远','视觉设计师','视频面试','video'],['15:00','李承宇','产品经理','电话沟通','call']],
+  4:[['14:00','赵一凡','高级视觉设计师','线下面试','loc']],
+  7:[['15:00','刘可欣','视觉设计师','视频面试 · 作品集讲解','video']],
+  8:[['10:00','王雨桐','高级视觉设计师','视频面试','video'],['14:00','张一可','高级视觉设计师','线下面试','loc'],['16:30','刘可欣','视觉设计师','电话沟通','call']],
+  10:[['15:00','陈思远','视觉设计师','业务复试 · 视频','video']],
+  14:[['14:00','陈思远','视觉设计师','业务复试 · 线下','loc']],
+  15:[['10:30','李承宇','产品经理','视频面试','video'],['14:00','赵一凡','高级视觉设计师','视频面试','video']],
+  17:[['16:00','王雨桐','高级视觉设计师','线下面试 · 作品集讲解','loc']],
+  22:[['10:00','刘可欣','视觉设计师','视频面试','video'],['15:00','陈思远','视觉设计师','业务复试 · 视频','video']],
+  24:[['10:00','张一可','高级视觉设计师','视频面试 · 终面前沟通','video']],
+  25:[['14:00','张一可','高级视觉设计师','HR 终面 · 视频','video']],
+  29:[['11:00','赵一凡','高级视觉设计师','视频面试','video']]
+};
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+/* ===== 月份数据（2026-10 / 11 / 12 / 2027-01 各一套面试分布与角标） =====
+   iv: 日 → [[时间, 姓名, 岗位, 方式文字, 类型]]，角标「面N」= iv[d].length，与卡底统计条同源
+   foot: [统计条左标签, 已面试, 未面试, 完成率, 本月共, 待办] */
+var MONTHS = {
+  '2026-10': { y:2026, m:10, today:0, foot:['当月已面试',18,2,'90%',20,0], iv:{
+    6:[['09:40','张一可','高级视觉设计师','电话初筛','call']],
+    7:[['14:00','王雨桐','高级视觉设计师','视频面试','video']],
+    8:[['10:00','陈思远','视觉设计师','线下面试','loc']],
+    9:[['15:00','刘可欣','视觉设计师','视频面试','video']],
+    12:[['10:00','赵一凡','高级视觉设计师','视频面试','video'],['16:00','李承宇','产品经理','电话沟通','call']],
+    13:[['14:00','周雨眠','内容运营','视频面试','video']],
+    14:[['10:30','徐楠','前端工程师','线下面试','loc']],
+    15:[['15:00','林知远','视觉设计师','视频面试','video']],
+    16:[['10:00','孙悦','内容运营','视频面试','video']],
+    19:[['14:00','张一可','高级视觉设计师','专业面试 · 视频','video']],
+    20:[['10:00','王雨桐','高级视觉设计师','业务复试 · 线下','loc']],
+    21:[['15:00','白露','资深插画师','作品集讲解 · 线下','loc']],
+    22:[['10:30','陈思远','视觉设计师','视频面试','video']],
+    23:[['16:00','刘可欣','视觉设计师','电话初筛','call']],
+    26:[['14:00','赵一凡','高级视觉设计师','视频面试','video']],
+    27:[['10:00','李承宇','产品经理','线下面试','loc']],
+    28:[['15:30','周雨眠','内容运营','视频面试','video']],
+    29:[['10:00','沈亦白','产品经理','视频面试','video']],
+    30:[['14:30','林知远','视觉设计师','视频面试','video']]
+  } },
+  '2026-11': { y:2026, m:11, today:0, foot:['当月已面试',24,2,'92%',26,0], iv:{
+    2:[['10:00','王雨桐','高级视觉设计师','视频面试','video']],
+    3:[['14:00','陈思远','视觉设计师','线下面试','loc']],
+    4:[['10:00','刘可欣','视觉设计师','视频面试','video'],['15:00','张一可','高级视觉设计师','视频面试','video']],
+    5:[['14:00','赵一凡','高级视觉设计师','视频面试','video']],
+    6:[['16:00','李承宇','产品经理','电话沟通','call']],
+    9:[['10:30','周雨眠','内容运营','视频面试','video']],
+    10:[['14:00','王雨桐','高级视觉设计师','业务复试 · 线下','loc'],['16:30','徐楠','前端工程师','视频面试','video']],
+    11:[['10:00','林知远','视觉设计师','视频面试','video']],
+    12:[['15:00','张一可','高级视觉设计师','专业面试 · 视频','video']],
+    13:[['10:00','孙悦','内容运营','线下面试','loc']],
+    16:[['10:00','陈思远','视觉设计师','视频面试','video'],['14:30','刘可欣','视觉设计师','视频面试','video']],
+    17:[['16:00','赵一凡','高级视觉设计师','电话初筛','call']],
+    18:[['10:00','白露','资深插画师','作品集讲解 · 线下','loc']],
+    19:[['14:00','李承宇','产品经理','视频面试','video']],
+    20:[['10:30','王雨桐','高级视觉设计师','视频面试','video']],
+    23:[['14:00','张一可','高级视觉设计师','线下面试','loc'],['16:00','周雨眠','内容运营','视频面试','video']],
+    24:[['10:00','林知远','视觉设计师','电话沟通','call']],
+    25:[['15:00','赵一凡','高级视觉设计师','视频面试','video']],
+    26:[['10:00','孙悦','内容运营','视频面试','video']],
+    27:[['14:00','陈思远','视觉设计师','线下面试','loc']],
+    30:[['10:00','王雨桐','高级视觉设计师','视频面试','video'],['15:00','刘可欣','视觉设计师','业务复试 · 视频','video']]
+  } },
+  '2026-12': { y:2026, m:12, today:1, foot:['今天已面试',6,14,'30%',20,6], iv:DAYIV },
+  '2027-01': { y:2027, m:1, today:0, foot:['已排期',0,19,'—',19,19], iv:{
+    4:[['10:00','王雨桐','高级视觉设计师','视频面试','video']],
+    5:[['14:00','张一可','高级视觉设计师','HR 终面 · 视频','video']],
+    6:[['10:00','陈思远','视觉设计师','线下面试','loc'],['15:00','刘可欣','视觉设计师','视频面试','video']],
+    7:[['10:30','赵一凡','高级视觉设计师','视频面试','video']],
+    11:[['16:00','李承宇','产品经理','电话沟通','call']],
+    12:[['14:00','周雨眠','内容运营','视频面试','video']],
+    13:[['10:00','徐楠','前端工程师','线下面试','loc']],
+    14:[['15:00','林知远','视觉设计师','视频面试','video']],
+    15:[['10:00','孙悦','内容运营','视频面试','video']],
+    18:[['14:00','白露','资深插画师','作品集讲解 · 线下','loc']],
+    19:[['10:30','张一可','高级视觉设计师','业务复试 · 视频','video']],
+    20:[['14:00','王雨桐','高级视觉设计师','视频面试','video']],
+    21:[['10:00','沈亦白','产品经理','线下面试','loc']],
+    22:[['15:00','陈思远','视觉设计师','视频面试','video']],
+    25:[['10:00','刘可欣','视觉设计师','视频面试','video']],
+    26:[['14:00','赵一凡','高级视觉设计师','视频面试','video']],
+    28:[['10:30','李承宇','产品经理','视频面试','video']],
+    29:[['15:00','周雨眠','内容运营','电话沟通','call']]
+  } }
+};
+var MKEYS = ['2026-10','2026-11','2026-12','2027-01'];   /* 原型数据区间 */
+/* ===== 真实今天：日历描边与顶栏日期都取打开系统当天，二者始终一致 ===== */
+var _rd = new Date();
+var REAL_MKEY = _rd.getFullYear() + '-' + pad2(_rd.getMonth() + 1);
+var REAL_DAY = _rd.getDate();
+var MKEY = (FLOW.getState('mkey', '') || (MONTHS[REAL_MKEY] ? REAL_MKEY : '2026-12'));
+function mkey(y, m){ return y + '-' + pad2(m); }
+function mlabel(y, m){ return y + ' 年 ' + m + ' 月'; }
+function calRender() {
+  var mo = MONTHS[MKEY]; if (!mo) return;
+  FLOW.setState('mkey', MKEY);                                       /* 当前月份持久：刷新停在上次看的月份 */
+  var isReal = (MKEY === REAL_MKEY);
+  /* 面试分布随真实今天整体平移（与待办行的日期归一化同一偏移量），
+     否则会出现「待办说今天有面试、日历今天却没有角标」的矛盾 */
+  if (!mo._iv0) mo._iv0 = mo.iv;
+  if (isReal) {
+    var _dim = new Date(mo.y, mo.m, 0).getDate();
+    var _off = (REAL_DAY - 1 + _dim) % _dim;                 /* 原稿锚定在该月 1 号 */
+    if (_off !== 0) {
+      var _sh = {};
+      Object.keys(mo._iv0).forEach(function (d) {
+        var nd = ((+d - 1 + _off) % _dim) + 1;
+        if (!_sh[nd]) _sh[nd] = [];
+        mo._iv0[d].forEach(function (x) { _sh[nd].push(x); });
+      });
+      mo.iv = _sh;
+    } else { mo.iv = mo._iv0; }
+  } else { mo.iv = mo._iv0; }
+  DAYIV = mo.iv;
+  /* 数据区间内：描边=真实今天（与顶栏一致）；区间外（如未来打开）：回退该月锚定日，避免出现无高亮日历 */
+  TODAY = isReal ? REAL_DAY : (mo.today || 0);
+  if (isReal) {                                        /* 统计条随真实今天重算，避免与描边日期打架 */
+    var _tot = 0, _done = 0;
+    Object.keys(mo.iv).forEach(function (d) { var c = mo.iv[d].length; _tot += c; if (+d < REAL_DAY) _done += c; });
+    mo.foot = ['今天已面试', _done, _tot - _done, (_tot ? Math.round(_done / _tot * 100) : 0) + '%', _tot, _tot - _done];
+  }
+  var first = new Date(mo.y, mo.m - 1, 1);
+  var lead = (first.getDay() + 6) % 7;                    /* 周一为首列 → 前置上月天数 */
+  var dim = new Date(mo.y, mo.m, 0).getDate();
+  var py = mo.m === 1 ? mo.y - 1 : mo.y, pm = mo.m === 1 ? 12 : mo.m - 1;
+  var ny = mo.m === 12 ? mo.y + 1 : mo.y, nm = mo.m === 12 ? 1 : mo.m + 1;
+  var h = '<div class="wd">一</div><div class="wd">二</div><div class="wd">三</div><div class="wd">四</div><div class="wd">五</div><div class="wd">六</div><div class="wd">日</div>';
+  for (var i = lead; i > 0; i--) { h += calCell(new Date(py, pm, 0).getDate() - i + 1, py, pm, true); }
+  for (var d2 = 1; d2 <= dim; d2++) { h += calCell(d2, mo.y, mo.m, false); }
+  var tail = (7 - (lead + dim) % 7) % 7;
+  for (var d3 = 1; d3 <= tail; d3++) { h += calCell(d3, ny, nm, true); }
+  var box = document.getElementById('cal7');
+  box.innerHTML = h;
+  /* 2026-11 等 6 行月份：行高下限自适应，12 月（5 行）保持原 34px 不变 */
+  var rows = Math.ceil((lead + dim + tail) / 7);
+  box.style.gridTemplateRows = 'auto repeat(' + rows + ',minmax(' + (rows > 5 ? 28 : 34) + 'px,1fr))';
+  document.querySelector('.cal-nav b').textContent = mlabel(mo.y, mo.m);
+  var f = mo.foot;
+  document.querySelector('.cal-foot').innerHTML =
+      '<span><span class="dot" style="background:var(--amber)"></span> ' + f[0] + ' <em class="em">' + f[1] + '</em> · 未面试 <b>' + f[2] + '</b> · 完成率 <b>' + f[3] + '</b></span>'
+    + '<span class="r">本月共 <b>' + f[4] + '</b> 场 · 待办 <b>' + f[5] + '</b> 场</span>';
+}
+function calCell(d, y, m, out) {
+  var key = mkey(y, m), mo = MONTHS[key];
+  var wd = new Date(y, m - 1, d).getDay();
+  var n = out ? 0 : (mo ? (mo.iv[d] || []).length : 0);   /* 跨月格不带角标，与静态首屏一致 */
+  var cls = 'dy' + (out ? ' out' : '') + ((wd === 0 || wd === 6) ? ' off' : '') + (!out && mo && d === TODAY && (MKEY === REAL_MKEY || !MONTHS[REAL_MKEY]) ? ' today' : '');
+  return '<div class="' + cls + '" data-d="' + d + '" data-my="' + y + '" data-mm="' + m + '"'
+       + (out ? ' data-out="1"' : '') + ' onclick="pickDay(this)">' + d + (n ? '<i>面' + n + '</i>' : '') + '</div>';
+}
+function calNav(step) {
+  var mo = MONTHS[MKEY];
+  var t = mo.y * 12 + (mo.m - 1) + step;
+  var tk = mkey(Math.floor(t / 12), t % 12 + 1);
+  if (MONTHS[tk]) {                                        /* 有数据 → 直接切换 */
+    MKEY = tk; calRender(); calReset();
+    CX.toast('已切换至 ' + mlabel(MONTHS[tk].y, MONTHS[tk].m) + ' · 本月共 ' + MONTHS[tk].foot[4] + ' 场面试');
+    return;
+  }
+  var j = Math.max(0, Math.min(MKEYS.length - 1, MKEYS.indexOf(MKEY) + step));
+  if (MKEYS[j] === MKEY) { CX.toast('已是原型数据内' + (step < 0 ? '最早' : '最晚') + '月份 · 区间 2026 年 10 月 – 2027 年 1 月'); return; }
+  MKEY = MKEYS[j]; calRender(); calReset();
+  CX.toast('原型面试数据覆盖 2026 年 10 月 – 2027 年 1 月 · 已定位到 ' + mlabel(MONTHS[MKEY].y, MONTHS[MKEY].m));
+}
+function calReset() {                                       /* 换月：清空选中与当日明细，顶栏日期复原 */
+  document.getElementById('calCard').classList.remove('hasdp');
+  if (TOPDATE) TOPDATE.textContent = TOPDATE_DEF;
+}
+/* 明细行点击：视频→videoModal / 线下→locModal / 电话→提示补录 */
+function dayGo(d, it){
+  var mo = MONTHS[MKEY];
+  var t = pad2(mo.m) + '/' + pad2(d) + ' ' + it[0] + (d === TODAY ? ' · 今天' : '');
+  if (it[4] === 'video') openVideo(it[1], it[2], t);
+  else if (it[4] === 'loc') openLoc(it[1], t);
+  else CX.toast(it[1] + ' · ' + t + ' 电话沟通，通话纪要请在候选人详情页补录');
+}
+function renderDay(d){
+  var box = document.getElementById('dayPanel'); if (!box) return;
+  var mo = MONTHS[MKEY];
+  var list = DAYIV[d] || [];
+  var h = '<div class="dp-h"><b>当日面试</b><span>' + mo.m + '月' + d + '日' + (d === TODAY ? ' · 今天' : '') + '</span>'
+        + '<span class="n">' + (list.length ? list.length + ' 场' : '0 场') + '</span></div>';
+  if (!list.length) h += '<div class="dp-none">当日无面试安排</div>';
+  else h += '<div class="dp-list">' + list.map(function(it, i){
+    return '<div class="dp-it ' + it[4] + '" data-d="' + d + '" data-i="' + i + '"'
+      + ' onclick="dayGo(+this.dataset.d,DAYIV[this.dataset.d][+this.dataset.i])">'
+      + '<span class="t">' + it[0] + '</span><span class="nm">' + it[1] + '</span>'
+      + '<span class="rl">' + it[2] + '</span><span class="kd">' + it[3] + '</span></div>';
+  }).join('') + '</div>';
+  box.innerHTML = h;
+}
+function pickDay(el){
+  if (el.dataset.out) {                                     /* 跨月格：切到该月并选中该日 */
+    var k = mkey(+el.dataset.my, +el.dataset.mm);
+    if (!MONTHS[k]) { CX.toast(mlabel(+el.dataset.my, +el.dataset.mm) + ' 无原型面试数据 · 数据区间 2026 年 10 月 – 2027 年 1 月'); return; }
+    MKEY = k; calRender(); calReset();
+  }
+  var mo = MONTHS[MKEY], d = +el.dataset.d;
+  /* 再点同一个日期 = 收回明细，回到点击之前 */
+  var wasSel = el.classList.contains('sel');
+  document.querySelectorAll('#cal7 .dy').forEach(function(x){ x.classList.remove('sel'); });
+  if (wasSel) {
+    document.getElementById('calCard').classList.remove('hasdp');
+    if (TOPDATE) TOPDATE.textContent = TOPDATE_DEF;
+    FLOW.setState('selDay', 0);                              /* 收起态也持久 */
+    return;
+  }
+  el.classList.add('sel');
+  document.getElementById('calCard').classList.add('hasdp');
+  renderDay(d);                                              /* 展开即渲染当日明细（renderDay 原已定义未接线，回填/点击共用） */
+  FLOW.setState('selDay', MKEY + '-' + d);                   /* 选中日期持久：刷新仍展开当日明细 */
+  /* 顶栏日期跟随所选日期（部门名已从顶栏移除） */
+  if (TOPDATE) TOPDATE.textContent = mo.y + '年' + mo.m + '月' + d + '日';
+}
+(function(){ var mk = FLOW.getState('mkey', ''); if (MONTHS[mk]) MKEY = mk; })();   /* 刷新回到上次浏览的月份 */
+calRender();   /* 首屏按持久化月份渲染（默认 2026-12，与静态格子一致） */
+/* 回填上次选中的日期（仅当仍落在当前月份内；存储格式 'YYYY-MM-D'） */
+(function(){
+  var sd = FLOW.getState('selDay', ''); if (!sd) return;
+  var p = String(sd).split('-'); if (p.length < 3) return;
+  if ((p[0] + '-' + p[1]) !== MKEY) return;
+  var cell = document.querySelector('#cal7 .dy[data-d="' + (+p[2]) + '"]:not([data-out])');
+  if (cell) pickDay(cell);
+})();
+/* 首屏预算：明细区默认收起——不再自动 pickDay(今天)，改为用户点击日期才展开（展开时允许整页微滚） */
+
+/* ===== 待办事项：未开始(6) / 待评价(3) / 已评价(2) 三档筛选 =====
+   修复逻辑：切换 chip 时先把 11 行全部恢复显示，再按当前 data-st 过滤——
+   任意档位来回切换（未开始→待评价→已评价→未开始）计数与显隐始终一致。 */
+function applyTodo(st){
+  var rows = document.querySelectorAll('#paneIv .iv'), shown = 0;
+  rows.forEach(function(r){ r.style.display = ''; });          /* 先全部恢复 */
+  rows.forEach(function(r){
+    if (r.dataset.st === st) { r.style.display = ''; shown++; }
+    else r.style.display = 'none';
+  });
+  document.getElementById('todoEmpty').style.display = shown ? 'none' : '';
+  return shown;
+}
+function todoChip(el){
+  var group = el.closest('[data-chipgroup]');
+  group.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('on'); });
+  el.classList.add('on');
+  FLOW.setState('todoSt', el.dataset.st);                    /* 待办档位持久：刷新保持 */
+  var shown = applyTodo(el.dataset.st);
+  CX.toast('筛选面试：' + el.textContent.trim() + ' · 本卡展示 ' + shown + ' 场');
+}
+(function(){                                                  /* 回填上次档位（默认未开始） */
+  var st = FLOW.getState('todoSt', 'ns');
+  var chip = document.querySelector('#todoChips .chip[data-st="' + st + '"]');
+  if (chip) {
+    document.querySelectorAll('#todoChips .chip').forEach(function(c){ c.classList.remove('on'); });
+    chip.classList.add('on');
+  } else st = 'ns';
+  applyTodo(st);
+})();
+
+/* ===== 渠道数据总览：CHDATA 按渠道存数字与 7 天折线，chips 切换重渲染 ===== */
+var CHDATA = {
+  'BOSS直聘': { gt:35620, rk:205, yq:24, ln:[86,112,74,128,96,141,103] },
+  '51智聘':   { gt:12480, rk:88,  yq:11, ln:[32,45,38,52,47,61,55] },
+  '实习僧':   { gt:6320,  rk:41,  yq:6,  ln:[18,22,15,26,21,30,24] },
+  '内推':     { gt:2860,  rk:19,  yq:5,  ln:[8,6,11,9,14,12,16] },
+  '企业官网': { gt:4150,  rk:27,  yq:4,  ln:[12,9,15,13,10,17,14] },
+  /* 其他 = 自定义渠道 / 线下宣讲会 / 内外部推荐等未单独对接来源的合并口径 */
+  '其他':     { gt:1208,  rk:6,   yq:1,  ln:[9,7,12,8,14,10,13] }
+};
+var LNX  = [34, 79.3, 124.7, 170, 215.3, 260.7, 306];
+var LND  = ['11/25','11/26','11/27','11/28','11/29','11/30','12/01'];
+var LNDZ = ['11月25日','11月26日','11月27日','11月28日','11月29日','11月30日','12月1日'];
+var CUR = 'BOSS直聘', CURPTS = [];
+function chRender(key){
+  var d = CHDATA[key]; if (!d) return;
+  CUR = key;
+  document.getElementById('kvGt').textContent = d.gt.toLocaleString();
+  document.getElementById('kvRk').textContent = d.rk.toLocaleString();
+  document.getElementById('kvYq').textContent = d.yq.toLocaleString();
+  document.getElementById('lnChName').textContent = key;
+  var mx = Math.max.apply(null, d.ln), top = Math.ceil(mx / 40) * 40;
+  /* 动态 viewBox：高度按 chartbox 实际宽高比换算（宽恒 320 单位=等比像素），高卡填满且文字不变形 */
+  var cbox = document.getElementById('lnBox');
+  var bw = cbox.clientWidth || 320, bh = cbox.clientHeight || 150;
+  var H = Math.max(150, Math.round(320 * bh / bw)), k = H / 150; CURH = H;
+  var BASE = 126 * k, PLOT = 112 * k, GSTEP = 28 * k, AXY = 142 * k, TOPY = 14 * k;
+  var pts = d.ln.map(function(v, i){ return { x: LNX[i], y: BASE - (v / top) * PLOT, v: v, d: LNDZ[i] }; });
+  CURPTS = pts;
+  var h = '<line class="ln-axis" x1="34" y1="' + BASE + '" x2="306" y2="' + BASE + '"/>';
+  for (var g = 1; g <= 4; g++) {
+    var gy = BASE - g * GSTEP, gv = Math.round(top * g / 4);
+    h += '<line class="ln-grid" x1="34" y1="' + gy.toFixed(1) + '" x2="306" y2="' + gy.toFixed(1) + '"/>'
+       + '<text class="l-txt" x="30" y="' + (gy + 3 * k).toFixed(1) + '" text-anchor="end">' + gv + '</text>';
+  }
+  h += '<line class="ln-guide" id="lnGuide" x1="306" y1="' + TOPY.toFixed(1) + '" x2="306" y2="' + BASE.toFixed(1) + '"/>';
+  var lp = pts.map(function(p, i){ return (i ? 'L' : 'M') + p.x + ',' + p.y.toFixed(1); }).join(' ');
+  h += '<path class="ln-area" d="' + lp + ' L306,' + BASE.toFixed(1) + ' L34,' + BASE.toFixed(1) + ' Z"/><path class="ln-path" d="' + lp + '"/>';
+  pts.forEach(function(p, i){
+    h += '<circle class="lnp' + (i === 6 ? ' on' : '') + '" data-i="' + i + '" cx="' + p.x + '" cy="' + p.y.toFixed(1) + '" r="' + (i === 6 ? 4.4 : 3.4) + '"/>';
+  });
+  LND.forEach(function(t, i){
+    var last = (i === 6);
+    h += '<text class="l-txt' + (last ? ' cur' : '') + '" x="' + (last ? 302 : LNX[i]) + '" y="' + AXY.toFixed(1) + '" text-anchor="' + (last ? 'end' : 'middle') + '">' + t + '</text>';
+  });
+  var svg = document.getElementById('lnSvg');
+  svg.setAttribute('viewBox', '0 0 320 ' + H);
+  svg.innerHTML = h;
+  svg.querySelectorAll('.lnp').forEach(function(c){
+    var i = +c.dataset.i;
+    c.addEventListener('mouseenter', function(){ lnPick(i, false); });
+    c.addEventListener('click', function(){ lnPick(i, true); });
+  });
+  lnPick(6, false);
+}
+function lnPick(i, say){
+  var box = document.getElementById('lnBox'); if (!box) return;
+  var p = CURPTS[i]; if (!p) return;
+  var tip = document.getElementById('lnTip'), guide = document.getElementById('lnGuide');
+  var sum = CURPTS.reduce(function(s, q){ return s + q.v; }, 0);
+  tip.innerHTML = '<span class="dot"></span>' + p.d + '<b>' + p.v + ' 份</b>';
+  tip.style.left = (p.x / 320 * 100) + '%';
+  tip.style.top  = (p.y / CURH * 100) + '%';   /* 动态 viewBox 同比例，高卡不跑出 */
+  var tx = p.x > 230 ? '-100%' : (p.x < 70 ? '0%' : '-50%');
+  var ty = p.y < CURH * 0.37 ? '20%' : '-118%';  /* 高点 tooltip 翻到点下方，低点在上方——均在卡内不裁切 */
+  tip.style.transform = 'translate(' + tx + ',' + ty + ')';
+  if (guide) { guide.setAttribute('x1', p.x); guide.setAttribute('x2', p.x); }
+  box.querySelectorAll('.lnp').forEach(function(c, k){
+    var on = (k === i);
+    c.classList.toggle('on', on);
+    c.setAttribute('r', on ? 4.4 : 3.4);
+  });
+  if (say) CX.toast(CUR + ' · ' + p.d + ' 简历投递 ' + p.v + ' 份 · 近 7 天合计 ' + sum + ' 份');
+}
+function kvToast(i){
+  var d = CHDATA[CUR];
+  var msg = [
+    '近 30 天经 ' + CUR + ' 共沟通 ' + d.gt.toLocaleString() + ' 人次',
+    '今日 ' + CUR + ' 入库简历 ' + d.rk + ' 份 · 已按手机号合并去重',
+    CUR + ' 面试邀约 ' + d.yq + ' 人 · 确认状态在评审台同步'
+  ][i];
+  CX.toast(msg);
+}
+function chPick(el){
+  var g = el.closest('[data-chipgroup]');
+  g.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('on'); });
+  el.classList.add('on');
+  var key = el.textContent.trim();
+  FLOW.setState('chCur', key);                               /* 当前渠道持久：刷新保持 */
+  chRender(key);
+  var d = CHDATA[key];
+  CX.toast('切换渠道：' + key + ' · 沟通 ' + d.gt.toLocaleString() + ' 次 · 今日入库 ' + d.rk + ' 份');
+}
+(function(){
+  var box = document.getElementById('lnBox');
+  if (box) box.addEventListener('mouseleave', function(){ lnPick(6, false); });
+})();
+chRender('BOSS直聘'); /* 默认 BOSS直聘 */
+
+/* ===== 工作报告：REP 五档周期（4 个 KPI + 3 条要点），repPick 切换即重渲染卡内数据 =====
+   周期 key 与 report.html 的 REPDATA 保持一致，「查看完整报告」→ report.html?period=key */
+var REP = {
+  daily: { name:'日报', range:'2026 年 12 月 1 日',
+    kpi:[['今日触达','38','人'],['回复率','24%',''],['初筛通过','42%',''],['成果解析','14','份']],
+    pts:[
+      '今日触达 <b>38 人</b>、回复 9 人，BOSS直聘占 6 成；回复率 24% 低于本周均值 <b>2pt</b>，晚间话术待优化。',
+      '新入库简历 21 份，AI 已完成 <b>14 份</b>成果解析，<b>5 份</b>因作品集缺页已自动发送补传提醒。',
+      '待办：孙悦一面评价超时 <b>6 小时</b>未录入，需在评审台催办后再生成明日触达建议。'
+    ] },
+  weekly: { name:'周报', range:'2026 年第 48 周',
+    kpi:[['本周触达','214','人'],['回复率','26%',''],['初筛通过','38%',''],['成果解析','89','份']],
+    pts:[
+      '触达较上周 <b>+15%</b>、回复率 <b>+3pt</b>，AI 建议 63 条已采纳 45 条，采纳率 71%。',
+      '风险：动效类证据缺口大，本周 <b>23 人</b>未提供可播放成片，建议作品集要求中固定引导。',
+      '风险：初筛拒绝率连续两周上升（29%→33%），需复核「商业落地 ≥ 1」阈值。'
+    ] },
+  monthly: { name:'月报', range:'2026 年 11 月',
+    kpi:[['本月触达','862','人'],['回复率','23%',''],['初筛通过','35%',''],['成果解析','341','份']],
+    pts:[
+      '11 月累计触达 <b>862 人</b>，回复率 23%（环比 10 月 <b>+4pt</b>）；AI 建议 331 条采纳 218 条，采纳率 66%。',
+      '高级视觉设计师与产品经理贡献 <b>71%</b> 有效候选人；内容运营岗因 HC 复核暂停，触达已冻结。',
+      '风险：动效 / 视频类证据缺口连续三月未收敛，本月 <b>87 人</b>未提供可播放成片。'
+    ] },
+  quarterly: { name:'季报', range:'2026 年 Q4',
+    kpi:[['本季触达','2,340','人'],['回复率','22%',''],['初筛通过','33%',''],['成果解析','918','份']],
+    pts:[
+      'Q4 四个智聘计划累计触达 <b>2,340 人</b>，带来活跃候选人 128 人，单候选人触达成本较 Q3 <b>下降 18%</b>。',
+      '成果结构化识别覆盖 <b>918 份</b>材料，证据定位点击率 47%，单份评审耗时由 26 分钟降至 <b>17 分钟</b>。',
+      '建议：「商业落地 ≥ 1」按岗位差异化配置——技术类岗位该阈值偏严，误拒率约 <b>12%</b>。'
+    ] },
+  yearly: { name:'年报', range:'2026 年度',
+    kpi:[['全年触达','8,915','人'],['回复率','21%',''],['初筛通过','31%',''],['成果解析','3,206','份']],
+    pts:[
+      '2026 年累计触达 <b>8,915 人</b>、解析成果材料 3,206 份，支撑 6 个岗位大类共 <b>47 人</b>到岗。',
+      '证据化协同评审覆盖 <b>82%</b> 终面决策，评审意见与证据绑定后复议率由 12% 降至 <b>4%</b>。',
+      '下一年度：接入真实渠道 API 与模型解析，把「待核实」人工核对量<b>压缩 50%</b>。'
+    ] }
+};
+var CURREP = 'weekly';
+function repRender(){
+  var r = REP[CURREP]; if (!r) return;
+  document.getElementById('repNote').textContent = '由智聘执行与评审数据自动汇总 · ' + r.range;
+  document.getElementById('repKpis').innerHTML = r.kpi.map(function(k){
+    return '<div class="rk" title="查看' + r.name + '完整报告" onclick="repOpen()"><span>' + k[0] + '</span><b>' + k[1] + '</b>'
+      + (k[2] ? '<i>' + k[2] + '</i>' : '') + '</div>';
+  }).join('');
+  document.getElementById('repPts').innerHTML = r.pts.map(function(p){ return '<li>' + p + '</li>'; }).join('');
+  document.getElementById('repGo').href = 'report.html?period=' + CURREP;
+}
+function repPick(el){
+  var k = el.dataset.k;
+  if (k === CURREP) return;
+  CURREP = k;
+  FLOW.setState('repK', k);                                   /* 报告周期持久：刷新保持 */
+  document.querySelectorAll('#repSeg .segb').forEach(function(b){ b.classList.toggle('on', b.dataset.k === k); });
+  repRender();
+  CX.toast('工作报告已切换：' + REP[k].name + ' · ' + REP[k].range);
+}
+function repOpen(){
+  repToast();
+  location.href = 'report.html?period=' + CURREP;   /* KPI 色块点击直达当前周期完整报告 */
+}
+function repToast(){
+  CX.toast('正在打开「' + REP[CURREP].name + '」完整报告 · ' + REP[CURREP].range);
+}
+(function(){ var k = FLOW.getState('repK', ''); if (REP[k]) { CURREP = k; document.querySelectorAll('#repSeg .segb').forEach(function(b){ b.classList.toggle('on', b.dataset.k === k); }); } })();   /* 回填上次周期（默认周报） */
+repRender();
+
+/* ===== 视频面试 / 线下面试弹窗 ===== */
+function openVideo(n, r, t){
+  document.getElementById('vmName').textContent = n;
+  document.getElementById('vmRole').textContent = r;
+  document.getElementById('vmTime').textContent = t;
+  document.getElementById('vmLink').textContent = meetLink();   /* 链接文本与会议号同源 */
+  CX.openModal('videoModal');
+}
+/* 一键入会：不再区分会议厂商——复制会议链接 + 提示唤起客户端，并写入全站操作记录 */
+function joinMeet(){
+  var url = meetLink(), nm = document.getElementById('vmName').textContent;
+  var rr = document.getElementById('vmRole').textContent, tt = document.getElementById('vmTime').textContent;
+  FLOW.copy(url, '会议链接已复制，正在唤起会议客户端…');
+  FLOW.logAdd({ action:'进入视频面试', target:nm, detail:'工作台待办直达 · ' + rr + ' · ' + tt + ' · 一键入会，会议链接已复制 · ' + url, undoable:false });
+}
+/* 打开会议链接：新标签页打开；file:// 本地页常被弹窗拦截 → 降级为复制 + 明确提示 */
+function openMeetLink(){
+  var url = meetLink(), nm = document.getElementById('vmName').textContent, w = null;
+  try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+  if (!w) { FLOW.copy(url, '浏览器已拦截新窗口（本地 file:// 打开时常见），会议链接已复制，请粘贴到地址栏打开'); return; }
+  CX.toast('已在新标签页打开会议链接 · ' + nm);
+  FLOW.logAdd({ action:'打开会议链接', target:nm, detail:'工作台待办直达 · ' + document.getElementById('vmRole').textContent + ' · 新标签页打开会议 · ' + url, undoable:false });
+}
+function openLoc(n, t){
+  document.getElementById('lmName').textContent = n;
+  document.getElementById('lmTime').textContent = t;
+  CX.openModal('locModal');
+}
+
+/* ===== 会议链接复制（真实写入剪贴板，链接与弹窗内会议号同源） ===== */
+function meetLink(){
+  var no = (document.querySelector('#videoModal .vm-meet b').textContent || '').trim();
+  return 'https://meeting.cx-hrm.demo/' + no.replace(/\s+/g, '-');
+}
+function copyMeetLink(){
+  var url = meetLink();
+  FLOW.copy(url + '\n候选人：' + document.getElementById('vmName').textContent
+    + ' · ' + document.getElementById('vmRole').textContent
+    + ' · ' + document.getElementById('vmTime').textContent, '会议链接已复制：' + url);
+}
+
+/* ===== 地点导航：园区地址 + 复制地址 / 打开地图 ===== */
+var PARK_ADDR = '上海市杨浦区创智天地 Xiyu 园区 B 座 · 政云路 88 号 · 3F 302 会议室';
+var _navM = null;
+function openNav(){
+  var nm = document.getElementById('lmName').textContent, tm = document.getElementById('lmTime').textContent;
+  CX.closeModal('locModal');
+  _navM = FLOW.modal({
+    title: '📍 导航前往 · Xiyu 园区 B 座',
+    width: 520,
+    intro: FLOW.esc(nm) + ' · ' + FLOW.esc(tm) + '　|　面试地点：Xiyu 园区 B 座 3F · 302 会议室',
+    body: '<div class="vm-row"><span class="lb">园区地址</span><b>' + FLOW.esc(PARK_ADDR) + '</b></div>'
+        + '<div class="vm-row" style="border-bottom:0"><span class="lb">到访指引</span><b>B 座大堂右侧电梯至 3F，出电梯右转走廊尽头；提前 10 分钟前台签到</b></div>'
+        + '<div class="vm-tip">真实系统将调起系统默认地图 App（高德 / 百度 / Apple 地图）并自动填充目的地与到访时间；原型环境不唤起外部应用。</div>'
+        + '<div style="margin-top:14px"><button class="btn btn-ghost btn-sm" onclick="openMap()">打开地图</button></div>',
+    okText: '复制地址',
+    onOk: function () { FLOW.copy(PARK_ADDR, '园区地址已复制到剪贴板'); }
+  });
+}
+function openMap(){
+  if (_navM) _navM.close();
+  CX.toast('已调起地图 App 前往「Xiyu 园区 B 座」（真实系统由系统级 URL Scheme 唤起，原型不打开外部应用）');
+}
+
+/* ===== 联系面试官：提醒方式 + 内容，确定后留痕 ===== */
+function contactIv(){
+  var nm = document.getElementById('lmName').textContent, tm = document.getElementById('lmTime').textContent;
+  CX.closeModal('locModal');
+  FLOW.modal({
+    title: '联系面试官 · 陈建宏',
+    width: 520,
+    draft: 'contactIv',                                       /* 提醒内容草稿：输入即存，重开回填，发送后清空 */
+    intro: '候选人 ' + FLOW.esc(nm) + ' 将于 ' + FLOW.esc(tm) + ' 到 Xiyu 园区 B 座 3F 线下面试，向面试官发送到访提醒。',
+    fields: [
+      { key:'way', label:'提醒方式', type:'radio', options:['站内消息','邮件','电话'], value:'站内消息' },
+      { key:'txt', label:'提醒内容', type:'textarea', ph:'面试官将收到该提醒，可在评审台回复',
+        value: nm + ' 将于 ' + tm + ' 到达 Xiyu 园区 B 座 3F · 302 会议室，请提前安排时间并准备成果材料评审。' }
+    ],
+    validate: function (v) { return v.txt ? '' : '请填写提醒内容'; },
+    okText: '发送提醒',
+    onOk: function (v) {
+      FLOW.note('contactIv', { to:'陈建宏', way:v.way, cand:nm, time:tm, txt:v.txt });
+      CX.toast('已发送给陈建宏（' + v.way + '）· 提醒已留痕');
+    }
+  });
+}
+
+/* ===== 公告中心：9 条=本系统功能更新与使用说明，与 notices.html 同源同序（id 从 1 起）
+   前 6 条即卡面「通知」tab 的 6 行，第 7/8/9 条（成果材料解析、使用说明、产品说明书）仅在抽屉内出现 ===== */
+var ANNS = [
+  { t:'「智聘中心」上线：AI 初筛建议与人工确认闭环', d:'2026-12-01',
+    b:'智聘中心集中承载招聘执行：智聘计划卡（按岗位配置渠道 / 每日额度 / 初筛规则）→ 今日执行明细（触达、回复、初筛逐条可回溯）→ 初筛建议（推进 / 入围待定 / 不合适）。所有 AI 建议均需人工点击确认后才写入候选人状态，系统不做自动淘汰；采纳与不采纳全部留痕，可在智聘中心页头「🕘 操作历史」查看并撤销。原智聘页内的工作报告已迁出，改在工作台底部查看。' },
+  { t:'工作报告迁至工作台：日 / 周 / 月 / 季 / 年五档周期', d:'2026-11-30',
+    b:'工作报告入口由智聘中心调整到工作台第四行「工作报告」卡：卡内直接切换五档周期，KPI 与要点随之更新；点「查看完整报告」进入 report.html 二级页，支持复制摘要与导出 PDF。报告由智聘执行与评审数据自动汇总，样本不足时明确标注「示例数据」，不作为个人考核依据。' },
+  { t:'评审台「轮次配置」上线：每个岗位独立定义面试轮次', d:'2026-11-28',
+    b:'评审台管线卡新增「轮次配置」抽屉，可按岗位新增、删除、排序轮次。默认口径：高级视觉设计师 4 轮、前端工程师 4 轮、内容运营 5 轮（含 HR 面）、产品经理 4 轮、新媒体运营 3 轮、后端工程师 4 轮、视频编导 3 轮、HRBP 3 轮。调整仅对新进入管线的候选人生效，在途候选人保持原轮次；变更留痕，误操作可在评审台右上角「操作历史」中撤销。' },
+  { t:'全站「操作记录」与撤回：影响状态的动作都可回溯', d:'2026-11-26',
+    b:'留痕分两层：顶栏 🕘 为全系统摘要级「操作记录」——同一动作与对象在同一天合并为一条并标注次数，影响流程状态的操作（推进轮次、终止、渠道设置、联系面试官、进入视频面试等）均可在此回溯；各板块右上角为板块明细「操作历史」——逐条列出本板块每一次动作、对象与说明，可撤销本板块内的可撤销操作，也可单独清空本板块历史。终止类操作可撤回，回填时自动跳过已撤回记录而非仅置灰；已通知他人的操作（评审邀约、面试反馈提交）标注为不可撤回。工作台卡片上不再单独挂操作记录入口，统一走顶栏。' },
+  { t:'顶栏「全部 / 社招 / 校招」全局视角上线', d:'2026-11-24',
+    b:'顶栏新增视角分段，选择后保存在本机并全站生效：岗位列表、待办、渠道与漏斗统计只呈现当前视角的数据，切换时数字即时重算、无需刷新。校招专属岗位在「全部」视角下带校招标注；某模块在该视角下暂无数据时显示空态说明，不会沿用上一视角的数字。' },
+  { t:'人才库「再发现」使用说明：在招岗位匹配与批量邀约', d:'2026-11-20',
+    b:'人才库顶部「再发现」场景卡：选择在招岗位 → 查看历史投递的匹配人数 → 勾选后批量邀约。匹配度仅用于排序与召回提示，不折算为统一分数、不参与淘汰；授权已到期或已撤回的候选人自动置灰且不进入邀约名单。单次批量邀约上限 20 人，发送前需确认名单，操作留痕可撤回。' },
+  { t:'成果材料解析范围与人工核实说明', d:'2026-11-18',
+    b:'候选人通过「候选人与作品」提交 PDF 作品集或在线链接后，系统解析作品封面、每页作品名与关键标签，生成六维结构化解析报告与证据定位锚点。解析结果一律标注「待人工核实」，评审意见须绑定到具体页码或片段方可提交；解析失败的页面在报告中单独列出，可要求候选人补传。' },
+  { t:'使用说明：候选人端提交与按身份的权限收敛', d:'2026-11-14',
+    b:'候选人端四步提交（岗位 → 成果 → 授权 → 确认），第三步未完成授权无法提交，提交后可自助撤回申请。内部查看权限按身份收敛：HR 全量可见，HRBP 限对接部门，业务经理限本部门岗位，面试官限被分配的候选人；候选人撤回授权后材料即时封存，此前的查看记录仍保留审计。' },
+  { t:'承星 HRM 产品说明书（完整版 · 可下载 PDF）', d:'2026-12-01',
+    b:'承星 HRM 产品说明书（完整版 · 10 页 A4）已发布，可在公告详情页一键下载 PDF。说明书覆盖：产品定位（面向成果型人才招聘，成果材料解析为结构化项目档案，每条结论可回溯到 PDF 页码 / 视频时间戳 / 代码文件）、核心概念（成果 / 项目档案 / 证据条目 / 能力维度 / 评审轮次每岗位 1–8 轮 / 待核实）、HR·HRBP·业务经理·面试官四类角色的导航与数据范围、六大模块分工、AI 三条边界（提供线索不提供结论、不自动淘汰任何人、结论可回溯证据）、授权与合规、操作记录与撤回（重放跳过）、导出与打印（PDF / CSV）、原型与真实系统边界。' }
+];
+function annRead(){ return FLOW.store.get('annRead', [2,3,4,5]); }   /* 卡面 12/01、11/30 两条带红点=未读，其余已读 */
+function annSetRead(i){ var a = annRead(); if (a.indexOf(i) < 0) { a.push(i); FLOW.store.set('annRead', a); } return a; }
+function syncNtcDots(){
+  var a = annRead();
+  document.querySelectorAll('[data-tabpane="ntc"] .ntc').forEach(function (row, i) {
+    var d = row.querySelector('.dot'); if (!d) return;
+    d.style.background = a.indexOf(i) >= 0 ? 'var(--line)' : 'var(--red)';
+  });
+}
+/* 抽屉关闭兜底：flow.js 的 drawer() 在 requestAnimationFrame 里才建遮罩，它同步 querySelector('.mask')
+   常拿到 null → 外点遮罩不生效；且 CX 早先建的遮罩 onclick 走 CX.closeAll()，只摘 .show 不删节点，
+   宽抽屉会残留一条边；foot 里的第二个 [data-x]（关闭按钮）也只绑了第一个。这里统一补齐。 */
+function wireDrawer(dr){
+  if (!dr || !dr.el) return dr;
+  dr.el.querySelectorAll('[data-x]').forEach(function (x) { x.onclick = dr.close; });
+  var mk = FLOW.mask(true);
+  mk.onclick = function (e) { if (e.target === mk) dr.close(); };
+  return dr;
+}
+/* 公告二级页：先标已读（localStorage 同步落盘，跳转前必定写入）→ notices.html?id=n（id 从 1 起，与 ANNS 同序） */
+function openAnn(n){
+  var i = n - 1;
+  if (i >= 0 && i < ANNS.length) { annSetRead(i); syncNtcDots(); }
+  location.href = 'notices.html?id=' + n;
+}
+function openNoticeCenter(){
+  var a = annRead();
+  var unread = ANNS.filter(function (x, i) { return a.indexOf(i) < 0; }).length;
+  var body = '<div style="font-size:13px;color:var(--gray-l);margin-bottom:14px">共 ' + ANNS.length + ' 条 · 未读 '
+    + unread + ' 条 · 点击查看公告全文与使用说明</div>'
+    + ANNS.map(function (x, i) {
+        var read = a.indexOf(i) >= 0;
+        return '<div class="flow-ann" data-i="' + i + '" style="border:1px solid var(--line);border-left:3px solid '
+          + (read ? 'var(--line)' : 'var(--amber)') + ';border-radius:0 10px 10px 0;padding:13px 15px;margin-bottom:12px;cursor:pointer;background:'
+          + (read ? 'var(--white)' : 'var(--amber-bg)') + '">'
+          + '<div style="display:flex;align-items:center;gap:8px">'
+          + '<span class="dot" style="flex:none;background:' + (read ? 'var(--line)' : 'var(--red)') + '"></span>'
+          + '<b style="flex:1;min-width:0;font-size:14.5px;line-height:1.5;color:' + (read ? 'var(--gray)' : 'var(--deep)') + '">' + FLOW.esc(x.t) + '</b>'
+          + (read ? '<span class="tag tag-gray">已读</span>' : '<span class="tag tag-amber">未读</span>') + '</div>'
+          + '<div style="font-size:12.5px;color:var(--gray-l);margin-top:4px">' + x.d + ' · 承星科技 · 人力资源中心</div>'
+          + '<div style="font-size:13px;color:var(--gray);line-height:1.7;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'
+          + FLOW.esc(x.b) + '</div>'
+          + '<div style="font-size:12px;color:var(--amber-deep);margin-top:6px">查看公告全文 ›</div></div>';
+      }).join('');
+  var dr = FLOW.drawer({ title:'公告中心', width:520, body: body,
+    foot:'<button class="btn btn-ghost btn-sm" onclick="annReadAll()">全部标记为已读</button>'
+       + '<a class="btn btn-pri btn-sm" style="margin-left:auto" href="notices.html">公告全部 ›</a>' });
+  dr.el.querySelectorAll('.flow-ann').forEach(function (el) {
+    el.onclick = function () { openAnn(+el.dataset.i + 1); };
+    el.onmouseenter = function () { el.style.borderColor = 'var(--amber-line)'; };
+    el.onmouseleave = function () { el.style.borderColor = 'var(--line)'; };
+  });
+  wireDrawer(dr);
+  syncNtcDots();
+}
+function annReadAll(){
+  FLOW.store.set('annRead', ANNS.map(function (x, i) { return i; }));
+  openNoticeCenter(); syncNtcDots();
+  CX.toast('已将 ' + ANNS.length + ' 条公告全部标记为已读');
+}
+/* 全站操作记录入口：读 FLOW.store('oplog')，跨页共享，终止类可撤回 */
+function openOpLog(){ wireDrawer(FLOW.logDrawer()); }
+syncNtcDots();
+
+/* ===== 渠道设置：勾选渠道 + 授权方式，保存后 chips 行真实增减 ===== */
+var CH_EXTRA = {
+  '猎聘':     { gt:3240,  rk:14, yq:3, ln:[11,9,14,12,16,13,15] },
+  '拉勾':     { gt:1860,  rk:7,  yq:2, ln:[6,4,8,5,7,6,9] },
+  '校园宣讲': { gt:940,   rk:3,  yq:1, ln:[2,1,4,3,2,5,3] }
+};
+var CH_ALL = ['BOSS直聘','51智聘','实习僧','内推','企业官网','其他','猎聘','拉勾','校园宣讲'];
+function chCur(){
+  return Array.prototype.slice.call(document.querySelectorAll('.chipsrow .chip')).map(function (c) { return c.textContent.trim(); });
+}
+/* 渠道 chips 行真实重建：list = 勾选的渠道，active = 当前展示渠道 */
+function chApply(list, active){
+  Object.keys(CH_EXTRA).forEach(function (k) { if (!CHDATA[k]) CHDATA[k] = CH_EXTRA[k]; });
+  var row = document.querySelector('.chipsrow');
+  var act = list.indexOf(active) >= 0 ? active : list[0];
+  row.innerHTML = list.map(function (k) {
+    return '<span class="chip' + (k === act ? ' on' : '') + '" onclick="chPick(this)">' + FLOW.esc(k) + '</span>';
+  }).join('');
+  chRender(act);
+  return act;
+}
+function openChannelSettings(){
+  var saved = FLOW.store.get('chAuth', 'OAuth 授权（自动同步）');
+  FLOW.modal({
+    title:'渠道设置', width:560,
+    intro:'勾选已对接渠道，保存后「渠道数据总览」的渠道 chips 与折线数据随之增减。真实系统在此管理各渠道 API 授权与字段映射。',
+    fields:[
+      { key:'chs', label:'已对接渠道', type:'checks', options:CH_ALL, value:chCur(),
+        hint:'至少保留 1 个渠道；未勾选的渠道不再进入简历入库与沟通统计口径。' },
+      { key:'auth', label:'授权说明', type:'radio', options:['OAuth 授权（自动同步）','API Key 授权（每小时同步）','人工导入（不授权，仅本机留存）'], value:saved,
+        hint:'授权方式决定简历同步频率与字段范围，变更将记录审计日志。' }
+    ],
+    validate: function (v) { return v.chs.length ? '' : '请至少勾选 1 个渠道'; },
+    okText:'保存设置',
+    onOk: function (v) {
+      var before = chCur(), act = chApply(v.chs, CUR);
+      FLOW.store.set('channels', v.chs);
+      FLOW.store.set('chAuth', v.auth);
+      FLOW.note('channelSetting', { channels:v.chs.join('、'), auth:v.auth });
+      var add = v.chs.filter(function (k) { return before.indexOf(k) < 0; }),
+          del = before.filter(function (k) { return v.chs.indexOf(k) < 0; });
+      CX.toast('渠道设置已保存：' + v.chs.length + ' 个渠道'
+        + (add.length ? ' · 新增 ' + add.join('/') : '') + (del.length ? ' · 移除 ' + del.join('/') : '')
+        + ' · ' + v.auth);
+    }
+  });
+}
+(function(){
+  var chs = FLOW.store.get('channels', null);
+  if (chs && chs.length && chs.join() !== chCur().join()) chApply(chs, CUR);
+  /* 回填上次查看的渠道（仍在当前 chips 行内才生效，静默重绘不弹 toast） */
+  var ck = FLOW.getState('chCur', '');
+  if (!ck || !CHDATA[ck]) return;
+  var hit = Array.prototype.filter.call(document.querySelectorAll('.chipsrow .chip'), function (c) { return c.textContent.trim() === ck; })[0];
+  if (!hit || CUR === ck) return;
+  document.querySelectorAll('.chipsrow .chip').forEach(function (c) { c.classList.remove('on'); });
+  hit.classList.add('on');
+  chRender(ck);
+})();
+
+/* ===== 最近访问：真实跳转 ===== */
+function openRecent(){
+  FLOW.pick('最近访问', [
+    { t:'张一可 · 候选人详情', d:'高级视觉设计师 · 三栏简历 · 证据锚点 12 条', v:'canddetail.html?id=zhang', r:'候选人' },
+    { t:'评审台 · 评审管线', d:'多轮面试与意见 · 决策入口', v:'review.html', r:'评审' },
+    { t:'智聘中心 · 招聘执行', d:'智聘计划 / 触达 / 初筛建议', v:'ai.html', r:'AI' },
+    { t:'工作报告 · 日 / 周 / 月 / 季 / 年', d:'触达量、回复率、初筛通过率与风险', v:'report.html', r:'报告' }
+  ], function (it) {
+    FLOW.note('recentVisit', { page:it.t });
+    CX.toast('正在打开「' + it.t.split(' · ')[0] + '」');
+    setTimeout(function () { location.href = it.v; }, 500);
+  });
+}
+
+/* ===== 全部动态：真实分页（6 条/页，与筛选 chip 组合生效） ===== */
+var FEED = { page:1, size:6 };
+function feedApply(silent){
+  var modal = document.getElementById('feedModal');
+  var chip = modal.querySelector('[data-filter] .chip.on');
+  var f = chip ? chip.dataset.val : 'all';
+  var rows = Array.prototype.slice.call(modal.querySelectorAll('.tl .ev'));
+  var hit = rows.filter(function (r) { return f === 'all' || r.dataset.rowSrc === f; });
+  var pages = Math.max(1, Math.ceil(hit.length / FEED.size));
+  if (FEED.page > pages) FEED.page = pages;
+  rows.forEach(function (r) { r.style.display = 'none'; });
+  hit.slice((FEED.page - 1) * FEED.size, FEED.page * FEED.size).forEach(function (r) { r.style.display = ''; });
+  var ft = modal.querySelector('.ft > div');
+  var btns = ft.querySelectorAll('button'), chips = ft.querySelectorAll('.chip');
+  chips.forEach(function (c, i) { c.classList.toggle('on', i + 1 === FEED.page); c.style.display = (i + 1 <= pages) ? '' : 'none'; });
+  [btns[0], btns[1]].forEach(function (b, i) {
+    var ok = i === 0 ? FEED.page > 1 : FEED.page < pages;
+    b.style.opacity = ok ? '1' : '.4'; b.style.pointerEvents = ok ? '' : 'none';
+  });
+  document.getElementById('feedInfo').textContent = '共 ' + hit.length + ' 条动态 · 第 ' + FEED.page + ' / ' + pages + ' 页';
+  if (!silent && pages > 1) CX.toast('动态第 ' + FEED.page + ' / ' + pages + ' 页 · 每页 ' + FEED.size + ' 条');
+}
+function feedGo(p){ FEED.page = p; FLOW.setState('feedPage', p); feedApply(); }
+function feedPrev(){ if (FEED.page > 1) feedGo(FEED.page - 1); else CX.toast('已是第 1 页'); }
+function feedNext(){ FEED.page++; feedApply(); }
+document.querySelector('#feedModal [data-filter]').addEventListener('click', function (e) {
+  FEED.page = 1;
+  var on = this.querySelector('.chip.on');
+  FLOW.setState('feedF', on ? on.dataset.val : 'all');       /* 动态筛选 chip 持久 */
+  feedApply(true);
+});
+(function(){                                                   /* 回填筛选 chip（默认全部） */
+  var f = FLOW.getState('feedF', 'all');
+  if (!f || f === 'all') return;
+  var chip = document.querySelector('#feedModal [data-filter] .chip[data-val="' + f + '"]');
+  if (chip) {
+    document.querySelectorAll('#feedModal [data-filter] .chip').forEach(function (c) { c.classList.remove('on'); });
+    chip.classList.add('on');
+  }
+})();
+FEED.page = FLOW.getState('feedPage', 1) || 1;   /* 动态分页位置持久：刷新保持 */
+feedApply(true);
+
+/* ===== 通知/待办双 tab：回填上次停留的 tab（静默，不弹 toast） ===== */
+(function restoreTabs(){
+  document.querySelectorAll('.card').forEach(function (card) {
+    var h3 = card.querySelector('.card-h h3');
+    if (!h3 || !card.querySelector('.tabs')) return;
+    var name = FLOW.getState('tab:' + h3.textContent.trim(), '');
+    if (!name) return;
+    var btn = card.querySelector('.tab-btn[onclick*="\'' + name + '\'"]');
+    if (!btn) return;
+    card.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('on'); });
+    btn.classList.add('on');
+    card.querySelectorAll('[data-tabpane]').forEach(function (p) { p.style.display = (p.dataset.tabpane === name) ? '' : 'none'; });
+    var cg = card.querySelector('.chips3');
+    if (cg) cg.style.display = (name === 'iv') ? 'flex' : 'none';
+  });
+})();
+
+/* ===== 顶部六宫格：基线值 + FLOW.store('metrics') 增量 −（oplog 已撤回动作的增量 m）→ 随真实操作动态变化 =====
+   动作页负责 bump（outcomes/candidates/analytics/canddetail/ai/decision），本页只读渲染；
+   数字有变化的格子给一次轻微高亮（内联色 1.4s 还原，不新增样式表）。 */
+(function renderMetrics(){
+  var KEYS = ['iv_un', 'iv_done', 'sc_un', 'sc_done', 'fu_un', 'fu_done', 'on_un', 'on_done', 'cv_un', 'cv_done'];
+  setTimeout(function () {                                    /* 等 shell.js 的 data-count 数字动画（700ms）收敛后再覆写，避免被旧目标值回卷 */
+  var m = FLOW.store.get('metrics', {}), undone = {};
+  FLOW.logList().forEach(function (e) {
+    if (e && e.undone && e.m) { for (var k in e.m) undone[k] = (undone[k] || 0) + e.m[k]; }
+  });
+  document.querySelectorAll('.g6 .stat .cell b span[data-count]').forEach(function (sp, i) {
+    var key = KEYS[i];
+    if (!key) return;
+    var base = parseInt(sp.dataset.count, 10) || 0;
+    var v = Math.max(0, base + (m[key] || 0) - (undone[key] || 0));
+    if (v === base) return;
+    sp.dataset.count = v;
+    sp.textContent = v;
+    var b = sp.closest('b'), cell = sp.closest('.cell');
+    var lab = cell && cell.querySelector('span') ? cell.querySelector('span').textContent.trim() : '';
+    var neg = /^(未|待)/.test(lab);                            /* 未面试/待跟进等：增加为压力（红），减少为消化（绿） */
+    if (b) {
+      var arw = b.querySelector('.arw');
+      if (arw) {
+        arw.className = 'arw ' + ((v > base) !== neg ? 'g' : 'r');
+        arw.textContent = v > base ? '▲' : '▼';
+        arw.setAttribute('title', '本机操作累计 ' + (v > base ? '+' : '') + (v - base) + ' · 基线 ' + base);
+      }
+      b.style.color = 'var(--amber-deep)';
+      setTimeout(function () { b.style.color = ''; }, 1400);
+    }
+  });
+  }, 800);
+})();
+
+/* ===== 日期归一化：原稿以 2026-12-01 为「今天」编写，运行时按偏移量重算到打开系统当天，
+   保证待办的「今天/明天/未来」与日历描边、顶栏日期永远一致（过去仍是过去，未来仍是未来） ===== */
+var MOCK_ANCHOR = new Date(2026, 11, 1);
+function relLabel(str) {
+  var m = /^(\d{1,2})\/(\d{1,2})$/.exec(String(str).trim());
+  if (!m) return str;
+  var d = new Date(2026, +m[1] - 1, +m[2]);
+  var off = Math.round((d - MOCK_ANCHOR) / 86400000);
+  var now = new Date(); now.setHours(0, 0, 0, 0);
+  var r = new Date(now.getTime() + off * 86400000);
+  if (off === 0) return '今天';
+  if (off === 1) return '明天';
+  return (r.getMonth() + 1) + '/' + r.getDate();
+}
+function relStamp(str) {   /* "12/01 10:30 · 视频" → "12/9 10:30 · 视频" */
+  return String(str).replace(/^(\d{1,2})\/(\d{1,2})/, function (_, a, b) {
+    var d = new Date(2026, +a - 1, +b);
+    var off = Math.round((d - MOCK_ANCHOR) / 86400000);
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var r = new Date(now.getTime() + off * 86400000);
+    return (r.getMonth() + 1) + '/' + r.getDate();
+  });
+}
+function normalizeDates() {
+  document.querySelectorAll('.iv .tm span').forEach(function (s) { s.textContent = relLabel(s.textContent); });
+  /* 行内 onclick 里的时间串（openVideo/openLoc 第三参） */
+  document.querySelectorAll('[onclick]').forEach(function (el) {
+    var o = el.getAttribute('onclick');
+    if (!o || !/open(Video|Loc)\(/.test(o)) return;
+    var n = o.replace(/'(\d{1,2}\/\d{1,2}[^']*)'/g, function (_, s) { return "'" + relStamp(s) + "'"; });
+    if (n !== o) el.setAttribute('onclick', n);
+  });
+  /* 面试/地点弹窗默认文案 */
+  var vm = document.getElementById('vmTime'), lm = document.getElementById('lmTime');
+  if (vm) vm.textContent = relStamp(vm.textContent);
+  if (lm) lm.textContent = relStamp(lm.textContent);
+}
+/* 近 7 天折线轴标与 tooltip 长标签：改为「以真实今天结尾」的 7 天 */
+(function () {
+  var now = new Date();
+  LND = []; LNDZ = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(now.getTime() - i * 86400000);
+    LND.push((d.getMonth() + 1) + '/' + d.getDate());
+    LNDZ.push((d.getMonth() + 1) + '月' + d.getDate() + '日');
+  }
+})();
+normalizeDates();
+/* chRender(key) 需要渠道键，无参调用会抛错并被吞掉，导致图表停留在旧轴标 */
+if (typeof chRender === 'function') {
+  try { chRender(FLOW.getState('chCur', '') || 'BOSS直聘'); } catch (e) { }
+}
+
+/* ===== 「今日面试」六宫格与日历同源：数字 = 今天实际排期，按当前时刻拆分已面/未面。
+   原稿两处各写各的（卡片 2+6=8 场，日历今天只有 2 场），统一后不再自相矛盾 ===== */
+function syncTodayIv() {
+  var list = (DAYIV && DAYIV[REAL_DAY]) || [];
+  var nowH = new Date().getHours(), nowM = new Date().getMinutes();
+  var done = 0, todo = 0;
+  list.forEach(function (x) {
+    var hm = String(x[0]).split(':');
+    var h = +hm[0], mi = +(hm[1] || 0);
+    if (h < nowH || (h === nowH && mi <= nowM)) done++; else todo++;
+  });
+  var card = [].slice.call(document.querySelectorAll('.stat'))
+    .filter(function (c) { return /今日面试/.test((c.querySelector('.k') || {}).textContent || ''); })[0];
+  if (!card) return;
+  var pair = card.querySelectorAll('.cell');
+  if (pair.length < 2) return;
+  var a = pair[0].querySelector('[data-count]'), b = pair[1].querySelector('[data-count]');
+  /* 同时改写 data-count：renderMetrics 把 data-count 当基线，只改 textContent 会被它回卷成旧值 */
+  if (a) { a.dataset.count = todo; a.textContent = todo; }
+  if (b) { b.dataset.count = done; b.textContent = done; }
+}
+syncTodayIv();
+/* renderMetrics 在 800ms 的 setTimeout 里覆写，这里在其后再断言一次，保证终态与日历同源 */
+setTimeout(syncTodayIv, 1000);
+</script>
+</body>
+</html>

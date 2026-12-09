@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>候选人列表 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* 页面级补充样式（仅本页）：照旧版「简历初筛」还原，亮黄→琥珀 */
+.f-select{cursor:pointer}
+.f-select:hover{border-color:var(--ink);color:var(--deep)}
+.notice{font-size:12.5px;color:var(--info);background:var(--info-bg);border:1px solid #E4E4E4;border-radius:8px;padding:9px 14px;margin-bottom:14px}
+.notice a{cursor:pointer;font-weight:600;color:var(--ink);margin:0 2px}
+.notice a:hover{color:var(--amber-deep)}
+.notice b{color:var(--deep);font-variant-numeric:tabular-nums}
+.sec{font-size:13px;font-weight:700;color:var(--deep);margin:0 0 10px}
+.cand{display:flex;align-items:center;gap:10px}
+.cand .nm{font-weight:600;color:var(--deep)}
+.cand .nm a{color:var(--deep)}
+.cand .nm a:hover{color:var(--amber-deep)}
+.cand .nm .clk{cursor:pointer}
+.cand .nm .clk:hover{color:var(--amber-deep)}
+.cand .sub{font-size:12px;color:var(--gray-l);margin-top:1px}
+/* 旧版黄色表头 → 琥珀表头 */
+#tbHead th{background:#EAEAEA;color:#1A1A1A;font-weight:700;border-bottom:1px solid #E4E4E4}
+/* 联系方式弱化 */
+.contact{color:var(--gray-l);cursor:pointer;font-size:12.5px;border-bottom:1px dashed var(--line)}
+.contact:hover{color:var(--amber-deep);border-bottom-color:var(--amber)}
+.lnk{color:var(--amber-deep);cursor:pointer;font-weight:600;font-size:13px}
+.lnk:hover{text-decoration:underline}
+.caret{color:var(--gray-l);cursor:pointer;font-size:11px;margin-left:3px}
+.caret:hover{color:var(--amber-deep)}
+/* 真实搜索 / 批量 / 分页 */
+.f-input input{border:0;outline:0;background:transparent;font:inherit;color:var(--deep);width:100%;min-width:120px}
+.tb input[type=checkbox]{width:15px;height:15px;accent-color:var(--amber-deep);cursor:pointer;vertical-align:middle}
+.list-foot{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--gray);margin-top:14px;flex-wrap:wrap}
+.pager{display:flex;gap:6px;margin-left:auto}
+.pager .p{min-width:28px;height:28px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--gray);cursor:pointer;background:var(--white)}
+.pager .p:hover{border-color:var(--ink);color:var(--ink)}
+.pager .p.on{background:var(--amber);border-color:#E4E4E4;color:#1A1A1A;font-weight:700}
+.pager .p.plain{border:none;background:none;cursor:default;color:var(--gray-l)}
+.pager .p.plain:hover{border:none;color:var(--gray-l)}
+.go-in{width:46px;height:28px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:12.5px;color:var(--deep);background:var(--white);font-family:var(--font)}
+.go-in:focus{outline:none;border-color:var(--ink)}
+.per-page{height:28px;padding:0 10px;font-size:12.5px;border-radius:6px}
+/* ===== 折行巡检：操作列 / 数字列 / 姓名 一个词不折行 ===== */
+.tb .ops{white-space:nowrap}
+.tb .ops a{cursor:pointer}
+.tb .ops a:hover{text-decoration:underline;color:var(--amber-deep)}
+.tb td.num{white-space:nowrap}
+.tb .cand .nm{white-space:nowrap}
+.tb .contact{white-space:nowrap}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="candidates">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+<div class="page-h">
+  <h1>候选人列表</h1>
+  <span class="sub">简历初筛 · 全部岗位 · 本月活跃 75 人 · 人才池累计 5,200+ · 综合管理简历与成果材料</span>
+  <div class="right">
+    <button class="btn btn-ghost" onclick="openExport()">导出列表</button>
+    <button class="btn btn-pri" onclick="CX.openModal('importModal')">导入候选人</button>
+    <button class="btn btn-ghost" id="moreBtn" style="padding:0 12px" onclick="openMoreMenu(event)" title="更多操作">⋮</button>
+  </div>
+</div>
+
+<!-- 架构提示条：人员档案即本页（outcomes 页内不再重复该 tab） -->
+<div class="notice" style="display:flex;align-items:center;gap:12px">
+  <span>📌 本页即「人员档案」：候选人列表、渠道导入与字段映射在此维护；作品与项目档案见「候选人与作品」。</span>
+  <a class="btn btn-ghost btn-sm" href="outcomes.html" style="margin-left:auto">前往作品档案 →</a>
+</div>
+
+<!-- 顶部筛选行：照旧版「显示：全部简历 / 部门类型 / 岗位名称 / 搜索 / 我的收藏 + 高级筛选」 -->
+<div class="filters">
+  <span style="font-size:13px;color:var(--gray)">显示：</span>
+  <div data-chipgroup data-filter="src" style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="chip on" data-val="all" onclick="CX.chips(this);applyFilter()">全部简历</span>
+    <span class="chip" data-val="complete" onclick="CX.chips(this);applyFilter()">材料完整</span>
+    <span class="chip" data-val="parse" onclick="CX.chips(this);applyFilter()">待解析</span>
+    <span class="chip" data-val="supply" onclick="CX.chips(this);applyFilter()">待补充</span>
+    <span class="chip" data-val="verify" onclick="CX.chips(this);applyFilter()">待核实</span>
+  </div>
+  <div class="f-select" id="deptSel" onclick="openDeptMenu(event)">部门类型：全部 ▾</div>
+  <div class="f-select" id="postSel" onclick="openPostMenu(event)">岗位名称：全部 ▾</div>
+  <div class="f-select" id="stageSel" onclick="openStageMenu(event)">招聘阶段：全部 ▾</div>
+  <div class="f-input" style="min-width:220px"><span style="color:var(--gray-l)">🔍</span><input id="cxQ" placeholder="搜索候选人姓名" autocomplete="off" oninput="filterQ()"></div>
+  <div class="f-select" id="favSel" onclick="toggleFavFilter()">我的收藏 ▾</div>
+  <button class="btn btn-ghost" style="margin-left:auto" onclick="openAdv()">🔽 高级筛选</button>
+</div>
+
+<div class="notice">列表不展示 AI 综合评分——不同岗位能力标准不同，成果材料不折算为统一分数。</div>
+
+<div class="notice" id="batchBar" style="display:none">已选 <b id="batchN">0</b> 人 ·
+  <a onclick="batchExport()">批量导出</a>·
+  <a onclick="batchTransfer()">批量转交</a>·
+  <a onclick="batchRead()">批量标记已读</a>·
+  <a onclick="batchClear()" style="color:var(--gray);font-weight:400">取消</a>
+</div>
+
+<!-- 表格：照旧版列结构，联系方式弱化为脱敏提示 -->
+<div class="card" style="padding:0;overflow:hidden">
+  <table class="tb" id="candTb">
+    <thead id="tbHead">
+      <tr><th style="width:36px"><input type="checkbox" id="ckAll" onchange="toggleAll(this)" title="全选"></th><th>基本资料</th><th>应聘岗位</th><th>联系方式</th><th>跟进HR</th><th>简历来源</th><th>投递时间</th><th>招聘跟进</th><th>协作</th><th>简历状态</th><th style="width:96px">操作</th></tr>
+    </thead>
+    <tbody>
+    <tr data-row-src="complete" data-stage="通过" data-name="张一可" data-dept="品牌设计中心" data-post="高级视觉设计师" data-status="初筛通过" data-channel="内推">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-1">张</span><div><div class="nm"><a href="canddetail.html?id=zhang">张一可</a></div><div class="sub">投递于 2026-11-21</div></div></div></td>
+      <td>高级视觉设计师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">138**** · 详情页查看</span></td>
+      <td>韩女士</td>
+      <td><span class="tag tag-amber">内推</span></td>
+      <td class="num">2026-11-21 09:32</td>
+      <td><a class="lnk" onclick="openFollow('张一可')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('张一可')">转发</a></td>
+      <td><span class="tag tag-green" data-st>初筛通过</span></td>
+      <td class="ops"><a href="canddetail.html?id=zhang">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="parse" data-stage="筛选中" data-name="王雨桐" data-dept="品牌设计中心" data-post="高级视觉设计师" data-status="已筛选" data-channel="BOSS直聘">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-2">王</span><div><div class="nm"><span class="clk" onclick="goDetail('王雨桐')">王雨桐</span></div><div class="sub">投递于 2026-11-24</div></div></div></td>
+      <td>高级视觉设计师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">150**** · 详情页查看</span></td>
+      <td>韩女士</td>
+      <td><span class="tag">BOSS直聘</span></td>
+      <td class="num">2026-11-24 15:07</td>
+      <td><a class="lnk" onclick="openFollow('王雨桐')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('王雨桐')">转发</a></td>
+      <td><span class="tag tag-info" data-st>已筛选</span></td>
+      <td class="ops"><a href="canddetail.html?id=wangyutong">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="complete" data-stage="待筛选" data-name="陈思远" data-dept="品牌设计中心" data-post="视觉设计师" data-status="待筛选" data-channel="智联招聘">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-3">陈</span><div><div class="nm"><span class="clk" onclick="goDetail('陈思远')">陈思远</span></div><div class="sub">投递于 2026-11-19</div></div></div></td>
+      <td>视觉设计师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">166**** · 详情页查看</span></td>
+      <td>韩女士</td>
+      <td><span class="tag tag-info">智联招聘</span></td>
+      <td class="num">2026-11-19 10:44</td>
+      <td><a class="lnk" onclick="openFollow('陈思远')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('陈思远')">转发</a></td>
+      <td><span class="tag tag-gray" data-st>待筛选</span></td>
+      <td class="ops"><a href="canddetail.html?id=chensiyuan">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="verify" data-stage="筛选中" data-name="刘可欣" data-dept="品牌设计中心" data-post="高级视觉设计师" data-status="已筛选" data-channel="BOSS直聘">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-4">刘</span><div><div class="nm"><span class="clk" onclick="goDetail('刘可欣')">刘可欣</span></div><div class="sub">投递于 2026-11-26</div></div></div></td>
+      <td>高级视觉设计师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">188**** · 详情页查看</span></td>
+      <td>刘女士</td>
+      <td><span class="tag">BOSS直聘</span></td>
+      <td class="num">2026-11-26 08:51</td>
+      <td><a class="lnk" onclick="openFollow('刘可欣')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('刘可欣')">转发</a></td>
+      <td><span class="tag tag-info" data-st>已筛选</span></td>
+      <td class="ops"><a href="canddetail.html?id=liukexin">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="supply" data-stage="待筛选" data-name="赵一凡" data-dept="品牌设计中心" data-post="高级视觉设计师" data-status="待筛选" data-channel="企业官网">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-5">赵</span><div><div class="nm"><span class="clk" onclick="goDetail('赵一凡')">赵一凡</span></div><div class="sub">投递于 2026-11-25</div></div></div></td>
+      <td>高级视觉设计师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">137**** · 详情页查看</span></td>
+      <td>韩女士</td>
+      <td><span class="tag tag-green">企业官网</span></td>
+      <td class="num">2026-11-25 19:20</td>
+      <td><a class="lnk" onclick="openFollow('赵一凡')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('赵一凡')">转发</a></td>
+      <td><span class="tag tag-gray" data-st>待筛选</span></td>
+      <td class="ops"><a href="canddetail.html?id=zhaoyifan">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="parse" data-stage="待筛选" data-name="李承宇" data-dept="产品部" data-post="产品设计师" data-status="待筛选" data-channel="内推">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-1">李</span><div><div class="nm"><span class="clk" onclick="goDetail('李承宇')">李承宇</span></div><div class="sub">投递于 2026-11-23</div></div></div></td>
+      <td>产品设计师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">139**** · 详情页查看</span></td>
+      <td>刘女士</td>
+      <td><span class="tag tag-amber">内推</span></td>
+      <td class="num">2026-11-23 11:05</td>
+      <td><a class="lnk" onclick="openFollow('李承宇')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('李承宇')">转发</a></td>
+      <td><span class="tag tag-gray" data-st>待筛选</span></td>
+      <td class="ops"><a href="canddetail.html?id=lichengyu">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="complete" data-stage="筛选中" data-name="沈亦白" data-dept="品牌设计中心" data-post="品牌设计师" data-status="已筛选" data-channel="BOSS直聘">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-2">沈</span><div><div class="nm"><span class="clk" onclick="goDetail('沈亦白')">沈亦白</span></div><div class="sub">投递于 2026-11-20</div></div></div></td>
+      <td>品牌设计师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">151**** · 详情页查看</span></td>
+      <td>韩女士</td>
+      <td><span class="tag">BOSS直聘</span></td>
+      <td class="num">2026-11-20 17:38</td>
+      <td><a class="lnk" onclick="openFollow('沈亦白')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('沈亦白')">转发</a></td>
+      <td><span class="tag tag-info" data-st>已筛选</span></td>
+      <td class="ops"><a href="canddetail.html?id=shenyaobai">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="complete" data-stage="通过" data-name="林知远" data-dept="技术部" data-post="前端工程师" data-status="初筛通过" data-channel="智联招聘">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-3">林</span><div><div class="nm"><span class="clk" onclick="goDetail('林知远')">林知远</span></div><div class="sub">投递于 2026-11-18</div></div></div></td>
+      <td>前端工程师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">155**** · 详情页查看</span></td>
+      <td>刘女士</td>
+      <td><span class="tag tag-info">智联招聘</span></td>
+      <td class="num">2026-11-18 09:12</td>
+      <td><a class="lnk" onclick="openFollow('林知远')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('林知远')">转发</a></td>
+      <td><span class="tag tag-green" data-st>初筛通过</span></td>
+      <td class="ops"><a href="canddetail.html?id=linzhiyuan">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="supply" data-stage="待筛选" data-name="周雨眠" data-dept="市场部" data-post="内容运营" data-status="待筛选" data-channel="企业官网">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-4">周</span><div><div class="nm"><span class="clk" onclick="goDetail('周雨眠')">周雨眠</span></div><div class="sub">投递于 2026-11-16</div></div></div></td>
+      <td>内容运营</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">186**** · 详情页查看</span></td>
+      <td>韩女士</td>
+      <td><span class="tag tag-green">企业官网</span></td>
+      <td class="num">2026-11-16 14:55</td>
+      <td><a class="lnk" onclick="openFollow('周雨眠')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('周雨眠')">转发</a></td>
+      <td><span class="tag tag-gray" data-st>待筛选</span></td>
+      <td class="ops"><a href="canddetail.html?id=zhouyumian">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr data-row-src="parse" data-stage="筛选中" data-name="徐楠" data-dept="技术部" data-post="前端工程师" data-status="已筛选" data-channel="BOSS直聘">
+      <td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>
+      <td><div class="cand"><span class="ava ava-5">徐</span><div><div class="nm"><span class="clk" onclick="goDetail('徐楠')">徐楠</span></div><div class="sub">投递于 2026-11-14</div></div></div></td>
+      <td>前端工程师</td>
+      <td><span class="contact" onclick="CX.toast('联系方式在候选人详情中查看')">136**** · 详情页查看</span></td>
+      <td>刘女士</td>
+      <td><span class="tag">BOSS直聘</span></td>
+      <td class="num">2026-11-14 10:26</td>
+      <td><a class="lnk" onclick="openFollow('徐楠')">跟进</a></td>
+      <td><a class="lnk" onclick="openForward('徐楠')">转发</a></td>
+      <td><span class="tag tag-info" data-st>已筛选</span></td>
+      <td class="ops"><a href="canddetail.html">详情</a><a href="aireport.html">解析</a></td>
+    </tr>
+    <tr id="emptyRow" style="display:none"><td colspan="11" style="text-align:center;color:var(--gray-l);height:120px"><span id="emptyMsg">没有符合条件的候选人</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 分页：真实分页——按可见行数与每页条数计算页数 -->
+<div class="list-foot">
+  <span id="cntTxt">共 10 条</span>
+  <span style="color:var(--gray-l);font-size:12px">人才池 512 份在投简历</span>
+  <div class="pager" id="pagerBox"></div>
+  <select class="per-page" id="perPageSel" onchange="setPageSize(this.value)"><option value="12">12 条/页</option><option value="20">20 条/页</option><option value="50">50 条/页</option></select>
+  <span>前往</span><input class="go-in" id="goIn" onkeydown="if(event.key==='Enter'){goJump(this);this.value=''}">
+</div>
+
+</div></div></div>
+
+<!-- 数据导入弹窗（保留现有功能） -->
+<div class="modal" id="importModal" style="width:760px">
+  <div class="hd"><h3>导入候选人</h3><span class="x" onclick="CX.closeModal('importModal')">✕</span></div>
+  <div class="bd">
+    <div style="font-size:13px;font-weight:700;color:var(--deep);margin-bottom:10px">① 选择来源渠道</div>
+    <div class="radio-cards" data-radiogroup style="grid-template-columns:repeat(3,1fr)">
+      <div class="radio-card on" data-val="boss" onclick="CX.pick(this)"><b>BOSS直聘</b><span>授权同步 · 简历与附件</span></div>
+      <div class="radio-card" data-val="zlz" onclick="CX.pick(this)"><b>智联招聘</b><span>授权同步 · 简历与附件</span></div>
+      <div class="radio-card" data-val="sx" onclick="CX.pick(this)"><b>实习僧</b><span>授权同步 · 校招场景</span></div>
+      <div class="radio-card" data-val="web" onclick="CX.pick(this)"><b>企业官网招聘页</b><span>候选人直接投递</span></div>
+      <div class="radio-card" data-val="ref" onclick="CX.pick(this)"><b>内推</b><span>员工推荐 · 自动记录推荐人</span></div>
+      <div class="radio-card" data-val="xls" onclick="CX.pick(this)"><b>Excel / 附件批量</b><span>历史数据与其他渠道文件</span></div>
+      <div class="radio-card" data-val="oth" onclick="CX.pick(this)" style="grid-column:1/-1"><b>其他渠道</b><span>线下宣讲会 / 内外部推荐平台 / 自定义来源 —— 历史数据与其他来源文件，导入后同样进入字段映射与去重</span></div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--deep);margin:16px 0 8px">② 字段映射（自动识别，可调整）</div>
+    <table class="tb" style="font-size:12.5px">
+      <tr><th>渠道字段</th><th>→ 承星字段</th><th>处理方式</th></tr>
+      <tr><td>姓名 / 电话 / 邮箱</td><td>候选人基本信息</td><td>直接映射</td></tr>
+      <tr><td>简历附件（PDF/Word）</td><td>简历经历</td><td>自动解析</td></tr>
+      <tr><td>作品集 / 项目附件 / 链接</td><td>成果材料 → 作品与成果评估</td><td>自动进入 AI 解析队列</td></tr>
+      <tr><td>投递岗位 / 推荐岗位</td><td>应聘岗位</td><td>按岗位名称匹配，未匹配需人工指定</td></tr>
+    </table>
+    <div style="font-size:13px;font-weight:700;color:var(--deep);margin:16px 0 8px">③ 去重与合并规则</div>
+    <div style="font-size:12.5px;color:var(--gray);line-height:1.8;background:var(--line-2);border-radius:8px;padding:10px 14px">
+      同一手机号或邮箱自动合并为一份候选人档案，保留各渠道来源记录；成果附件按项目归入「作品与成果评估」，不重复解析；合并冲突（如姓名不一致）进入人工确认列表。
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--deep);margin:16px 0 8px">最近导入</div>
+    <table class="tb" style="font-size:12.5px">
+      <tr><th>时间</th><th>渠道</th><th>数量</th><th>合并</th><th>状态</th></tr>
+      <tr><td>11-26 09:12</td><td>BOSS直聘</td><td>18</td><td>2</td><td><span class="tag tag-green">完成</span></td></tr>
+      <tr><td>11-25 17:40</td><td>内推</td><td>5</td><td>1</td><td><span class="tag tag-green">完成</span></td></tr>
+      <tr><td>11-25 10:02</td><td>Excel 批量</td><td>46</td><td>7</td><td><span class="tag tag-amber">3 条待人工确认</span></td></tr>
+    </table>
+  </div>
+  <div class="ft">
+    <button class="btn btn-ghost" onclick="CX.closeModal('importModal')">取消</button>
+    <button class="btn btn-pri" onclick="doImport()">开始导入</button>
+  </div>
+</div>
+
+<!-- 招聘阶段下拉（保留 .menu 机制，选项对齐旧版简历状态） -->
+<div class="menu" id="stageMenu">
+  <a data-stage="all" onclick="pickStage(this)">全部</a>
+  <a data-stage="待筛选" onclick="pickStage(this)">待筛选</a>
+  <a data-stage="筛选中" onclick="pickStage(this)">筛选中</a>
+  <a data-stage="通过" onclick="pickStage(this)">通过</a>
+</div>
+
+<!-- 部门类型下拉（真实 .menu 过滤 data-dept） -->
+<div class="menu" id="deptMenu">
+  <a data-dept="all" onclick="pickDept(this)">全部</a>
+  <a data-dept="品牌设计中心" onclick="pickDept(this)">品牌设计中心</a>
+  <a data-dept="产品部" onclick="pickDept(this)">产品部</a>
+  <a data-dept="市场部" onclick="pickDept(this)">市场部</a>
+  <a data-dept="技术部" onclick="pickDept(this)">技术部</a>
+</div>
+
+<!-- 岗位名称下拉（选项由脚本按 data-post 动态生成） -->
+<div class="menu" id="postMenu"></div>
+
+<!-- 页头 ⋮ 更多菜单：旧版「新建线索」入口由新模块替代 -->
+<div class="menu" id="moreMenu">
+  <a href="review.html">发起协同评审</a>
+  <a href="outcomes.html">成果评估工作台</a>
+  <a href="ai.html">智聘中心 · 智能匹配</a>
+  <a href="analytics.html">人才库画像</a>
+  <hr>
+  <a onclick="CX.toast('旧版「新建线索」已由「导入候选人」渠道同步替代')">新建线索（已由导入替代）</a>
+</div>
+
+<!-- 导出列表弹窗（保留现有功能） -->
+<div class="modal" id="exportModal" style="width:520px">
+  <div class="hd"><h3>导出候选人列表</h3><span class="x" onclick="CX.closeModal('exportModal')">✕</span></div>
+  <div class="bd">
+    <div class="sec">导出范围</div>
+    <div class="radio-cards" data-radiogroup style="grid-template-columns:repeat(3,1fr)">
+      <div class="radio-card on" data-val="cur" onclick="CX.pick(this)"><b>当前筛选</b><span id="expCur">共 10 人</span></div>
+      <div class="radio-card" data-val="sel" onclick="CX.pick(this)"><b>已选中</b><span id="expSel">0 人</span></div>
+      <div class="radio-card" data-val="all" onclick="CX.pick(this)"><b>全部</b><span>人才池 5,200+ 人</span></div>
+    </div>
+    <div class="sec" style="margin-top:16px">导出字段</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px">
+      <label class="check"><input type="checkbox" checked>姓名 / 联系方式</label>
+      <label class="check"><input type="checkbox" checked>应聘岗位</label>
+      <label class="check"><input type="checkbox" checked>来源渠道</label>
+      <label class="check"><input type="checkbox" checked>当前阶段</label>
+      <label class="check"><input type="checkbox" checked>材料状态</label>
+      <label class="check"><input type="checkbox">AI 解析状态</label>
+      <label class="check"><input type="checkbox">负责人 / 投递时间</label>
+    </div>
+    <div style="font-size:12px;color:var(--gray-l);margin-top:14px;background:var(--line-2);border-radius:8px;padding:8px 12px">导出文件按账号权限裁剪敏感字段，联系方式脱敏处理。</div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-ghost" onclick="CX.closeModal('exportModal')">取消</button>
+    <button class="btn btn-pri" onclick="doExport()">确认导出</button>
+  </div>
+</div>
+
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script src="assets/canddata.js"></script>
+<script>
+/* ===== 常量与状态 ===== */
+var STATUSES = ['待筛选','已筛选','初筛通过','已淘汰','已转业务'];
+var STCLASS = { '待筛选':'tag-gray','已筛选':'tag-info','初筛通过':'tag-green','已淘汰':'tag-red','已转业务':'tag-amber' };
+var REVIEWERS = [
+  { t:'李一明', d:'业务负责人 · 岗位需求与业务评审', r:'业务', cls:'tag-amber' },
+  { t:'陈建宏', d:'资深设计专家 · 专业评审官', r:'专业', cls:'tag-info' },
+  { t:'刘总', d:'设计主管 · 团队负责人', r:'主管', cls:'tag-gray' },
+  { t:'李总', d:'HRBP · 人力业务伙伴', r:'HRBP', cls:'tag-green' },
+  { t:'韩女士', d:'HR 招聘负责人 · 初筛与流程推进', r:'HR', cls:'tag-amber' },
+  { t:'沈亦白', d:'HRBP · 校招与候选人体验', r:'HRBP', cls:'tag-green' }
+];
+var SEL_CSS = 'height:26px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;margin-left:6px;padding:0 4px;color:var(--gray);background:var(--white);font-family:var(--font);max-width:112px';
+var STAR_CSS = 'margin-left:12px;cursor:pointer;color:var(--amber-deep);font-size:14px';
+/* 姓名 → 详情页 id（按 CANDDATA.order 匹配） */
+var nameToId = {};
+CANDDATA.order.forEach(function(id){ nameToId[CANDDATA.all[id].name] = id; });
+/* 跟进日期候选（相对今日动态生成） */
+function _pad(n){ return (n < 10 ? '0' : '') + n; }
+function _fmtDT(d){ return _pad(d.getMonth()+1) + '-' + _pad(d.getDate()) + ' ' + _pad(d.getHours()) + ':' + _pad(d.getMinutes()); }
+var _now = new Date();
+var FOLLOW_DATES = [1,3,7,14].map(function(k){ var d = new Date(_now.getTime() + k*864e5); d.setHours(10,0,0,0); return _fmtDT(d); });
+
+var curStage = 'all', curDept = 'all', curPost = 'all', curFav = false;
+var adv = { ch:'all', stage:'all', mat:'all', kw:'' };
+var allRows = [], matched = [], page = 1, pageSize = 12;
+
+/* ===== 详情跳转（A） ===== */
+function goDetail(name){ var id = nameToId[name]; location.href = 'canddetail.html' + (id ? '?id=' + id : ''); }
+function rowByName(name){ return allRows.filter(function(tr){ return tr.dataset.name === name; })[0]; }
+
+/* ===== 简历状态（B） ===== */
+function setStatus(sel){
+  var tr = sel.closest('tr'), name = tr.dataset.name, v = sel.value;
+  tr.dataset.status = v;
+  FLOW.tag(tr.querySelector('[data-st]'), v, STCLASS[v]);
+  FLOW.note('status', { cand:name, status:v });
+  CX.toast('状态已更新为 ' + v + '，流程记录已同步');
+}
+
+/* ===== 跟进计划（C） ===== */
+function addRowTag(tr, text, cls, idx){
+  var cell = tr.cells[idx]; if(!cell) return;
+  if(cell.querySelector('[data-plantag]')) return;
+  var s = document.createElement('span');
+  s.className = 'tag ' + cls; s.textContent = text; s.style.marginLeft = '6px';
+  s.setAttribute('data-plantag','1');
+  cell.appendChild(s);
+}
+function openFollow(name){
+  FLOW.modal({
+    title:'跟进计划 · ' + name,
+    draft:'follow-' + name,   /* 跟进事项草稿：输入即存，重开回填，创建后清空 */
+    fields:[
+      { key:'date', label:'跟进日期', type:'select', options:FOLLOW_DATES, value:FOLLOW_DATES[0] },
+      { key:'item', label:'跟进事项', type:'text', ph:'如：提醒查看评审进度 / 完成简历解析' },
+      { key:'remind', label:'提醒方式', type:'checks', options:['站内信','邮件','短信','企业微信'], value:['站内信'] }
+    ],
+    okText:'创建跟进',
+    onOk:function(v){
+      if(!v.date){ CX.toast('请选择跟进日期'); return false; }
+      FLOW.note('followups', { cand:name, date:v.date, item:v.item, remind:(v.remind||[]).join('/') });
+      var tg = FLOW.store.get('candTags', {}); tg[name] = tg[name] || {}; tg[name].follow = 1; FLOW.store.set('candTags', tg);   /* 行内状态位持久 */
+      var tr = rowByName(name); if(tr) addRowTag(tr, '已排跟进', 'tag-amber', 7);
+      CX.toast('跟进计划已创建：' + v.date + ' 提醒 · ' + name);
+    }
+  });
+}
+
+/* ===== 转发协作（D） ===== */
+function openForward(name){
+  FLOW.pick('选择评审人 · 转发 ' + name, REVIEWERS, function(it){
+    FLOW.modal({
+      title:'转发协作 · ' + name + ' → ' + it.t,
+      draft:'forward-' + name,   /* 评估上下文草稿：输入即存，重开回填，转发后清空 */
+      fields:[ { key:'ctx', label:'评估上下文', type:'textarea', ph:'补充评审重点、材料说明或需要关注的点（可选）' } ],
+      okText:'确认转发',
+      onOk:function(v){
+        FLOW.note('forwards', { cand:name, to:it.t, ctx:v.ctx });
+        var tg = FLOW.store.get('candTags', {}); tg[name] = tg[name] || {}; tg[name].forward = 1; FLOW.store.set('candTags', tg);   /* 行内状态位持久 */
+        var tr = rowByName(name); if(tr) addRowTag(tr, '已转协作', 'tag-info', 8);
+        CX.toast('已转发给 ' + it.t + '，评审任务已创建');
+      }
+    });
+  });
+}
+
+/* ===== 收藏（E） ===== */
+function isFavName(name){ return FLOW.store.get('favs', []).indexOf(name) >= 0; }
+function toggleFav(name, star){
+  FLOW.store.toggle('favs', name);
+  var on = isFavName(name);
+  if(star) star.textContent = on ? '★' : '☆';
+  CX.toast(on ? ('已收藏 ' + name) : ('已取消收藏 ' + name));
+  if(curFav) render();
+}
+function toggleFavFilter(){
+  curFav = !curFav;
+  document.getElementById('favSel').textContent = '我的收藏' + (curFav ? ' ✓' : ' ▾');
+  page = 1; render();
+}
+
+/* ===== 顶部筛选：部门 / 岗位 / 高级（E） ===== */
+function openDeptMenu(e){
+  var m = document.getElementById('deptMenu'), r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = r.left + 'px'; m.classList.toggle('show');
+}
+function pickDept(el){
+  curDept = el.dataset.dept;
+  document.getElementById('deptSel').textContent = '部门类型：' + (curDept === 'all' ? '全部' : curDept) + ' ▾';
+  document.getElementById('deptMenu').classList.remove('show');
+  page = 1; render();
+  CX.toast('筛选部门：' + (curDept === 'all' ? '全部' : curDept));
+}
+function openPostMenu(e){
+  var m = document.getElementById('postMenu'), r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = r.left + 'px'; m.classList.toggle('show');
+}
+function pickPost(el){
+  curPost = el.dataset.post;
+  document.getElementById('postSel').textContent = '岗位名称：' + (curPost === 'all' ? '全部' : curPost) + ' ▾';
+  document.getElementById('postMenu').classList.remove('show');
+  page = 1; render();
+  CX.toast('筛选岗位：' + (curPost === 'all' ? '全部' : curPost));
+}
+function buildPostMenu(){
+  var posts = []; allRows.forEach(function(tr){ if(posts.indexOf(tr.dataset.post) < 0) posts.push(tr.dataset.post); });
+  var m = document.getElementById('postMenu');
+  m.innerHTML = '<a data-post="all" onclick="pickPost(this)">全部</a>' + posts.map(function(p){
+    return '<a data-post="' + p + '" onclick="pickPost(this)">' + p + '</a>';
+  }).join('');
+}
+function openAdv(){
+  FLOW.modal({
+    title:'高级筛选',
+    draft:'adv-filter',   /* 高级筛选草稿：关键词等输入即存，重开回填，应用后清空 */
+    fields:[
+      { key:'ch', label:'来源渠道', type:'select', options:['全部','BOSS直聘','智联招聘','实习僧','企业官网','内推','猎头推荐','其他'], value:'全部' },
+      { key:'stage', label:'招聘阶段', type:'select', options:['全部','待筛选','筛选中','通过'], value:'全部' },
+      { key:'mat', label:'材料状态', type:'select', options:['全部','材料完整','待解析','待补充','待核实'], value:'全部' },
+      { key:'kw', label:'关键词', type:'text', ph:'姓名 / 岗位 / 跟进HR / 联系方式' }
+    ],
+    okText:'应用筛选',
+    onOk:function(v){
+      var MATMAP = { '材料完整':'complete','待解析':'parse','待补充':'supply','待核实':'verify' };
+      adv = { ch:v.ch === '全部' ? 'all' : v.ch, stage:v.stage === '全部' ? 'all' : v.stage, mat:MATMAP[v.mat] || 'all', kw:(v.kw||'').trim() };
+      FLOW.setState('adv', adv);   /* 高级筛选条件持久：刷新仍生效 */
+      page = 1; render();
+      CX.toast('高级筛选命中 ' + matched.length + ' 人');
+    }
+  });
+}
+
+/* ===== 匹配 + 分页渲染（F） ===== */
+function matchRow(tr){
+  var q = (document.getElementById('cxQ').value || '').trim();
+  var nm = tr.dataset.name || '';
+  var src = document.querySelector('[data-filter="src"] .chip.on').dataset.val;
+  var rowText = tr.textContent;
+  return (!q || nm.indexOf(q) > -1)
+    && (curStage === 'all' || tr.dataset.stage === curStage)
+    && (src === 'all' || tr.dataset.rowSrc === src)
+    && (curDept === 'all' || tr.dataset.dept === curDept)
+    && (curPost === 'all' || tr.dataset.post === curPost)
+    && (!curFav || isFavName(nm))
+    && (adv.ch === 'all' || tr.dataset.channel === adv.ch)
+    && (adv.stage === 'all' || tr.dataset.stage === adv.stage)
+    && (adv.mat === 'all' || tr.dataset.rowSrc === adv.mat)
+    && (!adv.kw || rowText.indexOf(adv.kw) > -1);
+}
+function render(){
+  matched = allRows.filter(matchRow);
+  var pages = Math.max(1, Math.ceil(matched.length / pageSize));
+  if(page > pages) page = pages; if(page < 1) page = 1;
+  var start = (page - 1) * pageSize, shown = matched.slice(start, start + pageSize);
+  allRows.forEach(function(tr){
+    var on = shown.indexOf(tr) >= 0;
+    tr.style.display = on ? '' : 'none';
+    if(!on) tr.querySelector('.row-ck').checked = false;
+  });
+  var er = document.getElementById('emptyRow');
+  if(matched.length === 0){
+    er.style.display = '';
+    document.getElementById('emptyMsg').textContent = (curFav && FLOW.store.get('favs', []).length === 0)
+      ? '暂无收藏：点击行内 ☆ 收藏候选人后再用「我的收藏」筛选'
+      : '没有符合条件的候选人，试试放宽筛选条件';
+  } else er.style.display = 'none';
+  document.getElementById('cntTxt').textContent = '共 ' + matched.length + ' 条';
+  renderPager(pages);
+  refreshBatch();
+}
+function renderPager(pages){
+  var box = document.getElementById('pagerBox'); box.innerHTML = '';
+  function mk(txt, cls, fn){
+    var s = document.createElement('span'); s.className = 'p' + (cls ? ' ' + cls : ''); s.textContent = txt;
+    if(fn) s.onclick = fn; box.appendChild(s);
+  }
+  mk('‹', page <= 1 ? 'plain' : '', page > 1 ? function(){ goPage(page - 1); } : null);
+  var list = [];
+  if(pages <= 7){ for(var i = 1; i <= pages; i++) list.push(i); }
+  else {
+    list.push(1);
+    if(page > 3) list.push('…');
+    for(var j = Math.max(2, page - 1); j <= Math.min(pages - 1, page + 1); j++) list.push(j);
+    if(page < pages - 2) list.push('…');
+    list.push(pages);
+  }
+  list.forEach(function(p){
+    if(p === '…') mk('…', 'plain');
+    else mk(String(p), p === page ? 'on' : '', function(){ goPage(p); });
+  });
+  mk('›', page >= pages ? 'plain' : '', page < pages ? function(){ goPage(page + 1); } : null);
+}
+function goPage(p){ page = p; render(); }
+function setPageSize(v){ pageSize = +v; FLOW.store.set('pageSize', pageSize); page = 1; render(); }
+function goJump(inp){ var p = parseInt(inp.value, 10); if(p) goPage(p); }
+
+/* ===== 阶段下拉（保留 .menu 机制） ===== */
+function openStageMenu(e){
+  var m = document.getElementById('stageMenu'), r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = r.left + 'px'; m.classList.toggle('show');
+}
+function pickStage(el){
+  curStage = el.dataset.stage;
+  document.getElementById('stageSel').textContent = '招聘阶段：' + (curStage === 'all' ? '全部' : curStage) + ' ▾';
+  document.getElementById('stageMenu').classList.remove('show');
+  page = 1; render();
+  CX.toast('筛选阶段：' + (curStage === 'all' ? '全部' : curStage));
+}
+/* ===== 搜索 / chip 过滤入口（保留） ===== */
+function filterQ(){ render(); }
+function applyFilter(){ render(); }
+/* ===== 页头 ⋮ 更多菜单 ===== */
+function openMoreMenu(e){
+  var m = document.getElementById('moreMenu'), r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, r.right - 190) + 'px'; m.classList.toggle('show');
+}
+document.addEventListener('click', function(e){
+  ['stageMenu','moreMenu','deptMenu','postMenu'].forEach(function(id){
+    var m = document.getElementById(id);
+    if(m.classList.contains('show') && !m.contains(e.target) && ['stageSel','moreBtn','deptSel','postSel'].indexOf(e.target.id) < 0) m.classList.remove('show');
+  });
+});
+/* ===== 批量选择（保留） ===== */
+function refreshBatch(){
+  var cks = Array.prototype.slice.call(document.querySelectorAll('.row-ck'));
+  var vis = cks.filter(function(c){ return c.closest('tr').style.display !== 'none'; });
+  var n = vis.filter(function(c){ return c.checked; }).length;
+  document.getElementById('batchN').textContent = n;
+  document.getElementById('batchBar').style.display = n > 0 ? '' : 'none';
+  document.getElementById('ckAll').checked = vis.length > 0 && n === vis.length;
+}
+function toggleAll(el){
+  document.querySelectorAll('#candTb tr[data-stage]').forEach(function(tr){
+    if(tr.style.display !== 'none') tr.querySelector('.row-ck').checked = el.checked;
+  });
+  refreshBatch();
+}
+function batchClear(){
+  document.querySelectorAll('.row-ck').forEach(function(c){ c.checked = false; });
+  document.getElementById('ckAll').checked = false;
+  refreshBatch();
+}
+function selectedRows(){
+  return Array.prototype.slice.call(document.querySelectorAll('.row-ck:checked')).map(function(c){ return c.closest('tr'); });
+}
+/* ===== 批量操作（G）· 列表导出保持真实 CSV，联系方式按脱敏值导出 ===== */
+function rowContactText(tr){
+  var c = tr.cells[3] ? tr.cells[3].querySelector('.contact') : null; if(!c) return '';
+  return (c.getAttribute('data-masked') || c.textContent).trim();
+}
+function rowsToCsv(rows){
+  var header = ['姓名','应聘岗位','联系方式','跟进HR','简历来源','投递时间','招聘阶段','简历状态'];
+  var data = rows.map(function(tr){
+    var c = tr.cells;
+    return [tr.dataset.name, tr.dataset.post, rowContactText(tr), c[4].textContent.trim(), tr.dataset.channel, c[6].textContent.trim(), tr.dataset.stage, tr.dataset.status];
+  });
+  FLOW.csv('候选人列表_导出.csv', header, data);
+  return data.length;
+}
+function batchExport(){
+  var rows = selectedRows(); if(!rows.length){ CX.toast('请先勾选候选人'); return; }
+  rowsToCsv(rows);
+}
+function batchTransfer(){
+  var rows = selectedRows(); if(!rows.length){ CX.toast('请先勾选候选人'); return; }
+  FLOW.pick('批量转交 · ' + rows.length + ' 人', REVIEWERS, function(it){
+    rows.forEach(function(tr){ FLOW.note('transfers', { cand:tr.dataset.name, to:it.t }); });
+    CX.toast('已将 ' + rows.length + ' 名候选人转交给 ' + it.t + '，评审任务已创建');
+  });
+}
+function batchRead(){
+  var rows = selectedRows(); if(!rows.length){ CX.toast('请先勾选候选人'); return; }
+  var rd = FLOW.store.get('candRead', []);
+  rows.forEach(function(tr){
+    tr.dataset.read = '1'; tr.style.opacity = '0.55';
+    if (rd.indexOf(tr.dataset.name) < 0) rd.push(tr.dataset.name);
+  });
+  FLOW.store.set('candRead', rd);   /* 已读标记持久：刷新后行仍置灰 */
+  CX.toast('已将 ' + rows.length + ' 名候选人标记为已读');
+}
+/* ===== 导出弹窗（保留） ===== */
+function openExport(){
+  var vis = matched.length;
+  var sel = document.querySelectorAll('.row-ck:checked').length;
+  document.getElementById('expCur').textContent = '共 ' + vis + ' 人';
+  document.getElementById('expSel').textContent = sel + ' 人';
+  CX.openModal('exportModal');
+}
+function doExport(){
+  var card = document.querySelector('#exportModal .radio-card.on');
+  var scope = card ? card.dataset.val : 'cur';
+  var rows = scope === 'sel' ? selectedRows() : scope === 'all' ? allRows : matched;
+  if(!rows.length){ CX.toast('该范围内没有候选人'); return; }
+  CX.closeModal('exportModal');
+  var n = rowsToCsv(rows);
+  FLOW.logAdd({ action:'导出候选人列表', target:'共 ' + n + ' 人', detail:'范围：' + (scope==='all'?'全部':scope==='sel'?'已选中':'当前筛选') + ' · 候选人列表_导出.csv · 8 列（姓名/应聘岗位/联系方式/跟进HR/简历来源/投递时间/招聘阶段/简历状态）· 联系方式脱敏', undoable:false });
+}
+/* ===== 渠道导入完成后追加候选人（H） ===== */
+function decorateRow(tr){
+  var stTag = tr.querySelector('[data-st]'); if(!stTag) return;
+  if (tr.querySelector('.st-sel')) return;   /* 幂等守卫：导入回填行已装饰过，避免重复追加状态下拉 */
+  var sel = document.createElement('select'); sel.className = 'st-sel'; sel.style.cssText = SEL_CSS;
+  STATUSES.forEach(function(s){ var o = document.createElement('option'); o.textContent = s; if(s === tr.dataset.status) o.selected = true; sel.appendChild(o); });
+  sel.onchange = function(){ setStatus(this); };
+  stTag.parentElement.appendChild(sel);
+  var ops = tr.querySelector('.ops');
+  var star = document.createElement('a'); star.className = 'fav'; star.style.cssText = STAR_CSS;
+  star.textContent = isFavName(tr.dataset.name) ? '★' : '☆';
+  star.onclick = function(){ toggleFav(tr.dataset.name, star); };
+  ops.appendChild(star);
+  wireContactEye(tr);
+}
+function appendRow(n, i){
+  var tb = document.querySelector('#candTb tbody');
+  var tr = document.createElement('tr');
+  tr.setAttribute('data-stage', n.stage); tr.setAttribute('data-row-src', n.src);
+  tr.dataset.name = n.name; tr.dataset.dept = n.dept; tr.dataset.post = n.post; tr.dataset.status = n.status; tr.dataset.channel = n.channel;
+  var id = nameToId[n.name] || '';
+  tr.innerHTML = '<td><input type="checkbox" class="row-ck" onchange="refreshBatch()"></td>'
+    + '<td><div class="cand"><span class="ava ava-' + ((i % 5) + 1) + '">' + n.name.charAt(0) + '</span><div><div class="nm"><span class="clk" onclick="goDetail(\'' + n.name + '\')">' + n.name + '</span></div><div class="sub">投递于 ' + n.time.slice(0,10) + '</div></div></div></td>'
+    + '<td>' + n.post + '</td>'
+    + '<td><span class="contact" onclick="CX.toast(\'联系方式在候选人详情中查看\')">' + n.contact + ' · 详情页查看</span></td>'
+    + '<td>' + n.hr + '</td>'
+    + '<td><span class="tag">' + n.channel + '</span></td>'
+    + '<td class="num">' + n.time + '</td>'
+    + '<td><a class="lnk" onclick="openFollow(\'' + n.name + '\')">跟进</a></td>'
+    + '<td><a class="lnk" onclick="openForward(\'' + n.name + '\')">转发</a></td>'
+    + '<td><span class="tag ' + STCLASS[n.status] + '" data-st>' + n.status + '</span></td>'
+    + '<td class="ops"><a href="canddetail.html' + (id ? '?id=' + id : '') + '">详情</a><a href="aireport.html">解析</a></td>';
+  tb.appendChild(tr);
+  decorateRow(tr);
+}
+function doImport(){
+  CX.closeModal('importModal');
+  var news = [
+    { name:'孙浩然', post:'高级视觉设计师', dept:'品牌设计中心', channel:'BOSS直聘', src:'parse', stage:'待筛选', status:'待筛选', hr:'韩女士', time:'2026-12-08 10:12', contact:'135****6688' },
+    { name:'郑佳怡', post:'内容运营', dept:'市场部', channel:'智联招聘', src:'complete', stage:'待筛选', status:'待筛选', hr:'刘女士', time:'2026-12-08 11:40', contact:'188****3390' }
+  ];
+  news = news.filter(function(n){ return !rowByName(n.name); });   /* 重复导入去重（同手机号合并口径的姓名级兜底） */
+  if (!news.length) { CX.toast('本批渠道候选人已在列表中（同一手机号自动合并）'); return; }
+  news.forEach(function(n, i){ appendRow(n, i); });
+  /* 导入结果持久：刷新后行仍在（appendRow 内已 decorate，init 回填走同一函数） */
+  var imp = FLOW.store.get('imported', []);
+  FLOW.store.set('imported', imp.concat(news));
+  allRows = Array.prototype.slice.call(document.querySelectorAll('#candTb tr[data-stage]'));
+  buildPostMenu();
+  page = 1; render();
+  FLOW.bump({ cv_un: news.length, fu_un: news.length });   /* 指标联动：导入 → 全部简历未查看 +N、待跟进 +N */
+  FLOW.logAdd({ action:'导入候选人', target:'共 ' + news.length + ' 人', detail:'渠道同步入库（' + news.map(function (n) { return n.name + ' · ' + n.channel + ' · ' + n.post; }).join('、') + '）· 同一手机号自动合并去重', undoable:false });
+  CX.toast('已导入 ' + news.length + ' 人，同一手机号自动合并');
+}
+/* ===== 联系方式可见性（真实展开 · 一律留痕 · 撤回授权不可看） =====
+   权限口径：HR / HRBP / 业务经理 / 面试官 同属招聘协作方均可查看，每次查看写入全局操作记录；
+   授权已撤回的候选人不可查看。眼睛按钮运行时追加在既有单元格内（复用 .lnk，不新增结构层级）。 */
+var AUTH_REVOKED_NAMES = { '陈默': 1 };   /* 与人才库（analytics）口径一致：陈默 授权已撤回 */
+function candId(name){ return nameToId[name] || ''; }
+function authRevokedRow(name){
+  var id = candId(name);
+  var r = id ? CANDDATA.all[id] : null;
+  if (r && r.auth && String(r.auth).indexOf('撤回') >= 0) return true;
+  if (id && FLOW.store.get('auth:' + id, '') === 'revoked') return true;
+  return !!AUTH_REVOKED_NAMES[name];
+}
+function fullPhoneOf(r, name){
+  var p = String((r && r.phone) || '');
+  if (p.indexOf('****') >= 0) {
+    /* 原型数据源电话为脱敏串：脱敏段以姓名稳定种子补全，同一候选人每次展开一致 */
+    var nm = (r && r.name) || name || 'x', seed = 7;
+    for (var i = 0; i < nm.length; i++) seed = (seed * 131 + nm.charCodeAt(i)) % 10000;
+    p = p.replace('****', ('000' + seed).slice(-4));
+  }
+  return p;
+}
+function wireContactEye(tr){
+  var cell = tr.cells[3]; if (!cell) return;
+  var cspan = cell.querySelector('.contact'); if (!cspan) return;
+  if (cell.querySelector('[data-eye]')) return;
+  if (!cspan.getAttribute('data-masked')) cspan.setAttribute('data-masked', cspan.textContent.trim());
+  var eye = document.createElement('a');
+  eye.className = 'lnk'; eye.setAttribute('data-eye', '1');
+  eye.style.marginLeft = '8px'; eye.textContent = '👁';
+  eye.title = '查看已留痕，可在顶栏「操作记录（全系统）」中追溯';
+  eye.onclick = function(){ revealRowContact(tr); };
+  cell.appendChild(eye);
+  cspan.onclick = function(){ revealRowContact(tr); };   /* 原「详情页查看」死 toast → 真实展开 */
+}
+function revealRowContact(tr, silent){
+  var name = tr.dataset.name, cell = tr.cells[3];
+  var cspan = cell ? cell.querySelector('.contact') : null;
+  var eye = cell ? cell.querySelector('[data-eye]') : null;
+  if (!cspan) return;
+  if (authRevokedRow(name)) { CX.toast('该候选人已撤回授权，材料不可访问'); return; }
+  var on = cspan.getAttribute('data-on') !== '1';
+  if (on) {
+    var id = candId(name), r = id ? CANDDATA.all[id] : null;
+    var phone = r ? fullPhoneOf(r, name) : '';
+    if (!phone) {
+      var m = /(1\d{2})\*{4}(\d{4})/.exec(cspan.getAttribute('data-masked') || '');
+      if (m) { var seed = 7; for (var i = 0; i < name.length; i++) seed = (seed * 131 + name.charCodeAt(i)) % 10000; phone = m[1] + ('000' + seed).slice(-4) + m[2]; }
+    }
+    if (!phone) { CX.toast('该候选人联系方式档案待同步，暂不可查看完整值'); return; }
+    cspan.textContent = phone + (r && r.email ? ' · ' + r.email : '');
+    cspan.setAttribute('data-on', '1');
+    if (eye) eye.textContent = '🙈';
+    FLOW.setState('contactRevealed', name);
+    if (!silent) {
+      FLOW.logAdd({ action:'查看联系方式', target:name, detail:'候选人列表行内展开 · 电话/邮箱脱敏前完整值 · 仅招聘协作方可见', undoable:false });
+      CX.toast('已展开 ' + name + ' 的完整联系方式 · 查看已留痕，可在「🕘 操作记录（全系统）」追溯');
+    }
+  } else {
+    cspan.textContent = cspan.getAttribute('data-masked') || '';
+    cspan.setAttribute('data-on', '');
+    if (eye) eye.textContent = '👁';
+    FLOW.clearState('contactRevealed');
+    if (!silent) CX.toast('已收起 ' + name + ' 的联系方式');
+  }
+}
+function restoreListReveal(){
+  var nm = FLOW.getState('contactRevealed', ''); if (!nm) return;
+  var tr = rowByName(nm); if (tr) revealRowContact(tr, true);
+}
+
+/* ===== 全局操作记录入口（可查 · 可撤） ===== */
+/* 撤回回滚：把一条操作记录在本页的状态恢复原状。页内抽屉与顶栏「操作记录（全系统）」共用同一套恢复逻辑 */
+function undoOpEntry(e){
+  if (e && e.undoKey === 'status' && e.prev) {
+    var tr = rowByName(e.target);
+    if (tr) {
+      tr.dataset.status = e.prev;
+      var stTag = tr.querySelector('[data-st]'); if (stTag) FLOW.tag(stTag, e.prev, STCLASS[e.prev] || 'tag-gray');
+      var ss = tr.querySelector('.st-sel');
+      if (ss && Array.prototype.some.call(ss.options, function(o){ return (o.value || o.textContent) === e.prev; })) ss.value = e.prev;
+      return '已撤回「' + e.action + '」：' + e.target + ' 状态恢复为「' + e.prev + '」';
+    }
+    return '已标记撤回 · 本页无「' + e.target + '」行，状态以详情页为准';
+  }
+  return '已标记撤回 · 时间线与已发通知保留在留痕中';
+}
+/* 页头入口已改为本板块「操作历史」，全系统撤回走顶栏；此处接住顶栏的撤回广播，本页状态照旧即时回滚 */
+window.addEventListener('cx-undo', function (ev) {
+  var e = ev && ev.detail; if (!e || e.undoKey !== 'status') return;
+  CX.toast(undoOpEntry(e));
+});
+function openOpLog(){
+  var dr = FLOW.logDrawer();
+  dr.el.querySelectorAll('[data-undo]').forEach(function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute('data-undo'), e = FLOW.logList()[i];
+      FLOW.logUndo(i);
+      CX.toast(undoOpEntry(e));
+      dr.close(); setTimeout(openOpLog, 280);
+    };
+  });
+  var clr = dr.el.querySelector('[data-clear]');
+  if (clr) clr.onclick = function(){
+    FLOW.modal({ title:'清空操作记录', danger:true, okText:'确认清空', intro:'清空仅移除可见留痕列表，审计后台仍保留原始记录。', onOk:function(){ FLOW.store.set('oplog', []); setTimeout(openOpLog, 240); } });
+  };
+}
+function wireOpLogBtn(){
+  var right = document.querySelector('.page-h .right'); if (!right || right.querySelector('[data-oplog]')) return;
+  var b = document.createElement('button');
+  b.className = 'btn btn-ghost'; b.setAttribute('data-oplog', '1'); b.textContent = '🕘 操作历史';
+  b.title = '本板块明细操作历史 · 含撤销与清空'; b.onclick = function(){ FLOW.histDrawer('候选人与作品'); };
+  right.insertBefore(b, right.firstChild);
+}
+/* setStatus 包装：列表内状态切换写入全局操作记录（可撤回），不改原实现 */
+var _setStatusC0 = setStatus;
+setStatus = function(sel){
+  var tr = sel.closest('tr'), from = tr.dataset.status;
+  _setStatusC0(sel);
+  if (from !== tr.dataset.status) {
+    var out = tr.dataset.status === '已淘汰';
+    if (out) FLOW.bump({ sc_done: 1 });   /* 指标联动：淘汰 → 已筛选 +1 */
+    FLOW.logAdd({ action:'简历状态 · ' + tr.dataset.status, target: tr.dataset.name, detail:'列表内切换 · 原状态「' + from + '」', undoable:true, undoKey:'status', prev: from, m: out ? { sc_done: 1 } : undefined });
+  }
+};
+
+/* ===== 第二十四轮 · 持久化补齐层（不改 DOM 结构与样式，不动上方既有逻辑） =====
+   筛选条件 / 页码 / 搜索词 → FLOW.setState（仅本页）；
+   导入行 / 简历状态 / 跟进·协作状态位 / 已读 → FLOW.store + oplog 重放（撤回跳过） */
+var _pickStageC0 = pickStage;
+pickStage = function(el){ _pickStageC0(el); FLOW.setState('stage', curStage); };
+var _pickDeptC0 = pickDept;
+pickDept = function(el){ _pickDeptC0(el); FLOW.setState('dept', curDept); };
+var _pickPostC0 = pickPost;
+pickPost = function(el){ _pickPostC0(el); FLOW.setState('post', curPost); };
+var _toggleFavFilterC0 = toggleFavFilter;
+toggleFavFilter = function(){ _toggleFavFilterC0(); FLOW.setState('fav', curFav); };
+var _goPageC0 = goPage;
+goPage = function(p){ _goPageC0(p); FLOW.setState('page', page); };
+var _filterQC0 = filterQ;
+filterQ = function(){ FLOW.setState('q', (document.getElementById('cxQ').value || '').trim()); _filterQC0(); };
+var _applyFilterC0 = applyFilter;
+applyFilter = function(){
+  var s = document.querySelector('[data-filter="src"] .chip.on');
+  FLOW.setState('src', s ? s.dataset.val : 'all');
+  _applyFilterC0();
+};
+function replayImported(){
+  var imp = FLOW.store.get('imported', []);
+  if (!Array.isArray(imp) || !imp.length) return;
+  imp.forEach(function(n, i){ if (n && n.name && !rowByName(n.name)) appendRow(n, i); });
+}
+function replayStatus(){
+  FLOW.logList().slice().reverse().forEach(function(e){   /* 时间序重放（旧→新），已撤回项跳过 */
+    if (!e || e.undone || e.undoKey !== 'status') return;
+    var m = /^简历状态 · (.+)$/.exec(e.action || ''); if (!m) return;
+    var to = m[1].trim(); if (STATUSES.indexOf(to) < 0) return;
+    var tr = rowByName(e.target); if (!tr) return;
+    tr.dataset.status = to;
+    var stTag = tr.querySelector('[data-st]'); if (stTag) FLOW.tag(stTag, to, STCLASS[to] || 'tag-gray');
+    var ss = tr.querySelector('.st-sel'); if (ss) ss.value = to;
+  });
+}
+function replayTags(){
+  var tg = FLOW.store.get('candTags', {});
+  Object.keys(tg).forEach(function(nm){
+    var tr = rowByName(nm); if (!tr) return;
+    if (tg[nm].follow) addRowTag(tr, '已排跟进', 'tag-amber', 7);
+    if (tg[nm].forward) addRowTag(tr, '已转协作', 'tag-info', 8);
+  });
+}
+function replayRead(){
+  var rd = FLOW.store.get('candRead', []);
+  (Array.isArray(rd) ? rd : []).forEach(function(nm){
+    var tr = rowByName(nm); if (tr) { tr.dataset.read = '1'; tr.style.opacity = '0.55'; }
+  });
+}
+function restoreFilters(){
+  var v;
+  v = FLOW.getState('stage', 'all'); if (v !== 'all') { curStage = v; document.getElementById('stageSel').textContent = '招聘阶段：' + v + ' ▾'; }
+  v = FLOW.getState('dept', 'all'); if (v !== 'all') { curDept = v; document.getElementById('deptSel').textContent = '部门类型：' + v + ' ▾'; }
+  v = FLOW.getState('post', 'all'); if (v !== 'all') { curPost = v; document.getElementById('postSel').textContent = '岗位名称：' + v + ' ▾'; }
+  v = FLOW.getState('fav', false); if (v) { curFav = true; document.getElementById('favSel').textContent = '我的收藏 ✓ ▾'; }
+  v = FLOW.getState('q', ''); if (v) document.getElementById('cxQ').value = v;
+  v = FLOW.getState('src', 'all');
+  if (v !== 'all') {
+    var chip = document.querySelector('[data-filter="src"] .chip[data-val="' + v + '"]');
+    if (chip) { document.querySelectorAll('[data-filter="src"] .chip').forEach(function(c){ c.classList.remove('on'); }); chip.classList.add('on'); }
+  }
+  var a = FLOW.getState('adv', null); if (a && typeof a === 'object') adv = a;
+  var p = parseInt(FLOW.getState('page', 1), 10); if (p > 1) page = p;   /* render 会按页数钳制 */
+}
+/* 行勾选持久：仅本页（render 翻页会清隐藏行，回填只作用于可见行） */
+(function wireCk(){
+  var tb = document.querySelector('#candTb tbody');
+  if (!tb) return;
+  tb.addEventListener('change', function (e) {
+    if (!e.target.classList.contains('row-ck')) return;
+    var names = Array.prototype.slice.call(document.querySelectorAll('.row-ck:checked')).map(function (c) { return c.closest('tr').dataset.name; });
+    FLOW.setState('checked', names);
+  });
+})();
+function restoreChecks(){
+  var ck = FLOW.getState('checked', []);
+  (Array.isArray(ck) ? ck : []).forEach(function (nm) {
+    var tr = rowByName(nm);
+    if (tr && tr.style.display !== 'none') { var b = tr.querySelector('.row-ck'); if (b) b.checked = true; }
+  });
+  refreshBatch();
+}
+
+/* ===== 初始化 ===== */
+function init(){
+  replayImported();   /* 导入行先回表，再统一收集与装饰 */
+  allRows = Array.prototype.slice.call(document.querySelectorAll('#candTb tr[data-stage]'));
+  allRows.forEach(decorateRow);
+  buildPostMenu();
+  replayStatus();     /* 简历状态：oplog 重放（撤回跳过） */
+  replayTags();       /* 已排跟进 / 已转协作状态位 */
+  replayRead();       /* 批量已读置灰 */
+  pageSize = FLOW.store.get('pageSize', 12);
+  if([12,20,50].indexOf(pageSize) < 0) pageSize = 12;
+  document.getElementById('perPageSel').value = String(pageSize);
+  restoreFilters();   /* 筛选 / 页码 / 搜索词回填 */
+  render();
+  restoreChecks();    /* 行勾选回填（仅可见行） */
+  wireOpLogBtn();
+  restoreListReveal();
+}
+init();
+
+/* ===== 板块「操作历史」（FLOW.histDrawer('候选人与作品')）的撤销接线 =====
+   flow.js 的 histUndo 只标 hist:候选人与作品 的 undone，不碰系统操作记录；这里把同一条动作在 oplog 里也标为已撤回，
+   再转投页面既有的 cx-undo 通道——页内状态即时回滚，刷新后按重放回填也不会复活。 */
+window.addEventListener('cx-hundo', function (ev) {
+  var d = ev && ev.detail; if (!d || d.mod !== '候选人与作品' || !d.entry) return;
+  var k = d.entry, list = FLOW.logList();
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i];
+    if (!x.undone && x.action === k.action && (x.target || '') === (k.target || '')) { FLOW.logUndo(i); break; }
+  }
+  try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: k })); } catch (e) { }
+});
+</script>
+</body>
+</html>

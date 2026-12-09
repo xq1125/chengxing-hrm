@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><title>评审台 · 承星 HRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/design.css">
+<style>
+/* ===== 页面内补充样式 ===== */
+.rbtn{padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13.5px;color:var(--gray);cursor:pointer;margin-right:8px;font-family:var(--font)}
+.rbtn:hover{border-color:var(--ink);color:var(--deep)}
+.rbtn.on{border-color:var(--amber-deep);background:var(--amber-bg);color:var(--amber-deep);font-weight:600}
+.rate-g{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.cites{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cites .lbl{font-size:13px;color:var(--gray-l)}
+.cap-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px}
+.qrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;background:var(--white);margin-bottom:10px}
+.qrow .q{flex:1;font-size:14px;color:var(--deep);line-height:1.6}
+.qrow .q small{display:block;font-size:13px;color:var(--gray-l);margin-top:4px}
+#outline{padding-left:22px;list-style:disc;font-size:14px;color:var(--deep)}
+#outline li{margin-bottom:8px}
+#outline li::marker{color:var(--amber-deep)}
+.steps .step{cursor:pointer}
+.note-bar{display:flex;gap:10px;align-items:center;background:var(--white);border:1px dashed var(--line);border-radius:var(--r-md);padding:14px 16px;font-size:13.5px;color:var(--gray);line-height:1.7}
+/* 轮次色阶（色彩纪律 v6 柔化）：灰阶递进 初筛 #B8B8B8 → 一面 #9A9A9A → 二面 #7A7A7A → 三面及以后 #5F5F5F（删除 #1A1A1A/#333 黑档）；待offer/待入职 品牌黄高亮。浅灰档深字、中深灰档白字、黄底深字保证可读——图例 chips 与行 tag 均走 rt-*/rt-y 类，改色自动同源生效 */
+.rt-1{background:#F0F0F0;border-color:#E4E4E4;color:#5F5F5F}
+.rt-2{background:#E4E4E4;border-color:#D9D9D9;color:#5F5F5F}
+.rt-3{background:#D6D6D6;border-color:#C9C9C9;color:#4A4A4A}
+.rt-4{background:#C9C9C9;border-color:#B8B8B8;color:#4A4A4A}
+.rt-y{background:#EAB423;border-color:#EAB423;color:#1A1A1A;font-weight:600}
+/* tag-info 描边去暖米色，统一灰线（页面级覆盖，design.css 不改） */
+.tag-info{border-color:var(--line)}
+/* ===== 截止提醒独立卡（页头下方 · 与管线卡间距 16px · 内容 15px） ===== */
+.due-card{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--amber-bg);border-color:var(--amber-line);padding:16px 24px;margin-bottom:16px;font-size:15px;color:var(--deep)}
+.due-card .ic{font-size:20px;line-height:1;flex:none}
+.due-card .em{font-weight:700;color:var(--amber-deep);white-space:nowrap}
+.due-card .lbl{color:var(--gray);font-size:14px}
+.due-card .later{margin-left:auto}
+.due-card.done{background:var(--line-2);border-color:var(--line);color:var(--gray)}
+.due-card.done .em{color:var(--gray)}
+.due-pills{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
+.due-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--white);border:1px solid var(--amber-line);color:var(--amber-deep);font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;white-space:nowrap}
+.due-pill:hover{border-color:var(--amber-deep);box-shadow:0 0 0 3px rgba(234,180,35,.2)}
+.due-pill small{font-weight:400;color:var(--gray);font-size:13px}
+/* ===== 禁用态按钮（未勾选确认时） ===== */
+.btn.off{opacity:.45;cursor:not-allowed}
+.btn.off:hover{background:var(--white);border-color:#E5B7B2;color:var(--red)}
+/* ===== 管线折叠通栏按钮 ===== */
+.pipe-toggle{margin-top:12px}
+.pipe-toggle .btn{width:100%;justify-content:center;color:var(--gray)}
+.pipe-toggle .btn:hover{color:var(--ink)}
+/* ===== 管线表：字号对齐全局基准（表格 15px / 行高 60 / tag 13px / 控件 36px） ===== */
+.legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--gray-l);margin-bottom:12px}
+.legend #legendBox{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* 轮次图例 = 可点击筛选 chips */
+.legend .lg{cursor:pointer;user-select:none;transition:box-shadow .15s}
+.legend .lg:hover{box-shadow:0 0 0 2px var(--amber-line)}
+.legend .lg.on{box-shadow:0 0 0 2px var(--amber-deep);font-weight:700}
+.legend .lg .n{margin-left:3px;font-variant-numeric:tabular-nums;opacity:.7;font-weight:600}
+/* 行首「全部 N」chip：清除轮次筛选回到全量 */
+.legend .lg.lg-all{background:var(--white);border-color:var(--ink);color:var(--deep);font-weight:600}
+.legend .lg.lg-all.on{background:var(--amber);border-color:var(--amber);color:#1A1A1A}
+/* 作品摘要列：th/td 同左对齐，取消 max-width，由该列吃掉表格剩余宽度（右侧不再留大空白） */
+.tb th.sum,.tb td.sum{text-align:left}
+.wsum{font-size:13.5px;color:var(--gray);line-height:1.6;min-width:0}
+#pipeRows td:first-child b{font-size:15px;color:var(--deep)}
+#pipeRows .tag{font-size:13px}
+.pipe-sel{height:36px;border:1px solid var(--line);border-radius:6px;background:var(--white);font-size:14px;color:var(--deep);padding:0 8px;font-family:var(--font);cursor:pointer}
+.pipe-sel:focus{outline:none;border-color:var(--amber-deep)}
+.tb .ops a{cursor:pointer;font-size:14px;white-space:nowrap}
+.tb .ops a:hover{text-decoration:underline;color:var(--amber-deep)}
+/* ===== 岗位「更多 ⋮」下拉 ===== */
+.chip.morejob{gap:6px}
+.chip.morejob .d{font-size:15px;letter-spacing:-1.5px;line-height:1}
+.chip.newjob{border-style:dashed}
+.menu .cnt{margin-left:auto;font-size:12.5px;color:var(--gray-l);font-variant-numeric:tabular-nums}
+.menu a.cur{color:var(--amber-deep);font-weight:600;background:var(--amber-bg)}
+.menu a.cur:hover{background:var(--amber-bg)}
+.menu .tip{font-size:12px;color:var(--gray-l);padding:4px 12px 6px;line-height:1.5}
+/* ===== 轮次配置抽屉 ===== */
+.rd-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px;background:var(--white)}
+.rd-row .no{width:22px;height:22px;border-radius:50%;background:var(--line-2);color:var(--gray);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.rd-row b{font-size:14px;color:var(--deep)}
+.rd-row .ops{margin-left:auto;display:flex;gap:4px;align-items:center}
+.rd-mv{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--white);color:var(--gray);cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.rd-mv:hover:not(:disabled){border-color:var(--amber-deep);color:var(--amber-deep);background:var(--amber-bg)}
+.rd-mv:disabled{opacity:.35;cursor:not-allowed}
+.rd-del{width:26px;height:26px;border:0;background:transparent;color:var(--gray);cursor:pointer;font-size:15px;letter-spacing:-1.5px;line-height:1;padding:0;border-radius:6px}
+.rd-del:hover{color:var(--red);background:var(--red-bg)}
+.rd-note{font-size:12px;color:var(--gray-l)}
+/* ===== 搜索框（管线 / 决策汇总共用） ===== */
+.psearch{height:36px;width:210px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:13.5px;font-family:var(--font);color:var(--deep);background:var(--white)}
+.psearch::placeholder{color:var(--gray-l)}
+.psearch:focus{outline:none;border-color:var(--amber-deep)}
+/* ===== 决策汇总 ⋮ 按钮 ===== */
+.more-btn{font-size:16px;font-weight:700;color:var(--gray);letter-spacing:-1px}
+.more-btn:hover{color:var(--ink)}
+/* ===== 评审弹窗 ===== */
+#revModal{width:760px}
+#revModal .hd h3{white-space:nowrap}
+#revModal .steps{margin:2px 0 16px}
+#revModal .cap-card{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px;background:var(--white)}
+#revModal .cap-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#revModal .cap-t b{font-size:14.5px;color:var(--deep)}
+#revModal .cap-t .ev-link{margin-left:auto}
+@media (max-width:640px){.rate-g .rbtn{margin-bottom:6px}.due-card{flex-wrap:wrap}.due-card .later{margin-left:0}.psearch{width:100%}}
+td.ops,.tb td:last-child,.tb th:last-child{white-space:nowrap}
+/* ===== 决策汇总表：表头与内容同列同对齐（数字列居中 · 岗位列左对齐） ===== */
+.tb th.c,.tb td.c{text-align:center}
+.tb td.c .tag{vertical-align:middle}
+.tb .ops a.more-btn:hover{text-decoration:none}
+/* ===== 折行巡检：一个词 / 一条标签不拆成两行 ===== */
+.rbtn{white-space:nowrap}
+.tb td.num{white-space:nowrap}
+.legend span{white-space:nowrap}
+.due-card .em{white-space:nowrap}
+#revModal .cap-t b{white-space:nowrap}
+/* ===== 终止原因预设 chips（可选 · 单选） ===== */
+.reason-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rchip{height:32px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--white);font-size:13.5px;color:var(--gray);cursor:pointer;white-space:nowrap;font-family:var(--font)}
+.rchip:hover{border-color:var(--amber-deep);color:var(--amber-deep)}
+.rchip.on{background:var(--amber-bg);border-color:var(--amber-deep);color:var(--amber-deep);font-weight:600}
+.opt-note{font-size:12.5px;color:var(--gray-l);font-weight:400;margin-left:4px}
+/* ===== 可撤销提示小字（终止类弹窗内） ===== */
+.undo-tip{display:flex;gap:8px;align-items:flex-start;background:var(--amber-bg);border:1px dashed var(--amber-line);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--deep);line-height:1.6;margin-top:14px}
+.undo-tip .ui{flex:none;font-size:13px;line-height:1.4}
+/* ===== 操作历史抽屉（时间轴 · 终止类可撤销） ===== */
+.hist-tl{position:relative;padding-left:24px}
+.hist-tl::before{content:"";position:absolute;left:6px;top:10px;bottom:14px;width:2px;background:var(--line)}
+.hitem{position:relative;padding-bottom:20px}
+.hitem:last-child{padding-bottom:4px}
+.hitem::before{content:"";position:absolute;left:-22px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--white);border:2px solid var(--amber-deep)}
+.hitem.stop::before{border-color:var(--red)}
+.hitem.done::before{border-color:var(--line);background:var(--line-2)}
+.hitem .h-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hitem .h-act{font-size:14.5px;font-weight:700;color:var(--deep)}
+.hitem .h-time{margin-left:auto;font-size:12.5px;color:var(--gray-l);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hitem .h-obj{font-size:14px;color:var(--deep);margin-top:5px}
+.hitem .h-obj b{font-weight:700}
+.hitem .h-detail{font-size:13px;color:var(--gray-l);margin-top:4px;line-height:1.65}
+.hitem .h-ops{margin-top:9px}
+.hitem.done{opacity:.62}
+.hitem.done .h-act,.hitem.done .h-obj{color:var(--gray-l)}
+.h-lock,.h-undone{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;border:1px solid var(--line);background:var(--line-2);color:var(--gray-l);white-space:nowrap}
+.h-undone{border-style:dashed}
+.hist-note{font-size:12.5px;color:var(--gray-l);line-height:1.7}
+</style>
+  <link rel="stylesheet" href="assets/mobile.css" media="(max-width:640px)">
+</head>
+<body data-page="review">
+<div class="app"><div class="main"><div class="wrap">
+
+<div class="crumb" data-crumb></div>
+
+<div class="page-h">
+  <h1>评审台</h1>
+  <span class="tag tag-amber" id="flowTag"><span class="dot" style="background:var(--amber)"></span>评审管线进行中</span>
+  <div class="sub">评审管线、多轮面试与决策——评估与决策的独立工作台</div>
+  <div class="right">
+    <button class="btn btn-ghost btn-sm" onclick="FLOW.histDrawer('评审台')" title="本板块明细操作历史 · 终止类可撤销">🕘 操作历史</button>
+    <button class="btn btn-danger" title="终止某个岗位的招聘流程（候选人退回人才库）" onclick="openStopJob()">终止招聘流程</button>
+  </div>
+</div>
+
+<!-- ===== 截止提醒（独立卡 · 页头下方 / 管线卡上方 · 间距 16px） ===== -->
+<div class="card due-card" id="dueCard">
+  <span class="ic" id="dueIc">⏰</span>
+  <span class="em" id="dueEm">2 项评审今日 18:00 截止</span>
+  <span class="lbl" id="dueLbl">请提交评价：</span>
+  <span class="due-pills" id="duePills"></span>
+  <button class="btn btn-ghost btn-sm later" id="dueLater" onclick="dueSnooze()">稍后提醒</button>
+</div>
+
+<!-- ===== 评审管线（搜索 / 岗位 chips / 轮次 chips 三重过滤 + 默认折叠 5 行） ===== -->
+<div class="card">
+  <div class="card-h"><h3>评审管线</h3><span class="more" id="pipeMore">仅显示已发起评审的候选人</span><button class="btn btn-ghost btn-sm" style="margin-left:14px" onclick="openRoundDrawer()">轮次配置</button><button class="btn btn-ghost btn-sm" style="margin-left:8px" title="本板块明细操作历史 · 终止类可撤销" onclick="FLOW.histDrawer('评审台')">🕘 操作历史</button></div>
+  <div class="filters" data-chipgroup style="margin-bottom:6px">
+    <input class="psearch" id="pipeSearch" type="text" placeholder="🔍 搜索岗位名…" oninput="onPipeSearch()">
+    <span style="font-size:13px;color:var(--gray-l)">岗位筛选：</span>
+    <span class="chip on" data-job="all" onclick="filterJob(this)">全部岗位</span>
+    <span class="chip" data-job="高级视觉设计师" onclick="filterJob(this)">高级视觉设计师</span>
+    <span class="chip" data-job="产品经理" onclick="filterJob(this)">产品经理</span>
+    <span class="chip" data-job="内容运营" onclick="filterJob(this)">内容运营</span>
+    <span class="chip" data-job="前端工程师" onclick="filterJob(this)">前端工程师</span>
+    <span class="chip morejob" id="jobMoreChip" onclick="openJobMenu(this)">更多 <span class="d">⋮</span></span>
+  </div>
+  <div style="font-size:12.5px;color:var(--gray-l);margin-bottom:12px">岗位列表与「<a href="demand.html" style="color:var(--amber-deep);font-weight:600">岗位需求</a>」自动同步 · 共 <span id="demandCnt">9</span> 个在招岗位（新媒体运营在品牌部、市场部同时招聘）；不同岗位轮次不同，点「轮次配置」按岗位增删。</div>
+  <div class="legend"><span>轮次色阶（可筛选）：</span><span id="legendBox"></span><span id="legendNote"></span></div>
+  <table class="tb">
+    <thead><tr><th style="width:96px">候选人</th><th class="sum">作品摘要</th><th style="width:116px">当前轮次</th><th style="width:92px">阶段</th><th style="width:130px">当前状态</th><th style="width:110px">操作</th></tr></thead>
+    <tbody id="pipeRows"></tbody>
+  </table>
+  <div class="pipe-toggle" id="pipeToggleWrap" style="display:none"><button class="btn btn-ghost" id="pipeToggle" onclick="togglePipe()">展开其余 0 行 ▾</button></div>
+</div>
+
+<!-- ===== 招聘决策汇总 ===== -->
+<div class="card" id="decBox"></div>
+
+<!-- ===== 本页要点 ===== -->
+<div class="note-bar" style="margin-bottom:12px">
+  <span class="tag tag-amber">本页要点</span>
+  <span>评审台是独立的评估与决策工作台：截止提醒独立成卡置于页头下方，候选人胶囊直达评审；管线<b style="color:var(--amber-deep)">只收录已发起评审的候选人</b>——在「候选人与作品」勾选后点『发起评审』才加入管线，终止单个候选人或整个岗位即把该候选人<b style="color:var(--amber-deep)">真实移出管线</b>（刷新后不再出现），轮次、阶段、岗位归属与终止留痕全部写入本机存储、再进来自动回填，操作历史里撤销即写回管线；管线支持岗位 chips、「更多 ⋮」全量岗位下拉（与岗位需求同步的在招岗位）与搜索框过滤，叠加轮次色阶 chips 后按三条件 AND 命中，行首「<b style="color:var(--amber-deep)">全部 N</b>」chip 一键清除轮次筛选回到全量，默认折叠至 5 行、可展开其余行；「轮次配置」按岗位独立增删轮次，保存后该岗位管线阶段下拉、评审弹窗轮次选项与色阶图例同步生效；页头「终止招聘流程」终止整个<b style="color:var(--amber-deep)">岗位</b>的流程（勾选确认后该岗位管线整组移除、候选人退回人才库，终止原因可选），评审弹窗内终止<b style="color:var(--amber-deep)">单个候选人</b>的流程；页头与管线卡标题行的「<b style="color:var(--amber-deep)">🕘 操作历史</b>」抽屉为<b style="color:var(--amber-deep)">评审台</b>板块的明细留痕，按时间倒序记录终止岗位 / 终止候选人 / 轮次变更 / 提交评审，终止类可撤销并恢复至操作前状态；全系统摘要级留痕在顶栏「<b style="color:var(--amber-deep)">🕘 操作记录（全系统）</b>」；底部「招聘决策汇总」按岗位聚合决策结果，可查看结果、导出记录、归档岗位或关闭申请。管线与留痕均存于本机存储，地址栏加 <b style="color:var(--amber-deep)">?fresh=1</b> 可清空回到空态。</span>
+</div>
+
+<!-- ===== 模块分工 ===== -->
+<div class="note-bar">
+  <span class="tag tag-info">模块分工</span>
+  <span>岗位创建与能力标准在「<a href="demand.html" style="color:var(--amber-deep);font-weight:600">岗位需求</a>」，AI 触达与初筛在「<a href="ai.html" style="color:var(--amber-deep);font-weight:600">智聘中心</a>」，评审台专注评估与决策。</span>
+  <a class="btn btn-ghost btn-sm" style="margin-left:auto" href="demand.html">＋ 创建招聘需求</a>
+</div>
+
+<!-- ===== 评审弹窗（内嵌原专业评审功能） ===== -->
+<div class="modal" id="revModal">
+  <div class="hd">
+    <h3>评审 · <span id="revCand">张一可</span></h3>
+    <span class="tag tag-info" id="revJobTag" style="margin-left:10px">高级视觉设计师</span>
+    <span class="x" onclick="CX.closeModal('revModal')">✕</span>
+  </div>
+  <div class="bd">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <span style="font-size:13.5px;color:var(--gray);font-weight:600">当前轮次</span>
+      <select class="pipe-sel" id="revRound" onchange="revRound(this)"></select>
+      <span style="font-size:12.5px;color:var(--gray-l)">选项来自该岗位「轮次配置」，与管线表阶段下拉同源</span>
+    </div>
+    <div class="steps" id="mSteps">
+      <div class="step done" onclick="mstage(this,'1')"><span class="n">✓</span><span class="t">HR 初筛</span><span class="bar"></span></div>
+      <div class="step done" onclick="mstage(this,'2')"><span class="n">✓</span><span class="t">业务评审</span><span class="bar"></span></div>
+      <div class="step cur" onclick="mstage(this,'3')"><span class="n">3</span><span class="t">专业评审</span><span class="bar"></span></div>
+      <div class="step" onclick="mstage(this,'4')"><span class="n">4</span><span class="t">面试反馈</span></div>
+    </div>
+
+    <!-- 阶段 1 · HR 初筛 -->
+    <div id="mStage1" style="display:none">
+      <div class="field">
+        <label>材料完整性核对</label>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label class="check"><input type="checkbox" checked onclick="CX.toast(this.checked?'已确认：简历与作品集已接收':'已取消：简历与作品集已接收')">简历与作品集 PDF 已接收（50 页 · 含 5 个项目）</label>
+          <label class="check"><input type="checkbox" checked onclick="CX.toast(this.checked?'已确认：项目自述已填写':'已取消：项目自述已填写')">项目自述与个人负责范围已填写</label>
+          <label class="check"><input type="checkbox" onclick="CX.toast(this.checked?'已确认：落地证明已补充':'已标记：落地证明待补充（补充请求已发送候选人）')">落地证明材料待候选人补充（已发起补充请求）</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>初筛结论（三档）</label>
+        <div class="rate-g">
+          <button class="rbtn on" onclick="CX.rate(this,'初筛结论')">建议通过</button>
+          <button class="rbtn" onclick="CX.rate(this,'初筛结论')">待定观察</button>
+          <button class="rbtn" onclick="CX.rate(this,'初筛结论')">建议退回</button>
+        </div>
+      </div>
+      <div class="field"><label>初筛备注</label><textarea>材料齐全，作品方向与岗位匹配，主视觉与规范手册部分完成度较高，建议进入业务评审。</textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-danger btn-sm" onclick="CX.toast('已退回候选人补充材料 · 退回原因已记录留痕')">退回补充</button>
+        <button class="btn btn-pri btn-sm" onclick="CX.toast('HR 初筛结论已提交：通过 · 记录已留痕')">通过初筛</button>
+      </div>
+    </div>
+
+    <!-- 阶段 2 · 业务评审 -->
+    <div id="mStage2" style="display:none">
+      <div class="field"><label>业务负责人意见（已归档 · 只读）</label>
+        <div style="border:1px solid var(--line);border-radius:8px;background:var(--line-2);padding:14px 16px;font-size:14px;color:var(--deep);line-height:1.7">候选人作品与团队当前项目方向吻合，主视觉与规范手册部分完成度较高；项目为 4 人团队协作，建议专业评审重点核实个人贡献边界与规范手册的实际落地情况。</div>
+      </div>
+      <div class="cap-foot">
+        <span class="tag tag-info">李一明 · 业务负责人 · 2026-11-25 16:40 已提交</span>
+        <div class="cites"><span class="lbl">引用证据：</span><span class="tag tag-amber">PDF 第 12 页 · 品牌主视觉</span><span class="tag tag-amber">PDF 第 18 页 · 视觉规范</span></div>
+      </div>
+      <div style="font-size:13px;color:var(--gray-l);margin-top:12px">如需修改业务评审意见，请通过「AI 成果解析报告 · 人工修正」流程留痕操作。</div>
+    </div>
+
+    <!-- 阶段 3 · 专业评审（默认） -->
+    <div id="mStage3">
+      <div class="cap-card">
+        <div class="cap-t"><b>品牌视觉设计</b><span class="tag tag-info">核心能力</span><a class="ev-link" href="evidence.html">证据：第 12 页 品牌主视觉</a></div>
+        <div class="rate-g">
+          <button class="rbtn on" onclick="CX.rate(this,'品牌视觉设计')">符合</button>
+          <button class="rbtn" onclick="CX.rate(this,'品牌视觉设计')">部分符合</button>
+          <button class="rbtn" onclick="CX.rate(this,'品牌视觉设计')">暂无法判断</button>
+        </div>
+        <div class="field" style="margin-bottom:12px"><label>评价说明</label><textarea>主视觉方向完整，色彩与图形语言统一，能看出对品牌调性的把握；提案阶段的独立判断过程材料中体现较少。</textarea></div>
+        <div class="cap-foot">
+          <button class="btn btn-amber btn-sm" onclick="CX.cite(this,'PDF 第 18 页 · 视觉规范')">引用证据</button>
+          <div class="cites"><span class="lbl">已引用：</span><span class="tag tag-amber">PDF 第 12 页 · 品牌主视觉</span></div>
+        </div>
+      </div>
+      <div class="card-h" style="margin-top:4px"><h3 style="font-size:14.5px">AI 面试追问建议</h3><span class="note-ai">AI 生成 · 可编辑</span></div>
+      <div class="qrow">
+        <div class="q">你在品牌升级项目中具体负责哪些部分？<small>针对：视觉规范构建 · 个人贡献范围待核实</small></div>
+        <button class="btn btn-ghost btn-sm" onclick="CX.addQ(this,'你在品牌升级项目中具体负责哪些部分？')">加入面试提纲</button>
+      </div>
+      <div class="qrow">
+        <div class="q">最终视觉规范是否实际投入使用？<small>针对：项目执行落地 · 落地证明待补充</small></div>
+        <button class="btn btn-ghost btn-sm" onclick="CX.addQ(this,'最终视觉规范是否实际投入使用？')">加入面试提纲</button>
+      </div>
+      <div class="field" style="margin-bottom:0"><label>我的面试提纲</label>
+        <ul id="outline">
+          <li>请介绍一次你独立推动、最终上线的视觉项目，说明你的角色与产出。</li>
+        </ul>
+      </div>
+      <div style="font-size:13px;color:var(--gray-l);margin-top:8px">追问建议围绕证据缺口生成，不针对 AI 摘要本身提问；AI 仅提供线索，评审结论由评审人确认。</div>
+    </div>
+
+    <!-- 阶段 4 · 面试反馈 -->
+    <div id="mStage4" style="display:none;text-align:center;padding:28px 12px">
+      <div style="font-size:34px;line-height:1;margin-bottom:10px">🗓</div>
+      <div style="font-size:15px;font-weight:700;color:var(--deep)">面试尚未开始</div>
+      <div style="font-size:13.5px;color:var(--gray-l);margin:6px 0 16px;line-height:1.7">专业评审意见提交并进入决策汇总后，系统将安排面试；面试完成后请在此填写反馈与结论。</div>
+      <button class="btn btn-pri btn-sm" onclick="CX.toast('面试安排请求已发送 · HR 韩女士将协调面试官 陈建宏')">安排面试</button>
+    </div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-danger" style="margin-right:auto" onclick="openStopCand()">终止该候选人流程</button>
+    <button class="btn btn-ghost" onclick="CX.closeModal('revModal')">关闭</button>
+    <button class="btn btn-pri" onclick="submitReview()">提交评审</button>
+  </div>
+</div>
+
+<!-- ===== 终止岗位流程弹窗（页头入口 · 岗位级终止） ===== -->
+<div class="modal" id="stopJobModal">
+  <div class="hd"><h3>终止招聘流程 · 按岗位</h3><span class="x" onclick="CX.closeModal('stopJobModal')">✕</span></div>
+  <div class="bd">
+    <div style="font-size:14px;color:var(--red);background:var(--red-bg);border:1px solid #E5C4BA;border-radius:8px;padding:12px 14px;margin-bottom:16px;line-height:1.7">终止<b>岗位</b>的招聘流程：该岗位评审管线整组移除并写回本机存储（刷新后不再出现），已进场候选人全部退回人才库，各角色评审意见与材料只读归档。若只需终止某一位候选人，请在评审弹窗内操作。</div>
+    <div class="field"><label>选择岗位 <b>*</b></label>
+      <select class="in" id="sjJob" onchange="sjSync()"></select>
+    </div>
+    <div class="field"><label>终止原因<span class="opt-note">可选 · 不选默认记「未填写」；选「其他原因」需补充说明</span></label>
+      <div class="reason-chips" id="sjChips">
+        <span class="rchip" data-r="正常完成" onclick="sjPickReason(this)">正常完成</span>
+        <span class="rchip" data-r="岗位取消" onclick="sjPickReason(this)">岗位取消</span>
+        <span class="rchip" data-r="预算冻结" onclick="sjPickReason(this)">预算冻结</span>
+        <span class="rchip" data-r="超时未推进" onclick="sjPickReason(this)">超时未推进</span>
+        <span class="rchip" data-r="其他原因" onclick="sjPickReason(this)">其他原因</span>
+      </div>
+      <div id="sjOtherWrap" style="display:none;margin-top:10px">
+        <textarea id="sjReason" placeholder="请说明终止背景（需求变更 / 组织调整…），将写入流程留痕记录…"></textarea>
+      </div>
+    </div>
+    <label class="check" style="margin-bottom:2px"><input type="checkbox" id="sjChk" onclick="sjChkChange()">我确认终止该岗位招聘流程，已进场的候选人将全部退回人才库</label>
+    <div class="undo-tip"><span class="ui">↩</span><span>操作可在右上角「<b>操作历史</b>」中撤销 · 撤销后该岗位管线行、岗位筛选 chips、候选人退回与计数均恢复至操作前状态</span></div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-ghost" onclick="CX.closeModal('stopJobModal')">取消</button>
+    <button class="btn btn-danger off" id="sjOk" onclick="stopJobConfirm()">确认终止岗位流程</button>
+  </div>
+</div>
+
+<!-- ===== 终止候选人流程弹窗（评审弹窗内入口 · 单人级终止） ===== -->
+<div class="modal" id="stopModal">
+  <div class="hd"><h3>终止该候选人流程</h3><span class="x" onclick="CX.closeModal('stopModal')">✕</span></div>
+  <div class="bd">
+    <div style="font-size:14px;color:var(--red);background:var(--red-bg);border:1px solid #E5C4BA;border-radius:8px;padding:12px 14px;margin-bottom:16px;line-height:1.7">终止后 <b id="scName">张一可</b> 在「<span class="tag tag-amber" id="scJob">高级视觉设计师</span>」的评审流程立即停止，该管线行移除并写回本机存储（刷新后不再出现），候选人退回人才库，已提交的评审意见与材料只读归档；同岗位其他候选人不受影响。</div>
+    <div class="field"><label>终止原因 <b>*</b></label>
+      <select id="stopReason">
+        <option>候选人主动放弃 / 已接受其他 offer</option>
+        <option>评估未通过 · 终止流程</option>
+        <option>材料不实 · 终止评估</option>
+        <option>其他原因</option>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0"><label>补充说明</label><textarea placeholder="请说明终止背景，将写入该候选人的流程留痕记录…"></textarea></div>
+    <div class="undo-tip"><span class="ui">↩</span><span>操作可在右上角「<b>操作历史</b>」中撤销 · 撤销后该候选人管线行重新写回评审队列，与计数一并恢复至操作前状态</span></div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-ghost" onclick="CX.closeModal('stopModal')">取消</button>
+    <button class="btn btn-danger" onclick="stopCandFlow()">确认终止该候选人</button>
+  </div>
+</div>
+
+<!-- ===== 轮次配置抽屉（按岗位独立配置 → 驱动管线与评审弹窗） ===== -->
+<div class="drawer" id="roundDrawer">
+  <div class="hd"><h3>轮次配置</h3><span class="tag tag-amber" id="rdJobTag">高级视觉设计师</span><span class="x" onclick="CX.closeDrawer('roundDrawer')">✕</span></div>
+  <div class="bd">
+    <div class="field" style="margin-bottom:14px"><label>配置岗位（与「岗位需求」同步 · 不同岗位轮次不同）</label>
+      <select class="in" id="rdJob" onchange="rdSwitch()"></select>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span style="font-size:14px;font-weight:700;color:var(--deep)">面试轮次</span>
+      <span class="tag" id="rdCnt">4 轮</span>
+      <span class="rd-note" style="margin-left:auto" id="rdDirty">与当前生效配置一致</span>
+    </div>
+    <div id="rdList"></div>
+    <div class="field" style="margin:16px 0 0"><label>添加轮次（如：四面 / HR面 / 终面）</label>
+      <div style="display:flex;gap:8px">
+        <input class="in" id="rdNew" style="flex:1;min-width:0" placeholder="输入轮次名称后回车或点右侧按钮" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();rdAdd();}">
+        <button class="btn btn-pri btn-sm" onclick="rdAdd()">＋ 添加轮次</button>
+      </div>
+    </div>
+    <div class="rd-note" style="margin-top:16px;line-height:1.7;border-top:1px dashed var(--line);padding-top:12px">
+      轮次按岗位独立生效：保存后该岗位管线表的阶段下拉、评审弹窗的轮次选项、轮次色阶图例同步更新；被删除轮次上的候选人自动顺延至上一轮次，不丢记录。
+    </div>
+  </div>
+  <div class="ft">
+    <button class="btn btn-ghost" onclick="closeRoundDrawer()">取消</button>
+    <button class="btn btn-pri" style="flex:1;justify-content:center" onclick="rdSave()">保存轮次</button>
+  </div>
+</div>
+
+<!-- ===== 操作历史抽屉（敏感操作留痕 · 终止类可撤销） ===== -->
+<div class="drawer" id="histDrawer">
+  <div class="hd"><h3>操作历史</h3><span class="tag tag-amber" id="histCnt">共 4 条</span><span class="x" onclick="CX.closeDrawer('histDrawer')">✕</span></div>
+  <div class="bd">
+    <div style="font-size:13px;color:var(--gray-l);line-height:1.7;background:var(--line-2);border-radius:8px;padding:10px 12px;margin-bottom:16px">本页记录 <b style="color:var(--deep)">终止岗位 / 终止候选人 / 轮次变更 / 提交评审</b> 四类操作，按时间倒序排列；留痕写入本机存储，刷新与再次进入仍在，新操作实时追加。</div>
+    <div class="hist-tl" id="histList"></div>
+  </div>
+  <div class="ft" style="display:block">
+    <div class="hist-note">影响流程状态的敏感操作均可回溯：终止类操作可撤销并恢复管线行、岗位 chips 与计数；轮次变更与提交评审已同步通知相关角色，不可撤销。</div>
+  </div>
+</div>
+
+</div></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/flow.js"></script>
+<script src="assets/canddata.js"></script>
+<script>
+/* ===== 岗位轮次配置（页内 ROUNDS 对象驱动渲染：不同岗位轮次不同） ===== */
+var ROUNDS = {
+  '高级视觉设计师': ['初筛', '一面', '二面', '三面'],
+  '产品经理': ['初筛', '一面', '二面', 'HR面'],
+  '内容运营': ['初筛', '一面', '二面', '三面', 'HR面'],
+  '前端工程师': ['初筛', '一面'],
+  '新媒体运营': ['初筛', '一面', '二面'],
+  '后端工程师': ['初筛', '一面', '二面', '三面'],
+  '视频编导': ['初筛', '一面', 'HR面'],
+  'HRBP': ['初筛', '一面', '二面']
+};
+var DEFAULT_ROUNDS = ['初筛', '一面', '二面'];
+function roundsFor(job) { return ROUNDS[job] || DEFAULT_ROUNDS.slice(); }
+var RTAG = { '初筛':'rt-1', '一面':'rt-2', '二面':'rt-3', '三面':'rt-4', '四面':'rt-4', 'HR面':'rt-4', '待offer':'rt-y', '待入职':'rt-y' };
+/* 未预置的自定义轮次按位置取灰阶递进，保证新增轮次也有视觉层级（最后两档语义轮次走品牌黄） */
+function rtag(job, round) {
+  if (RTAG[round]) return RTAG[round];
+  var i = roundsFor(job).indexOf(round);
+  if (i < 0) return 'rt-1';
+  return i >= 3 ? 'rt-4' : i === 2 ? 'rt-3' : i === 1 ? 'rt-2' : 'rt-1';
+}
+/* ===== 岗位需求同步列表（9 条需求 · 新媒体运营双部门；「更多 ⋮」下拉数据源） ===== */
+var DEMAND = [
+  { job:'高级视觉设计师', dept:'设计部', center:'品牌设计中心' },
+  { job:'产品经理', dept:'产品部', center:'产品与技术中心' },
+  { job:'内容运营', dept:'市场部', center:'市场与品牌中心' },
+  { job:'前端工程师', dept:'技术部', center:'产品与技术中心' },
+  { job:'新媒体运营', dept:'品牌部', center:'品牌设计中心' },
+  { job:'新媒体运营', dept:'市场部', center:'市场与品牌中心' },
+  { job:'后端工程师', dept:'技术部', center:'产品与技术中心' },
+  { job:'视频编导', dept:'内容中心', center:'品牌设计中心' },
+  { job:'HRBP', dept:'人力资源部', center:'职能中心' }
+];
+/* ===== 管线数据源：由「发起评审」操作生成（第二十五轮 · 不再预置静态管线） =====
+   权威 = FLOW.store('reviewQueue')，与 outcomes.html「发起评审」同一个 key、同一份数据：
+   · 只有发起过评审的候选人才会出现在管线里，没发起过的人不出现（用户第①条）；
+   · 首次访问（store 无 reviewQueue）写入一份「历史已发起」种子（seeded:true），之后完全以 store 为准；
+   · ?fresh=1 清空回到空态；终止 = 真实从 store 移除（刷新后不再出现），撤回 = 重新写回 store（第②③条）；
+   · 行的岗位/轮次/阶段/状态/终止标记按姓名持久在 FLOW.store('pipeState')，加载回填（第③条）。 */
+var K_QUEUE = 'reviewQueue', K_PSTATE = 'pipeState', K_HIST = 'reviewHist', K_ROUNDS = 'reviewRounds', K_STOPJOBS = 'stoppedJobs';
+var FRESH = /[?&]fresh=1\b/.test(location.search);
+var JOBS = {};              /* 运行时由 buildPipe() 从 store 生成 */
+/* outcomes 的具体岗位 → 评审台在招岗位组（映射不到时回落默认岗位，轮次走该岗位配置） */
+var POST2JOB = {
+  '高级视觉设计师': '高级视觉设计师', '视觉设计师': '高级视觉设计师', '品牌设计师': '高级视觉设计师', '资深插画师': '高级视觉设计师',
+  '产品设计师': '产品经理', 'B端产品经理': '产品经理', '校招产品培训生': '产品经理',
+  '内容运营': '内容运营', '内容策划': '新媒体运营', '直播运营': '新媒体运营', '短视频编导': '新媒体运营',
+  '前端工程师': '前端工程师', '可视化工程师': '前端工程师',
+  '后端工程师': '后端工程师', '架构实习生': '后端工程师',
+  '视频编导': '视频编导', '动效设计师': '视频编导', 'HRBP': 'HRBP'
+};
+/* CANDDATA 姓名 → 详情页 id：在册 24 人一律带 ?id=，本轮新增姓名回落 canddetail.html 默认页（不报错、不 404） */
+var NAME2ID = {};
+(function () {
+  if (window.CANDDATA && CANDDATA.all && CANDDATA.order) {
+    CANDDATA.order.forEach(function (k) { var r = CANDDATA.all[k]; if (r && r.name) NAME2ID[r.name] = k; });
+  }
+})();
+function candHref(name) { var id = NAME2ID[name]; return id ? 'canddetail.html?id=' + id : 'canddetail.html'; }
+function candPost(name) { var id = NAME2ID[name]; return (id && window.CANDDATA && CANDDATA.all[id] && CANDDATA.all[id].pos) || ''; }
+/* 初始「已发起」种子：26 行 / 26 位唯一姓名（无重复）/ 8 个岗位各 3–4 人
+   n 姓名 · j 岗位 · r 当前轮次 · s 阶段状态 · sc 状态 tag · rc 社招/校招 · w 作品摘要 · rv 评审人 · t 发起时间 */
+var SEED_ROWS = [
+  { n:'张一可', j:'高级视觉设计师', r:'二面', s:'评审中', sc:'tag-amber', rc:'social', rv:'李一明、陈建宏', t:'11-20 10:12', w:'50 页作品集 · 品牌主视觉 / 规范手册证据可定位' },
+  { n:'刘可欣', j:'高级视觉设计师', r:'三面', s:'待 offer 评估', sc:'tag-amber', rc:'social', rv:'李一明、陈建宏', t:'11-18 09:30', w:'电商视觉体系 · 已落地有成效' },
+  { n:'王雨桐', j:'高级视觉设计师', r:'初筛', s:'待初筛', sc:'tag-amber', rc:'social', rv:'韩女士', t:'11-24 15:02', w:'品牌延展 3 项目 · 落地证明待补充' },
+  { n:'顾清和', j:'高级视觉设计师', r:'一面', s:'面试安排中', sc:'tag-amber', rc:'social', rv:'刘总', t:'11-22 11:26', w:'品牌 VI 全案 2 套 · 提案到落地链路完整' },
+  { n:'苏黎', j:'产品经理', r:'二面', s:'评审中', sc:'tag-amber', rc:'social', rv:'张一鸣', t:'11-19 14:05', w:'工单模块重构 · 人工处理时长下降 31%' },
+  { n:'唐远', j:'产品经理', r:'初筛', s:'待初筛', sc:'tag-amber', rc:'campus', rv:'沈亦白', t:'11-25 10:40', w:'竞品分析报告 · 3 场用户访谈纪要' },
+  { n:'李承宇', j:'产品经理', r:'一面', s:'面试安排中', sc:'tag-amber', rc:'social', rv:'张一鸣', t:'11-21 16:18', w:'B 端 SaaS 从 0 到 1 · 2 个上线项目' },
+  { n:'周雨眠', j:'内容运营', r:'初筛', s:'材料待补充', sc:'tag-amber', rc:'campus', rv:'沈亦白', t:'11-25 09:12', w:'自媒体爆款单条 128 万播放 · 后台数据待补充' },
+  { n:'沈砚', j:'内容运营', r:'二面', s:'评审中', sc:'tag-amber', rc:'social', rv:'李一明', t:'11-17 13:44', w:'账号矩阵 0→40 万粉 · 选题库与复盘可核验' },
+  { n:'白宇川', j:'内容运营', r:'一面', s:'offer 沟通中', sc:'tag-green', rc:'social', rv:'李一明、韩女士', t:'11-13 10:02', w:'活动专题 6 期 · 转化率提升数据已核验' },
+  { n:'林知远', j:'前端工程师', r:'初筛', s:'待初筛', sc:'tag-amber', rc:'social', rv:'刘女士', t:'11-24 17:50', w:'可视化大屏组件库 · 3 个交付项目' },
+  { n:'高天宇', j:'前端工程师', r:'一面', s:'评审中', sc:'tag-amber', rc:'campus', rv:'张一鸣', t:'11-20 09:26', w:'可视化大屏×3 · 渲染帧率提升 28%' },
+  { n:'韩若彤', j:'前端工程师', r:'一面', s:'面试安排中', sc:'tag-amber', rc:'social', rv:'张一鸣', t:'11-23 14:10', w:'组件库文档站 · 首屏时间下降 46%' },
+  { n:'周涵', j:'新媒体运营', r:'二面', s:'评审中', sc:'tag-amber', rc:'social', rv:'李一明、刘女士', t:'11-16 11:05', w:'账号冷启动方案 · 爆款内容 128w 阅读可核验' },
+  { n:'许佳茵', j:'新媒体运营', r:'初筛', s:'待初筛', sc:'tag-amber', rc:'campus', rv:'沈亦白', t:'11-25 15:30', w:'短视频样片 3 期 · 抖音 0→5w 粉' },
+  { n:'罗晓宇', j:'新媒体运营', r:'一面', s:'面试安排中', sc:'tag-amber', rc:'social', rv:'李一明', t:'11-19 20:12', w:'直播运营复盘 · 私域 SOP 文档' },
+  { n:'苏晚', j:'新媒体运营', r:'二面', s:'待 offer 评估', sc:'tag-amber', rc:'social', rv:'刘女士、韩女士', t:'11-14 10:48', w:'私域活动 12 场 · 复购提升数据已核验' },
+  { n:'林一舟', j:'后端工程师', r:'二面', s:'评审中', sc:'tag-amber', rc:'campus', rv:'张一鸣', t:'11-18 11:20', w:'压测报告 + GitHub 提交档案 · 1.8k star' },
+  { n:'秦岭', j:'后端工程师', r:'初筛', s:'材料待补充', sc:'tag-amber', rc:'campus', rv:'刘女士', t:'11-26 09:10', w:'分布式事务方案 · 技术博客 10w 阅读' },
+  { n:'江予安', j:'后端工程师', r:'三面', s:'待 offer 评估', sc:'tag-amber', rc:'social', rv:'张一鸣、韩女士', t:'11-12 15:36', w:'订单服务重构 · 接口 P99 延迟下降 38%' },
+  { n:'陈默', j:'视频编导', r:'一面', s:'面试安排中', sc:'tag-amber', rc:'campus', rv:'李一明', t:'11-21 18:05', w:'短片样片 · 分镜手稿 · 展映入选×2' },
+  { n:'叶帆', j:'视频编导', r:'HR面', s:'offer 沟通中', sc:'tag-green', rc:'social', rv:'陈建宏、韩女士', t:'11-15 09:55', w:'App 动效体系 3 个 · Lottie 组件库跨端复用' },
+  { n:'程亦舒', j:'视频编导', r:'初筛', s:'待初筛', sc:'tag-amber', rc:'social', rv:'刘女士', t:'11-25 13:22', w:'品牌短片 4 条 · 累计播放 2100 万' },
+  { n:'沈亦白', j:'HRBP', r:'初筛', s:'待初筛', sc:'tag-amber', rc:'social', rv:'刘女士', t:'11-24 10:16', w:'组织发展项目 2 个 · 招聘全流程复盘' },
+  { n:'孟怀瑾', j:'HRBP', r:'二面', s:'评审中', sc:'tag-amber', rc:'social', rv:'李一明', t:'11-16 16:40', w:'人才盘点体系 · 覆盖 5 个部门' },
+  { n:'谢临风', j:'HRBP', r:'一面', s:'面试安排中', sc:'tag-amber', rc:'campus', rv:'韩女士', t:'11-22 09:34', w:'员工关系案例 8 起 · 劳动争议零败诉' }
+];
+/* ---------- store 读写（跨页共享一律走 FLOW.store，不用带页面命名空间的 setState） ---------- */
+function rqGet() { var a = FLOW.store.get(K_QUEUE, null); return Array.isArray(a) ? a : []; }
+function rqSave(q) { FLOW.store.set(K_QUEUE, Array.isArray(q) ? q : []); return q; }
+function psGet() { var o = FLOW.store.get(K_PSTATE, null); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+function psSave(o) { FLOW.store.set(K_PSTATE, o || {}); return o; }
+function saveStopped() { FLOW.store.set(K_STOPJOBS, Object.keys(STOPPED)); }
+/* 首次访问播种种子；?fresh=1 直接清空回到空态（空态下不再播种） */
+function seedPipe() {
+  var q = [], ps = {};
+  SEED_ROWS.forEach(function (r) {
+    q.push({
+      name: r.n, post: candPost(r.n) || r.j, job: r.j, rc: r.rc,
+      round: '业务评审', reviewers: String(r.rv || '李一明').split('、'), note: '',
+      w: r.w, seeded: true, t: r.t
+    });
+    ps[r.n] = { job: r.j, r: r.r, s: r.s, sc: r.sc, stopped: 0 };
+  });
+  rqSave(q); psSave(ps);
+}
+/* 装载：队列 / 岗位终止标记 / 轮次配置覆盖，全部从 store 读回 */
+function loadPipe() {
+  if (FRESH) { rqSave([]); psSave({}); FLOW.store.set(K_STOPJOBS, []); }
+  else if (!Array.isArray(FLOW.store.get(K_QUEUE, null))) seedPipe();
+  STOPPED = {};
+  (FLOW.store.get(K_STOPJOBS, []) || []).forEach(function (j) { if (j) STOPPED[j] = 1; });
+  var ro = FLOW.store.get(K_ROUNDS, null);
+  if (ro && typeof ro === 'object') Object.keys(ro).forEach(function (j) { if (Array.isArray(ro[j]) && ro[j].length) ROUNDS[j] = ro[j].slice(); });
+}
+function pipeJobFor(e) {
+  if (e.job && ROUNDS[e.job]) return e.job;
+  if (e.post && ROUNDS[e.post]) return e.post;
+  var m = e.post && POST2JOB[e.post];
+  if (m && ROUNDS[m]) return m;
+  return '高级视觉设计师';
+}
+/* 作品摘要列：种子行用原始摘要；用户发起的行保留「由谁发起 / 轮次 / 评审人」说明 */
+function rowW(e) {
+  if (e.wText) return e.wText;
+  if (e.seeded) return String(e.w || '').trim() || '成果材料已解析';
+  return rqSum(e);
+}
+/* 管线 = reviewQueue 的投影：不在队列里的人不渲染；已终止（stopped / STOPPED）的人不回填 */
+function buildPipe() {
+  var q = rqGet(), ps = psGet(), built = {};
+  q.forEach(function (e) {
+    if (!e || !e.name) return;
+    var st = ps[e.name] || {};
+    if (st.stopped) return;
+    var job = st.job || e.job || pipeJobFor(e);
+    if (STOPPED[job]) return;
+    var rs = roundsFor(job);
+    var r = (st.r && rs.indexOf(st.r) > -1) ? st.r : (rs.indexOf(e.round) > -1 ? e.round : rs[0]);
+    if (!built[job]) built[job] = { rows: [] };
+    built[job].rows.push({ n: e.name, w: rowW(e), r: r, s: st.s || '评审中', sc: st.sc || 'tag-amber', rc: e.rc || 'social' });
+  });
+  JOBS = built;
+  psSync();
+  return Object.keys(JOBS).length;
+}
+/* 把当前管线行的岗位/轮次/阶段/状态按姓名写回 pipeState（操作结果持久，刷新不丢） */
+function psSync() {
+  var ps = psGet();
+  Object.keys(JOBS).forEach(function (job) {
+    (JOBS[job].rows || []).forEach(function (r) {
+      var o = ps[r.n] || (ps[r.n] = {});
+      o.job = job; o.r = r.r; o.s = r.s; o.sc = r.sc; o.stopped = 0;
+    });
+  });
+  psSave(ps);
+}
+/* 管线行 → 评审队列条目（撤回终止时按快照重新写回 store） */
+function rowToEntry(job, row) {
+  var w = (row && row.w) || '由「操作历史」撤回恢复 · 评审轮次待确认';
+  return {
+    name: row.n, post: candPost(row.n), job: job, rc: (row && row.rc) || 'social',
+    round: (row && row.r) || '业务评审', reviewers: ['李一明'], note: '',
+    w: w, seeded: true, wText: w, t: histTime()
+  };
+}
+/* 空态文案：从未发起过评审 vs 全部终止，两种口径 */
+function pipeEmptyText() {
+  return Object.keys(STOPPED).length
+    ? '当前管线已清空——被终止的候选人可在右上角「操作历史」撤销恢复；在「候选人与作品」勾选后点『发起评审』即可加入新候选人'
+    : '还没有发起过评审的候选人——在「候选人与作品」勾选后点『发起评审』即可加入管线';
+}
+var cur = '高级视觉设计师'; /* 当前聚焦岗位（弹窗默认用） */
+var curJob = 'all';         /* 当前 chips 选中岗位 */
+var curRound = '';          /* 当前图例选中的轮次（'' = 不按轮次筛选） */
+var curQ = '';              /* 当前管线搜索词 */
+var STOPPED = {};           /* 已终止岗位：job = 1，管线/下拉/轮次配置同步移除 */
+var PIPE_LIMIT = 5;         /* 管线默认显示行数（默认 5 行，其余「展开其余 N 行」） */
+var pipeOpen = false;       /* 展开态：筛选后仍保持展开 */
+/* ===== 截止提醒数据（岗位终止后自动收敛） ===== */
+var DUE = [
+  { n:'张一可', job:'高级视觉设计师', t:'二面反馈' },
+  { n:'刘可欣', job:'高级视觉设计师', t:'三面评价' }
+];
+
+/* ===== 操作历史（页内 HIST 数组 · 时间倒序 · 终止类可撤销，轮次/评审已通知不可撤销） ===== */
+var _hid = 0;
+function histTime(){
+  var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+/* ===== 操作历史（HIST 数组 · 时间倒序 · 终止类可撤销，轮次/评审已通知不可撤销） =====
+   第二十五轮：留痕持久化到 FLOW.store('reviewHist')，刷新后仍在；
+   预置 4 条只引用管线里真实存在（或已被终止、可撤回恢复）的姓名，不出现管线里没有的人。 */
+var HIST_PRESET = [
+  { id:1, time:'11-26 09:40', job:'内容运营', act:'终止候选人', obj:'范舟', kind:'stop', type:'stopCand', undone:false,
+    detail:'终止原因：候选人主动放弃 · 已退回人才库 · 材料只读归档（该候选人已不在管线，点「撤销」可重新写回）',
+    snap:{ job:'内容运营', name:'范舟', idx:3, due:null,
+      row:{ n:'范舟', w:'公众号矩阵 0→8w 粉 · 选题库与阅读量可核验', r:'一面', s:'评审中', sc:'tag-amber', rc:'social' } } },
+  { id:2, time:'11-25 16:20', job:'高级视觉设计师', act:'轮次变更', obj:'刘可欣', kind:'notify', type:'round', undone:false,
+    detail:'二面 → 三面 · 已通知 HR 韩女士与面试官 陈建宏' },
+  { id:3, time:'11-23 14:38', job:'新媒体运营', act:'提交评审', obj:'周涵', kind:'notify', type:'review', undone:false,
+    detail:'二面专业评审意见已提交 · 进入决策汇总 · 已通知岗位负责人' },
+  { id:4, time:'11-22 09:12', job:'前端工程师', act:'终止岗位申请', obj:'前端工程师', kind:'stop', type:'stopJob', undone:true,
+    detail:'原因：预算冻结 · 3 位候选人退回人才库（后经撤回恢复至操作前状态）' }
+];
+var HIST = [];
+function histSave(){ FLOW.store.set(K_HIST, HIST.slice(0, 60)); }
+/* 首次访问播种预置留痕；此后完全以 store 为准（跨会话保留操作结果） */
+function histLoad(){
+  var a = FLOW.store.get(K_HIST, null);
+  if (!Array.isArray(a)) { HIST = JSON.parse(JSON.stringify(HIST_PRESET)); histSave(); }
+  else HIST = a;
+  var mx = 0;
+  HIST.forEach(function (e) { e.live = false; e.id = e.id || 0; if (e.id > mx) mx = e.id; });
+  _hid = Math.max(_hid, mx);   /* 留痕 id 必须续号：否则新操作的 id 与预置条目撞号，撤销会找错记录 */
+}
+/* ===== 板块「操作历史」镜像：页内 HIST 同步进 hist:评审台，供 FLOW.histDrawer 统一展示与撤销 =====
+   只镜像「没有走 FLOW.logAdd 双写」的留痕——预置记录（live=false）与标了 onlyHist 的提交评审；
+   轮次变更 / 终止岗位 / 终止候选人在页内 histPush 之外另有同事件的 logAdd 双写，已自动进入板块历史，不再重复镜像。
+   按 mk 去重、只追加到数组尾部（不打乱 histDrawer 的撤销索引）；HIST 本身不动——撤销仍走 histUndo(id)。 */
+function histMirror(){
+  if (!FLOW.histList) return;
+  var arr = FLOW.histList('评审台') || [], idx = {}, changed = false;
+  arr.forEach(function (x, i) { if (x && x.mk) idx[x.mk] = i; });
+  HIST.forEach(function (e) {                 /* HIST 新→旧，逐条 push 到尾部即整体仍保持新→旧 */
+    if (e.live && !e.onlyHist) return;
+    var mk = 'rv:' + e.id;
+    if (mk in idx) {
+      var x = arr[idx[mk]];
+      if (!!x.undone !== !!e.undone) { x.undone = !!e.undone; changed = true; }
+      return;
+    }
+    arr.push({ t: e.time, mod: '评审台', action: e.act, target: e.obj, detail: e.detail,
+      undoable: (e.kind === 'stop' && !!e.snap && !e.undone), undone: !!e.undone,
+      kind: e.kind === 'stop' ? 'danger' : 'notify', hid: e.id, mk: mk });
+    changed = true;
+  });
+  if (changed) FLOW.store.set('hist:评审台', arr.slice(0, 200));
+}
+function renderHist(){
+  histMirror();
+  var box = document.getElementById('histList'); if (!box) return;
+  var h = '';
+  HIST.forEach(function (e) {
+    var cls = 'hitem' + (e.kind === 'stop' ? ' stop' : '') + (e.undone ? ' done' : '');
+    var jt = e.kind === 'stop' ? 'tag-red' : (e.type === 'review' ? 'tag-amber' : 'tag-info');
+    h += '<div class="' + cls + '">'
+      + '<div class="h-top"><span class="h-act">' + e.act + '</span>'
+      + '<span class="tag ' + jt + '">' + e.job + '</span>'
+      + (e.live ? '<span class="tag tag-amber">本次会话</span>' : '')
+      + '<span class="h-time">' + e.time + '</span></div>'
+      + '<div class="h-obj">' + (e.type === 'stopJob' ? '岗位' : '候选人') + ' <b>' + e.obj + '</b></div>'
+      + '<div class="h-detail">' + e.detail + '</div>'
+      + '<div class="h-ops">'
+      + (e.kind !== 'stop' ? '<span class="h-lock">不可撤销（已通知）</span>'
+        : e.undone ? '<span class="h-undone">已撤销 · 已恢复至操作前状态</span>'
+        : e.snap ? '<button class="btn btn-ghost btn-sm" onclick="histUndo(' + e.id + ')">↩ 撤销</button>'
+        : '<span class="h-lock">不可撤销（已通知）</span>')
+      + '</div></div>';
+  });
+  box.innerHTML = h;
+  var can = HIST.filter(function (e) { return e.kind === 'stop' && !e.undone && e.snap; }).length;
+  document.getElementById('histCnt').textContent = '共 ' + HIST.length + ' 条 · 可撤销 ' + can;
+}
+function openHist(){ renderHist(); CX.openDrawer('histDrawer'); CX.toast('已打开操作历史 · 共 ' + HIST.length + ' 条留痕记录'); }
+function histPush(e){ e.id = ++_hid; e.time = histTime(); e.undone = false; e.live = true; HIST.unshift(e); HIST = HIST.slice(0, 60); histSave(); renderHist(); }
+/* ===== 撤销快照：终止岗位（管线整组 + 岗位 chip + 计数 + 决策汇总 + 截止提醒 + 页头状态） ===== */
+function snapStopJob(job){
+  var keys = Object.keys(JOBS);
+  var chip = document.querySelector('.filters[data-chipgroup] .chip[data-job="' + job + '"]');
+  var dd = DEC.filter(function (x) { return x.job === job; })[0];
+  var t = document.getElementById('flowTag');
+  return { job:job, keyIdx:keys.indexOf(job), rows:JOBS[job] ? JSON.parse(JSON.stringify(JOBS[job].rows)) : [],
+    chipExisted:!!chip, chipOn:chip ? chip.classList.contains('on') : false,
+    dec:dd ? { pushed:false, res:dd.res, cls:dd.cls } : { pushed:true },
+    due:DUE.slice(), flowCls:t.className, flowHtml:t.innerHTML };
+}
+/* 撤回「终止岗位」= 解除岗位终止标记 + 把该岗位下被移除的候选人整组重新写回 reviewQueue */
+function restoreStopJob(s){
+  if (!STOPPED[s.job]) { CX.toast('「' + s.job + '」当前未处于终止状态 · 无需恢复'); return false; }
+  delete STOPPED[s.job];            /* 解除终止标记：岗位下拉 / 轮次配置 / 需求计数同步恢复 */
+  saveStopped();
+  var q = rqGet(), ps = psGet();
+  (s.rows || []).forEach(function (row) {
+    if (!row || !row.n) return;
+    if (q.some(function (x) { return x && x.name === row.n; })) return;
+    var st = ps[row.n] || {}, e = st.entry || rowToEntry(s.job, row);
+    q.unshift(e);
+    st.job = s.job; st.stopped = 0; st.r = row.r; st.s = row.s; st.sc = row.sc;
+    ps[row.n] = st;
+  });
+  rqSave(q); psSave(ps);
+  DUE = s.due.slice();
+  var dd = DEC.filter(function (x) { return x.job === s.job; })[0];
+  if (s.dec.pushed) DEC = DEC.filter(function (x) { return x.job !== s.job; });
+  else if (dd) { dd.res = s.dec.res; dd.cls = s.dec.cls; }
+  var group = document.querySelector('.filters[data-chipgroup]');
+  var chip = group.querySelector('.chip[data-job="' + s.job + '"]');
+  if (!chip) {
+    chip = document.createElement('span');
+    chip.className = 'chip' + (s.chipExisted ? '' : ' newjob');
+    chip.dataset.job = s.job; chip.textContent = s.job;
+    chip.onclick = function () { filterJob(chip); };
+    group.insertBefore(chip, document.getElementById('jobMoreChip'));
+  }
+  chip.classList.toggle('on', curJob === s.job);
+  var t = document.getElementById('flowTag');
+  t.className = s.flowCls; t.innerHTML = s.flowHtml;
+  buildPipe();
+  return true;
+}
+/* ===== 撤销快照：终止候选人（单行 + 截止提醒） ===== */
+function snapStopCand(job, name){
+  var rows = (JOBS[job] && JOBS[job].rows) || [], idx = -1;
+  rows.forEach(function (r, i) { if (idx === -1 && r.n === name) idx = i; });
+  return { job:job, name:name, idx:idx, due:DUE.slice(),
+    row: idx > -1 ? JSON.parse(JSON.stringify(rows[idx])) : null };
+}
+/* 撤回「终止候选人」= 把该候选人条目按快照重新写回 reviewQueue 并解除终止标记 */
+function restoreStopCand(s){
+  if (STOPPED[s.job]) { CX.toast('「' + s.job + '」招聘流程已终止 · 请先撤销该岗位的终止操作'); return false; }
+  var q = rqGet(), ps = psGet(), st = ps[s.name] || {};
+  if (q.some(function (x) { return x && x.name === s.name; })) { CX.toast(s.name + ' 已在「' + s.job + '」管线中 · 无需重复恢复'); return false; }
+  var e = st.entry || (s.row ? rowToEntry(s.job, s.row) : null);
+  if (!e) { CX.toast(s.name + ' 无可恢复的管线快照 · 请到「候选人与作品」重新发起评审'); return false; }
+  q.unshift(e); rqSave(q);
+  st.job = s.job; st.stopped = 0; st.at = histTime();
+  if (s.row) { st.r = s.row.r; st.s = s.row.s; st.sc = s.row.sc; }
+  ps[s.name] = st; psSave(ps);
+  if (s.due) DUE = s.due.slice();
+  buildPipe();
+  return true;
+}
+function histUndo(id){
+  var e = null;
+  HIST.forEach(function (x) { if (!e && x.id === id) e = x; });   /* 取首条命中，避免同号歧义 */
+  if (!e || e.kind !== 'stop' || e.undone || !e.snap) return;
+  if (!(e.type === 'stopJob' ? restoreStopJob(e.snap) : restoreStopCand(e.snap))) return;
+  e.undone = true;
+  histSave();
+  renderPipe(); renderDec(); applyPipeFilter(curQ); renderDue(); updateDemandCnt(); renderHist();
+  CX.toast('已撤销：' + (e.type === 'stopJob' ? '「' + e.obj + '」招聘流程' : e.obj) + ' 已重新写回评审管线（store 已恢复）');
+}
+
+/* ===== 全局视角（全部/社招/校招）：shell.js 点击时过滤，本页负责首屏与筛选叠加 ===== */
+function curView() { var v = localStorage.getItem('cx-view') || 'all'; return (v === 'social' || v === 'campus') ? v : 'all'; }
+function viewOK(r) { var v = curView(); return v === 'all' || !r.dataset.recruit || r.dataset.recruit === v; }
+function viewTag() { var v = curView(); return v === 'all' ? '' : (v === 'social' ? ' · 社招视角' : ' · 校招视角'); }
+
+/* ===== 管线表渲染：行 = 已发起评审的候选人（数据源 buildPipe），阶段下拉由该岗位 ROUNDS 驱动 ===== */
+function renderPipe() {
+  var h = '', n = 0;
+  Object.keys(JOBS).forEach(function (job) {
+    var rs = roundsFor(job);
+    JOBS[job].rows.forEach(function (r) {
+      n++;
+      if (rs.indexOf(r.r) === -1) r.r = rs[rs.length - 1]; /* 轮次被删除后回落，不出现空选项 */
+      var opts = rs.map(function (o) { return '<option' + (o === r.r ? ' selected' : '') + '>' + o + '</option>'; }).join('');
+      h += '<tr data-job="' + job + '" data-cand="' + r.n + '" data-round="' + r.r + '" data-recruit="' + (r.rc || 'social') + '">'
+        + '<td><b><a href="' + candHref(r.n) + '" title="查看 ' + r.n + ' 的候选人档案">' + r.n + '</a></b></td>'
+        + '<td class="sum"><div class="wsum">' + r.w + ' · ' + job + '</div></td>'
+        + '<td><select class="pipe-sel" onchange="setRound(this)">' + opts + '</select></td>'
+        + '<td><span class="tag ' + rtag(job, r.r) + ' rtag">' + r.r + '</span></td>'
+        + '<td><span class="tag ' + r.sc + ' sstat"><span class="dot" style="background:' + (r.sc === 'tag-green' ? 'var(--green)' : 'var(--amber)') + '"></span>' + r.s + '</span></td>'
+        + '<td class="ops"><a onclick="openReview(\'' + r.n + '\',\'' + job + '\')">进入评审</a></td>'
+        + '</tr>';
+    });
+  });
+  if (!n) h = '<tr class="pipe-empty"><td colspan="6" style="text-align:center;height:96px;color:var(--gray-l);font-size:14px">' + pipeEmptyText() + '</td></tr>';
+  document.getElementById('pipeRows').innerHTML = h;
+  renderLegend(curJob);
+}
+/* ===== 轮次色阶图例（= 可点击筛选 chips）：选中岗位 → 该岗位轮次；全部 → 并集 ===== */
+function unionRounds() {
+  var seen = [];
+  Object.keys(JOBS).forEach(function (j) { roundsFor(j).forEach(function (o) { if (seen.indexOf(o) === -1) seen.push(o); }); });
+  return ['初筛', '一面', '二面', '三面', '四面', 'HR面', '待offer', '待入职'].filter(function (o) { return seen.indexOf(o) > -1; });
+}
+function legendList(job) { return (job && job !== 'all') ? roundsFor(job) : unionRounds(); }
+/* 行首「全部 N」chip：N = 岗位/搜索/视角命中（不含轮次条件）的全量行数，点击清除轮次筛选 */
+function countAll() {
+  var n = 0;
+  document.querySelectorAll('#pipeRows tr[data-job]').forEach(function (r) { if (rowMatch(r, true)) n++; });
+  return n;
+}
+function renderLegend(job) {
+  var list = legendList(job);
+  if (curRound && list.indexOf(curRound) === -1) curRound = ''; /* 岗位切换后该轮次不存在 → 自动取消轮次筛选 */
+  var all = '<span class="tag lg lg-all' + (curRound ? '' : ' on') + '" title="点击清除轮次筛选 · 回到全量管线" onclick="clearRound()">全部<span class="n">' + countAll() + '</span></span>';
+  document.getElementById('legendBox').innerHTML = all + list.map(function (o) {
+    return '<span class="tag ' + rtag(job, o) + ' lg' + (curRound === o ? ' on' : '') + '" data-round="' + o + '" title="点击只看「' + o + '」轮次的候选人，再点取消" onclick="filterRound(this)">'
+      + o + '<span class="n">' + countByRound(o) + '</span></span>';
+  }).join(' ');
+  document.getElementById('legendNote').textContent = (job && job !== 'all')
+    ? '· 「' + job + '」共 ' + list.length + ' 轮（轮次按岗位独立配置）· 点轮次即筛选，再点取消，点「全部」回到全量'
+    : '· 各岗位轮次并集：' + Object.keys(JOBS).map(function (j) { return j + ' ' + roundsFor(j).length + ' 轮'; }).join(' / ') + ' · 点轮次即筛选，再点取消，点「全部」回到全量';
+}
+/* 每个轮次 chip 上的命中数：按岗位/搜索/视角（不含轮次自身）实时统计 */
+function countByRound(o) {
+  var n = 0;
+  document.querySelectorAll('#pipeRows tr[data-job]').forEach(function (r) { if (r.dataset.round === o && rowMatch(r, true)) n++; });
+  return n;
+}
+
+/* ===== 行匹配：岗位 chips / 搜索（搜索优先）AND 轮次 chips AND 全局视角（+ 直达定位候选人） ===== */
+function rowMatch(r, ignoreRound) {
+  if (curCand && r.dataset.cand !== curCand) return false;
+  if (curQ) { if (r.dataset.job.indexOf(curQ) === -1) return false; }
+  else if (curJob !== 'all' && r.dataset.job !== curJob) return false;
+  if (!ignoreRound && curRound && r.dataset.round !== curRound) return false;
+  return viewOK(r);
+}
+/* ===== 管线过滤 + 折叠：命中数实时同步，默认只显示前 5 行 ===== */
+function applyPipeFilter(q) {
+  curQ = (q || '').trim();
+  var matched = [];
+  document.querySelectorAll('#pipeRows tr[data-job]').forEach(function (r) {
+    if (rowMatch(r, false)) matched.push(r); else r.style.display = 'none';
+  });
+  matched.forEach(function (r, i) { r.style.display = (pipeOpen || i < PIPE_LIMIT) ? '' : 'none'; });
+  var jobs = {}, cands = {};
+  matched.forEach(function (r) { jobs[r.dataset.job] = 1; cands[r.dataset.cand] = 1; });
+  var n = matched.length, rest = n - PIPE_LIMIT;
+  var label = curQ ? '搜索「' + curQ + '」' : (curJob === 'all' ? '全部岗位' : curJob + ' 岗位');
+  if (curRound) label += ' · 轮次「' + curRound + '」';
+  document.getElementById('pipeMore').textContent = label + ' · 命中 ' + Object.keys(jobs).length + ' 个岗位 · '
+    + n + ' 条管线 / ' + Object.keys(cands).length + ' 位候选人' + viewTag()
+    + (rest > 0 && !pipeOpen ? ' · 折叠 ' + rest + ' 行' : '');
+  var wrap = document.getElementById('pipeToggleWrap'), btn = document.getElementById('pipeToggle');
+  if (rest <= 0) { wrap.style.display = 'none'; }        /* 命中 ≤ 5 行：无需折叠 */
+  else { wrap.style.display = ''; btn.textContent = pipeOpen ? '收起 ▴' : '展开其余 ' + rest + ' 行 ▾'; }
+  return { n: n, k: Object.keys(jobs).length };
+}
+function togglePipe() {
+  pipeOpen = !pipeOpen;
+  applyPipeFilter(curQ);
+  CX.toast(pipeOpen ? '已展开全部管线行' : '已折叠至前 ' + PIPE_LIMIT + ' 行');
+}
+var _pst = null;
+function onPipeSearch(){
+  clearTimeout(_pst);
+  _pst = setTimeout(function () {
+    var q = document.getElementById('pipeSearch').value.trim();
+    var r = applyPipeFilter(q);
+    if (q) CX.toast('搜索「' + q + '」· 命中 ' + r.k + ' 个岗位 · ' + r.n + ' 条管线');
+  }, 250);
+}
+
+/* ===== 岗位 chips 过滤（页内 JS，非 CX.chips）· 与轮次 chips AND 叠加 ===== */
+function filterJob(el){
+  var group = el.closest('[data-chipgroup]');
+  group.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('on'); });
+  el.classList.add('on');
+  curJob = el.dataset.job;
+  if (curJob !== 'all') cur = curJob;
+  document.getElementById('pipeSearch').value = '';
+  renderLegend(curJob);            /* 先重绘轮次 chips（岗位不含该轮次时自动取消轮次筛选） */
+  var r = applyPipeFilter('');
+  var label = (curJob === 'all') ? '全部岗位' : curJob + ' 岗位';
+  CX.toast(label + (curRound ? ' · 轮次「' + curRound + '」' : '') + ' · ' + r.n + ' 条管线'
+    + (r.n ? '' : '（当前视角下无进入管线的候选人）'));
+}
+/* ===== 轮次 chips 过滤：点选 = 只看该轮次，再点 = 取消 ===== */
+function filterRound(el){
+  var rd = el.dataset.round;
+  curRound = (curRound === rd) ? '' : rd;
+  renderLegend(curJob);
+  var r = applyPipeFilter(curQ);
+  CX.toast((curRound ? '已按轮次「' + curRound + '」筛选' : '已取消轮次筛选')
+    + ' · 命中 ' + r.k + ' 个岗位 · ' + r.n + ' 条管线');
+}
+/* ===== 行首「全部」chip：清除轮次筛选，回到岗位/搜索/视角下的全量管线 ===== */
+function clearRound(){
+  if (!curRound) { CX.toast('当前未按轮次筛选 · 已是全量管线'); return; }
+  var rd = curRound;
+  curRound = '';
+  renderLegend(curJob);
+  var r = applyPipeFilter(curQ);
+  CX.toast('已清除轮次「' + rd + '」筛选 · 回到全量 ' + r.n + ' 条管线');
+}
+
+/* ===== 「更多 ⋮」：在招岗位需求下拉（自制 .menu，非弹窗 · 已终止岗位自动移出） ===== */
+var _jm = null;
+function activeDemand() { return DEMAND.filter(function (d) { return !STOPPED[d.job]; }); }
+function closeJobMenu() { if (_jm) { _jm.remove(); _jm = null; } }
+function openJobMenu(anchor) {
+  closeJobMenu();
+  var m = document.createElement('div'); m.className = 'menu show'; m.id = 'jobMenu';
+  var seen = {};
+  var ad = activeDemand();
+  var h = '<div class="who"><b>全部岗位（' + ad.length + ' 个在招需求）</b><span>与「岗位需求」自动同步 · 新媒体运营双部门在招</span></div><hr>';
+  h += '<a data-job="all"' + (curJob === 'all' ? ' class="cur"' : '') + '>全部岗位<span class="cnt">' + countRows('all') + ' 人</span></a>';
+  ad.forEach(function (d) {
+    var dup = seen[d.job]; seen[d.job] = 1;
+    var cnt = countRows(d.job);
+    h += '<a data-job="' + d.job + '"' + (curJob === d.job ? ' class="cur"' : '') + '>' + d.job
+      + '<span class="cnt">' + d.dept + ' · ' + cnt + ' 人' + (dup ? '（与另一部门合并）' : '') + '</span></a>';
+  });
+  h += '<hr><div class="tip">选择后按 data-job 过滤管线表；未在快捷 chips 中的岗位会自动补一枚筛选 chip</div>';
+  m.innerHTML = h;
+  document.body.appendChild(m);
+  var r = anchor.getBoundingClientRect();
+  var top = r.bottom + 8;
+  if (top + m.offsetHeight > window.innerHeight - 12) top = Math.max(12, r.top - m.offsetHeight - 8);
+  m.style.top = top + 'px';
+  m.style.left = Math.max(12, Math.min(r.left, window.innerWidth - m.offsetWidth - 12)) + 'px';
+  m.querySelectorAll('a[data-job]').forEach(function (a) {
+    a.onclick = function () { pickJob(a.dataset.job); closeJobMenu(); };
+  });
+  _jm = m;
+  setTimeout(function () { document.addEventListener('click', function hh(e) { if (_jm && !_jm.contains(e.target) && e.target !== anchor) { _jm.remove(); _jm = null; document.removeEventListener('click', hh); } }); }, 0);
+}
+function countRows(job) {
+  if (job === 'all') { var t = 0; Object.keys(JOBS).forEach(function (j) { t += JOBS[j].rows.length; }); return t; }
+  return JOBS[job] ? JOBS[job].rows.length : 0;
+}
+function pickJob(job) {
+  var chip = document.querySelector('.filters[data-chipgroup] .chip[data-job="' + job + '"]');
+  if (!chip && job !== 'all') {
+    chip = document.createElement('span');
+    chip.className = 'chip newjob'; chip.dataset.job = job; chip.textContent = job;
+    chip.onclick = function () { filterJob(chip); };
+    document.getElementById('jobMoreChip').parentNode.insertBefore(chip, document.getElementById('jobMoreChip'));
+    CX.toast('已把「' + job + '」加入岗位筛选快捷 chips');
+  }
+  filterJob(chip);
+}
+
+/* ===== 轮次调整：toast + 行内阶段 tag 同步变色 + 写入操作历史 ===== */
+function setRound(sel){
+  var tr = sel.closest('tr');
+  var tag = tr.querySelector('.rtag');
+  var job = tr.dataset.job;
+  var old = tr.dataset.round;
+  tag.className = 'tag rtag ' + rtag(job, sel.value);
+  tag.textContent = sel.value;
+  tr.dataset.round = sel.value;
+  if (JOBS[job]) { JOBS[job].rows.forEach(function (r) { if (r.n === tr.dataset.cand) r.r = sel.value; }); }
+  psSync();                        /* 轮次改动按姓名持久，刷新后回填（第③条） */
+  renderLegend(curJob);            /* 轮次 chips 计数与筛选按 select 实时值同步 */
+  applyPipeFilter(curQ);
+  if (old !== sel.value) { histRound(job, tr.dataset.cand, old, sel.value); metricsRound(job, tr.dataset.cand, old, sel.value); }
+  CX.toast('已将 ' + tr.dataset.cand + ' 的当前轮次更新为「' + sel.value + '」· 评审管线已同步');
+}
+/* 轮次变更留痕（管线表与评审弹窗共用；已通知相关角色 → 不可撤销） */
+function histRound(job, name, from, to){
+  histPush({ job:job, act:'轮次变更', obj:name, kind:'notify', type:'round', prev:from,
+    detail:'岗位「' + job + '」· ' + from + ' → ' + to + ' · 已通知 HR 韩女士与岗位负责人 · 评审管线与轮次 chips 已同步' });
+}
+/* ===== 指标联动（第二十六轮）：轮次推进进入面试阶段 → 已面试 +1、未面试 −1 =====
+   仅当新轮次在 roundsFor(job) 中位置高于旧轮次、且新轮次属于面试阶段（非「初筛」、名称含「面」，
+   待offer/待入职等语义轮次不计）时 bump；增量按既有约定写入本条 oplog 的 m 字段——
+   workbench 回填时按 undone 自动扣回，本页 cx-undo 分支按 prev 恢复轮次，不另造机制。 */
+function isIvRound(r){ return !!r && r !== '初筛' && r.indexOf('面') >= 0; }
+function metricsRound(job, name, from, to){
+  var rs = roundsFor(job), oi = rs.indexOf(from), ni = rs.indexOf(to);
+  if (oi < 0 || ni < 0 || ni <= oi || !isIvRound(to)) return;
+  FLOW.bump({ iv_done: 1, iv_un: -1 });   /* 指标联动：推进至更高面试轮次 → 已面试 +1、未面试 −1 */
+  FLOW.logAdd({ action:'推进轮次', target:name, detail:'「' + job + '」' + from + ' → ' + to + ' · 已面试 +1 · 未面试 −1（撤回可扣回）',
+    undoable:true, undoKey:'round:' + job + '|' + name, prev:from, m:{ iv_done: 1, iv_un: -1 } });
+}
+
+/* ===== 招聘决策汇总（按岗位分组表格 · 数字列居中，表头同列对齐） ===== */
+var DEC = [
+  { job:'高级视觉设计师', cycle:'32 天',  res:'进行中', cls:'tag-info',  pass:3, fail:2 },
+  { job:'产品经理',       cycle:'47 天',  res:'暂停',   cls:'tag-gray',  pass:2, fail:4 },
+  { job:'内容运营',       cycle:'58 天',  res:'已录用', cls:'tag-green', pass:2, fail:6 },
+  { job:'前端工程师',     cycle:'24 天',  res:'已终止', cls:'tag-red',   pass:1, fail:3 },
+  { job:'新媒体运营',     cycle:'36 天',  res:'已录用', cls:'tag-green', pass:2, fail:5 },
+  { job:'视频编导',       cycle:'19 天',  res:'进行中', cls:'tag-info',  pass:1, fail:2 }
+];
+var DEC_DOT = { 'tag-info':'var(--info)', 'tag-green':'var(--green)', 'tag-red':'var(--red)', 'tag-gray':'var(--gray-l)' };
+
+function renderDec(){
+  var h = '';
+  DEC.forEach(function (d) {
+    var pv = (d.pass == null) ? '—' : '<b style="color:var(--green)">' + d.pass + '</b> 通过 · <b style="color:var(--red)">' + d.fail + '</b> 淘汰';
+    h += '<tr data-job="' + d.job + '">'
+      + '<td><b>' + d.job + '</b></td>'
+      + '<td class="c"><span class="tag">' + d.cycle + '</span></td>'
+      + '<td class="c"><span class="tag ' + d.cls + '"><span class="dot" style="background:' + DEC_DOT[d.cls] + '"></span>' + d.res + '</span></td>'
+      + '<td class="c num">' + pv + '</td>'
+      + '<td class="ops"><a href="decision.html">查看结果</a><a class="more-btn" title="更多操作">⋮</a></td>'
+      + '</tr>';
+  });
+  document.getElementById('decBox').innerHTML =
+    '<div class="card-h"><h3>招聘决策汇总</h3><span class="more" id="decMore">共 ' + DEC.length + ' 个岗位 · 保留各角色独立意见 · 不做加权合分</span></div>'
+    + '<div style="margin-bottom:12px"><input class="psearch" id="decSearch" type="text" placeholder="🔍 按岗位名搜索…" oninput="onDecSearch()"></div>'
+    + '<table class="tb"><thead><tr><th style="width:180px">岗位</th><th class="c" style="width:120px">招聘周期</th><th class="c" style="width:120px">决策结果</th><th class="c" style="width:190px">通过 / 淘汰</th><th style="width:150px">操作</th></tr></thead>'
+    + '<tbody id="decRows">' + h + '</tbody></table>';
+  document.querySelectorAll('#decRows .more-btn').forEach(function (b) {
+    b.onclick = function (e) { e.stopPropagation(); decMenu(b, b.closest('tr').dataset.job); };
+  });
+}
+
+/* ===== 决策汇总搜索（按岗位名过滤） ===== */
+function onDecSearch(){
+  var q = document.getElementById('decSearch').value.trim();
+  var n = 0;
+  document.querySelectorAll('#decRows tr').forEach(function (r) {
+    var show = !q || r.dataset.job.indexOf(q) !== -1;
+    r.style.display = show ? '' : 'none';
+    if (show) n++;
+  });
+  document.getElementById('decMore').textContent = q ? '搜索「' + q + '」· 命中 ' + n + ' 个岗位' : '共 ' + DEC.length + ' 个岗位 · 保留各角色独立意见 · 不做加权合分';
+}
+
+/* ===== ⋮ 下拉菜单（页内 .menu，fixed 定位） ===== */
+function decMenu(btn, job){
+  var old = document.getElementById('decMenuBox'); if (old) old.remove();
+  var m = document.createElement('div'); m.id = 'decMenuBox'; m.className = 'menu show';
+  var r = btn.getBoundingClientRect();
+  var top = r.bottom + 6;
+  if (top + 170 > window.innerHeight) top = Math.max(12, r.top - 176);
+  m.style.top = top + 'px';
+  m.style.left = Math.max(12, Math.min(r.right - 200, window.innerWidth - 210)) + 'px';
+  m.innerHTML = '<div class="who"><b>' + job + '</b><span>决策汇总操作</span></div><hr>'
+    + '<a data-act="export">⬇ 导出决策记录</a>'
+    + '<a data-act="arch">🗂 归档岗位</a><hr>'
+    + '<a data-act="close" style="color:var(--red)">✕ 关闭申请</a>';
+  document.body.appendChild(m);
+  m.querySelectorAll('a').forEach(function (a) {
+    a.onclick = function () {
+      var act = a.dataset.act;
+      m.remove();
+      if (act === 'export') decExport(job);
+      else if (act === 'arch') decArch(job);
+      else if (act === 'close') decClose(job);
+    };
+  });
+  setTimeout(function () { document.addEventListener('click', function h(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', h); } }); }, 0);
+}
+
+/* ===== 决策汇总行操作（新增，真实产出）：导出 = FLOW.csv 下载；归档/关闭 = FLOW.modal 确认后行状态 tag 真实改变（DEC 数据同步，重渲染不丢） ===== */
+function decData(job) { return DEC.filter(function (x) { return x.job === job; })[0]; }
+function decStamp() {
+  var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function decSetRes(job, res, cls) {
+  var d = decData(job);
+  if (d) { d.res = res; d.cls = cls; }
+  var tr = document.querySelector('#decRows tr[data-job="' + job + '"]');
+  if (tr) {
+    var tg = tr.querySelector('td:nth-child(3) .tag');
+    if (tg) {
+      tg.className = 'tag ' + cls;
+      tg.innerHTML = '<span class="dot" style="background:' + (DEC_DOT[cls] || 'var(--gray-l)') + '"></span>' + res;
+    }
+  }
+}
+function decExport(job) {
+  var d = decData(job) || {};
+  var list = (JOBS[job] && JOBS[job].rows) || [];
+  var stamp = decStamp();
+  var rows = list.map(function (r) {
+    return [job, d.cycle || '—', d.res || '进行中', d.pass == null ? '—' : d.pass, d.fail == null ? '—' : d.fail, r.n, r.r, r.s, stamp];
+  });
+  if (!rows.length) rows.push([job, d.cycle || '—', d.res || '进行中', d.pass == null ? '—' : d.pass, d.fail == null ? '—' : d.fail, '—', '—', '—', stamp]);
+  FLOW.csv('决策记录_' + job + '.csv', ['岗位', '招聘周期', '决策结果', '通过数', '淘汰数', '候选人', '当前轮次', '评审状态', '留痕时间'], rows);
+}
+function decArch(job) {
+  FLOW.modal({
+    title: '归档岗位 · ' + job, okText: '确认归档',
+    intro: '「' + job + '」归档后：决策汇总保留可查，评审记录转为<b>只读</b>，不再支持在管线中推进轮次。',
+    fields: [{ key: 'note', label: '归档说明', type: 'textarea', ph: '选填：归档原因与交接说明…' }],
+    onOk: function () {
+      decSetRes(job, '已归档', 'tag-gray');
+      CX.toast('「' + job + '」已归档 · 评审记录转为只读');
+    }
+  });
+}
+function decClose(job) {
+  FLOW.modal({
+    title: '关闭申请 · ' + job, danger: true, okText: '确认关闭',
+    intro: '关闭「' + job + '」的招聘申请：岗位停止对外展示，在投候选人继续完成当前评审。',
+    fields: [
+      { key: 'reason', label: '关闭原因', type: 'select', options: ['HC 取消', '岗位已满编', '预算冻结', '方向调整', '其他'], value: 'HC 取消' },
+      { key: 'note', label: '补充说明', type: 'textarea', ph: '选填：通知岗位负责人时附带的说明…' }
+    ],
+    onOk: function (vals) {
+      decSetRes(job, '已关闭', 'tag-red');
+      CX.toast('「' + job + '」招聘申请已关闭 · 已通知岗位负责人 韩女士 · 原因：' + vals.reason);
+    }
+  });
+}
+
+/* ===== 打开评审弹窗（岗位取该行 data-job；轮次选项取该岗位 ROUNDS） ===== */
+function openReview(name, job){
+  var tr = (job && document.querySelector('#pipeRows tr[data-cand="' + name + '"][data-job="' + job + '"]'))
+    || document.querySelector('#pipeRows tr[data-cand="' + name + '"]');
+  if (tr) job = tr.dataset.job;
+  job = job || cur;
+  var rs = roundsFor(job);
+  var round = rs[0];
+  if (tr) {
+    var s = tr.querySelector('.pipe-sel');
+    round = s ? s.value : (tr.querySelector('.rtag') ? tr.querySelector('.rtag').textContent : rs[0]);
+  }
+  document.getElementById('revCand').textContent = name;
+  document.getElementById('revJobTag').textContent = job;
+  document.getElementById('revRound').innerHTML = rs.map(function (o) { return '<option' + (o === round ? ' selected' : '') + '>' + o + '</option>'; }).join('');
+  var steps = document.querySelectorAll('#mSteps .step');
+  mstage(steps[2], '3');
+  CX.openModal('revModal');
+  CX.toast('已打开 ' + name + ' 的评审工作台 · ' + job + '（' + rs.length + ' 轮）· 当前轮次：' + round);
+}
+
+/* ===== 弹窗内切换轮次 → 反向同步管线表、轮次 chips 与数据源 + 写入操作历史 ===== */
+function revRound(sel){
+  var name = document.getElementById('revCand').textContent;
+  var job = document.getElementById('revJobTag').textContent;
+  var old = '';
+  var tr = document.querySelector('#pipeRows tr[data-cand="' + name + '"][data-job="' + job + '"]');
+  if (tr) {
+    old = tr.dataset.round;
+    var s = tr.querySelector('.pipe-sel'); if (s) s.value = sel.value;
+    var tag = tr.querySelector('.rtag');
+    tag.className = 'tag rtag ' + rtag(job, sel.value);
+    tag.textContent = sel.value;
+    tr.dataset.round = sel.value;
+    if (JOBS[job]) JOBS[job].rows.forEach(function (r) { if (r.n === name) r.r = sel.value; });
+    psSync();
+    renderLegend(curJob);
+    applyPipeFilter(curQ);
+  }
+  if (old && old !== sel.value) { histRound(job, name, old, sel.value); metricsRound(job, name, old, sel.value); }
+  else if (!old) histRound(job, name, '—', sel.value);
+  CX.toast('已将 ' + name + ' 的当前轮次更新为「' + sel.value + '」· 管线表阶段与轮次配置同步');
+}
+
+/* ===== 提交评审 → 写入操作历史（已通知相关角色 · 不可撤销） ===== */
+function submitReview(){
+  var name = document.getElementById('revCand').textContent;
+  var job = document.getElementById('revJobTag').textContent;
+  var rd = document.getElementById('revRound').value || '当前轮次';
+  histPush({ job:job, act:'提交评审', obj:name, kind:'notify', type:'review', onlyHist:true,
+    detail:'岗位「' + job + '」·「' + rd + '」评审意见已提交 · 进入决策汇总 · 已通知 HR 韩女士与岗位负责人' });
+  FLOW.bump({ iv_done: 1 });   /* 指标联动：提交评审 → 已面试 +1（已通知不可撤回，与 decision 提交反馈同口径，不带 m） */
+  CX.toast('评审意见已提交 · 候选人 ' + name + ' · 将进入决策汇总');
+}
+
+/* ===== 轮次配置抽屉：配置 → 保存 → 管线 select / 评审弹窗 / 轮次 chips 同步生效 ===== */
+var rdJob = '高级视觉设计师', rdDraft = [], _rm = null;
+function openRoundDrawer(){
+  var jobs = activeRoundJobs();
+  if (!jobs.length) { CX.toast('在招岗位已全部终止 · 无可配置的轮次'); return; }
+  rdJob = (curJob !== 'all' && ROUNDS[curJob] && !STOPPED[curJob]) ? curJob : jobs[0];
+  document.getElementById('rdJob').innerHTML = jobs.map(function (j) {
+    return '<option value="' + j + '">' + j + ' · ' + roundsFor(j).length + ' 轮</option>';
+  }).join('');
+  document.getElementById('rdJob').value = rdJob;
+  rdDraft = roundsFor(rdJob).slice();
+  renderRounds();
+  CX.openDrawer('roundDrawer');
+  CX.toast('已打开「' + rdJob + '」轮次配置 · 当前 ' + rdDraft.length + ' 轮');
+}
+function activeRoundJobs() { return Object.keys(ROUNDS).filter(function (j) { return !STOPPED[j]; }); }
+function closeRoundDrawer(){ if (_rm) { _rm.remove(); _rm = null; } CX.closeDrawer('roundDrawer'); }
+function rdSwitch(){
+  rdJob = document.getElementById('rdJob').value;
+  rdDraft = roundsFor(rdJob).slice();
+  renderRounds();
+  CX.toast('已切换到「' + rdJob + '」的轮次配置 · ' + rdDraft.length + ' 轮');
+}
+function renderRounds(){
+  document.getElementById('rdJobTag').textContent = rdJob;
+  var rows = JOBS[rdJob] ? JOBS[rdJob].rows : [];
+  var h = '';
+  rdDraft.forEach(function (o, i) {
+    var inRound = rows.filter(function (r) { return r.r === o; }).length;
+    h += '<div class="rd-row"><span class="no">' + (i + 1) + '</span><b>' + o + '</b>'
+      + '<span class="tag ' + (RTAG[o] || rtag(rdJob, o)) + '">' + (i === 0 ? '起点' : (i === rdDraft.length - 1 ? '终点' : '中间')) + '</span>'
+      + '<span class="rd-note">' + (inRound ? inRound + ' 位候选人在此轮' : '暂无候选人在此轮') + '</span>'
+      + '<div class="ops">'
+      + '<button class="rd-mv" title="上移" onclick="rdMove(' + i + ',-1)"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
+      + '<button class="rd-mv" title="下移" onclick="rdMove(' + i + ',1)"' + (i === rdDraft.length - 1 ? ' disabled' : '') + '>↓</button>'
+      + '<button class="rd-del" title="更多操作" onclick="rdMenu(this,' + i + ')">⋮</button>'
+      + '</div></div>';
+  });
+  document.getElementById('rdList').innerHTML = h;
+  document.getElementById('rdCnt').textContent = rdDraft.length + ' 轮';
+  var dirty = rdDraft.join('|') !== roundsFor(rdJob).join('|');
+  var dn = document.getElementById('rdDirty');
+  dn.textContent = dirty ? '● 有未保存的修改' : '与当前生效配置一致';
+  dn.style.color = dirty ? 'var(--amber-deep)' : 'var(--gray-l)';
+}
+function rdMove(i, d){
+  var j = i + d;
+  if (j < 0 || j >= rdDraft.length) return;
+  var t = rdDraft[i]; rdDraft[i] = rdDraft[j]; rdDraft[j] = t;
+  renderRounds();
+  CX.toast('已将「' + rdDraft[j] + '」移动到第 ' + (j + 1) + ' 位 · 保存后生效');
+}
+function rdAdd(){
+  var el = document.getElementById('rdNew'), v = (el.value || '').trim();
+  if (!v) { CX.toast('请输入轮次名称，如：四面 / HR面 / 终面'); el.focus(); return; }
+  if (rdDraft.indexOf(v) > -1) { CX.toast('「' + v + '」已在「' + rdJob + '」的轮次中'); return; }
+  rdDraft.push(v); el.value = '';
+  renderRounds();
+  CX.toast('已添加「' + v + '」为第 ' + rdDraft.length + ' 轮 · 保存后生效');
+}
+function rdMenu(btn, i){
+  if (_rm) { _rm.remove(); _rm = null; }
+  var m = document.createElement('div'); m.className = 'menu show';
+  var r = btn.getBoundingClientRect();
+  var top = r.bottom + 6; if (top + 150 > window.innerHeight) top = Math.max(12, r.top - 156);
+  m.style.top = top + 'px';
+  m.style.left = Math.max(12, Math.min(r.right - 210, window.innerWidth - 222)) + 'px';
+  m.innerHTML = '<div class="who"><b>' + rdDraft[i] + '</b><span>' + rdJob + ' · 第 ' + (i + 1) + ' 轮</span></div><hr>'
+    + '<a data-act="del" style="color:var(--red)">✕ 删除该轮次</a>'
+    + '<a data-act="reset">↺ 恢复该岗位默认轮次</a>';
+  document.body.appendChild(m);
+  m.querySelectorAll('a').forEach(function (a) {
+    a.onclick = function () {
+      if (a.dataset.act === 'del') {
+        if (rdDraft.length <= 1) { CX.toast('至少保留 1 个轮次 · 无法删除'); m.remove(); _rm = null; return; }
+        var nm = rdDraft[i];
+        rdDraft.splice(i, 1);
+        renderRounds();
+        CX.toast('已删除「' + nm + '」· 该轮候选人将顺延，保存后生效');
+      } else {
+        rdDraft = roundsFor(rdJob).slice();
+        renderRounds();
+        CX.toast('已恢复「' + rdJob + '」默认轮次 · 保存后生效');
+      }
+      m.remove(); _rm = null;
+    };
+  });
+  _rm = m;
+  setTimeout(function () { document.addEventListener('click', function hh(e) { if (_rm && !_rm.contains(e.target)) { _rm.remove(); _rm = null; document.removeEventListener('click', hh); } }); }, 0);
+}
+function rdSave(){
+  if (!rdDraft.length) { CX.toast('至少保留 1 个轮次'); return; }
+  var old = roundsFor(rdJob).slice();
+  ROUNDS[rdJob] = rdDraft.slice();
+  var moved = 0;
+  if (JOBS[rdJob]) JOBS[rdJob].rows.forEach(function (r) {
+    if (rdDraft.indexOf(r.r) === -1) {
+      var oi = old.indexOf(r.r), np = -1;
+      for (var i = oi - 1; i >= 0; i--) { if (rdDraft.indexOf(old[i]) > -1) { np = i; break; } }
+      r.r = np > -1 ? old[np] : rdDraft[0];
+      moved++;
+    }
+  });
+  renderPipe();
+  psSync();                        /* 顺延后的轮次按姓名持久 */
+  FLOW.store.set(K_ROUNDS, ROUNDS);/* 轮次配置本身也持久：刷新后仍是用户调过的轮次 */
+  applyPipeFilter(document.getElementById('pipeSearch').value.trim());
+  if (_rm) { _rm.remove(); _rm = null; }
+  CX.closeDrawer('roundDrawer');
+  CX.toast('轮次已更新：「' + rdJob + '」' + rdDraft.length + ' 轮 · 该岗位管线与评审弹窗的阶段选项同步生效'
+    + (moved ? ' · ' + moved + ' 位候选人自动顺延至上一轮次' : ''));
+}
+
+/* ===== 评审弹窗内四阶段切换（保留原功能） ===== */
+function mstage(el, n){
+  var steps = document.querySelectorAll('#mSteps .step');
+  for (var i = 0; i < steps.length; i++) steps[i].classList.remove('cur');
+  el.classList.add('cur');
+  for (var k = 1; k <= 4; k++) document.getElementById('mStage' + k).style.display = (String(k) === n) ? '' : 'none';
+}
+
+/* ===== 截止提醒卡（独立卡 · 胶囊直达评审 · 岗位/候选人终止后自动收敛） ===== */
+function dueList(){ return DUE.filter(function (d) { return !STOPPED[d.job] && JOBS[d.job]; }); }
+function renderDue(){
+  var list = dueList(), card = document.getElementById('dueCard');
+  var em = document.getElementById('dueEm'), pills = document.getElementById('duePills'), later = document.getElementById('dueLater');
+  var ic = document.getElementById('dueIc'), lbl = document.getElementById('dueLbl');
+  if (!list.length) {
+    card.classList.add('done');
+    ic.textContent = '✅';
+    em.textContent = '今日 18:00 截止的评审已全部处理';
+    lbl.style.display = 'none';
+    pills.innerHTML = '<span class="lbl">管线中已无今日截止的评价待提交</span>';
+    later.style.display = 'none';
+    return;
+  }
+  card.classList.remove('done');
+  ic.textContent = '⏰';
+  lbl.style.display = '';
+  later.style.display = '';
+  em.textContent = list.length + ' 项评审今日 18:00 截止';
+  pills.innerHTML = list.map(function (d) {
+    return '<button class="due-pill" onclick="openReview(\'' + d.n + '\',\'' + d.job + '\')">' + d.n + '<small>' + d.t + '</small></button>';
+  }).join('');
+}
+function dueSnooze(){
+  CX.toast('已稍后提醒 · 今日 17:30 将再次提醒这 ' + dueList().length + ' 项评审 · 提醒记录已留痕');
+}
+
+/* ===== 终止岗位招聘流程（页头入口 → #stopJobModal · 原因可选 · 可撤销） ===== */
+var sjReasonVal = '';
+function sjResetReason(){
+  sjReasonVal = '';
+  document.querySelectorAll('#sjChips .rchip').forEach(function (c) { c.classList.remove('on'); });
+  document.getElementById('sjOtherWrap').style.display = 'none';
+  document.getElementById('sjReason').value = '';
+}
+/* 预设原因单选：再点取消；仅「其他原因」展开补充说明 */
+function sjPickReason(el){
+  var was = el.classList.contains('on');
+  document.querySelectorAll('#sjChips .rchip').forEach(function (c) { c.classList.remove('on'); });
+  if (was) sjReasonVal = '';
+  else { el.classList.add('on'); sjReasonVal = el.dataset.r; }
+  document.getElementById('sjOtherWrap').style.display = (sjReasonVal === '其他原因') ? '' : 'none';
+  if (sjReasonVal !== '其他原因') document.getElementById('sjReason').value = '';
+}
+function sjReasonText(){
+  if (!sjReasonVal) return '未填写';
+  if (sjReasonVal !== '其他原因') return sjReasonVal;
+  var v = (document.getElementById('sjReason').value || '').trim();
+  return v ? '其他原因：' + v : '其他原因';
+}
+function openStopJob(){
+  var list = activeDemand();
+  if (!list.length) { CX.toast('在招岗位已全部终止 · 无可操作岗位'); return; }
+  document.getElementById('sjJob').innerHTML = list.map(function (d) {
+    return '<option value="' + d.job + '">' + d.job + ' · ' + d.dept + '（管线 ' + countRows(d.job) + ' 人）</option>';
+  }).join('');
+  if (curJob !== 'all' && JOBS[curJob]) document.getElementById('sjJob').value = curJob;
+  document.getElementById('sjChk').checked = false;
+  sjResetReason();
+  sjChkChange();
+  CX.openModal('stopJobModal');
+}
+function sjSync(){
+  var job = document.getElementById('sjJob').value;
+  CX.toast('「' + job + '」当前管线 ' + countRows(job) + ' 人 · 终止后将全部退回人才库（可在操作历史撤销）');
+}
+function sjChkChange(){ document.getElementById('sjOk').classList.toggle('off', !document.getElementById('sjChk').checked); }
+function stopJobConfirm(){
+  var chk = document.getElementById('sjChk');
+  if (!chk.checked) { CX.toast('请先勾选确认项 · 终止后可在右上角「操作历史」撤销'); return; }
+  var job = document.getElementById('sjJob').value;
+  if (!job || !activeDemand().some(function (d) { return d.job === job; })) { CX.toast('该岗位已终止 · 请重新选择'); return; }
+  var rows = (JOBS[job] && JOBS[job].rows) || [], uniq = {};
+  rows.forEach(function (r) { uniq[r.n] = 1; });
+  var reason = sjReasonText();
+  var snap = snapStopJob(job);            /* 撤销快照：终止前状态 */
+  /* 该岗位下所有候选人真实从 store 移除（刷新后整组不再出现）；撤回 = 整组写回 */
+  var q = rqGet(), ps = psGet(), moved = [];
+  q.forEach(function (e) {
+    if (!e || !e.name) return;
+    var st = ps[e.name] || {};
+    if ((st.job || e.job || pipeJobFor(e)) !== job) return;
+    st.job = job; st.stopped = 1; st.at = histTime(); st.entry = e;
+    ps[e.name] = st; moved.push(e.name);
+  });
+  rqSave(q.filter(function (x) { return x && moved.indexOf(x.name) === -1; }));
+  psSave(ps);
+  var k = moved.length || Object.keys(uniq).length;
+  STOPPED[job] = 1;
+  saveStopped();
+  delete JOBS[job];
+  DUE = DUE.filter(function (d) { return d.job !== job; });
+  /* 决策汇总同步：该岗位标记为已终止 */
+  var dd = DEC.filter(function (x) { return x.job === job; })[0];
+  if (dd) { dd.res = '已终止'; dd.cls = 'tag-red'; }
+  else DEC.push({ job: job, cycle: '—', res: '已终止', cls: 'tag-red', pass: 0, fail: 0 });
+  /* 岗位 chips 同步移除；选中岗位被终止则回到「全部岗位」 */
+  var chip = document.querySelector('.filters[data-chipgroup] .chip[data-job="' + job + '"]');
+  if (chip) chip.remove();
+  if (curJob === job) {
+    curJob = 'all';
+    document.querySelectorAll('.filters[data-chipgroup] .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.job === 'all'); });
+  }
+  if (cur === job) cur = Object.keys(JOBS)[0] || '';
+  if (curCand && moved.indexOf(curCand) >= 0) curCand = '';
+  document.getElementById('pipeSearch').value = '';
+  CX.closeModal('stopJobModal');
+  chk.checked = false; sjChkChange(); sjResetReason();
+  buildPipe();
+  renderPipe(); renderDec(); applyPipeFilter(''); renderDue(); updateDemandCnt();
+  var t = document.getElementById('flowTag');
+  if (!Object.keys(JOBS).length) {
+    t.className = 'tag tag-red';
+    t.innerHTML = '<span class="dot" style="background:var(--red)"></span>在招管线已全部终止';
+  }
+  histPush({ job:job, act:'终止岗位申请', obj:job, kind:'stop', type:'stopJob', snap:snap,
+    detail:'原因：' + reason + ' · ' + k + ' 位候选人退回人才库并从评审管线移除 · 评审意见与材料只读归档' });
+  FLOW.bump({ sc_done: k });   /* 指标联动：终止岗位 → 该岗位管线 k 人计入已筛选（撤回按 m 自动扣回） */
+  FLOW.logAdd({ action:'终止岗位申请', target:job, detail:'原因：' + reason + ' · ' + k + ' 位候选人已从管线移除（撤回可恢复）', undoable:true, undoKey:job, m:{ sc_done: k } });
+  CX.toast('「' + job + '」招聘流程已终止 · ' + k + ' 位候选人已退回人才库并从管线移除 · 原因：' + reason + ' · 可在「操作历史」撤销');
+}
+function updateDemandCnt(){ var el = document.getElementById('demandCnt'); if (el) el.textContent = activeDemand().length; }
+
+/* ===== 终止单个候选人流程（评审弹窗内入口 → #stopModal） ===== */
+function openStopCand(){
+  var name = document.getElementById('revCand').textContent;
+  var job = document.getElementById('revJobTag').textContent;
+  document.getElementById('scName').textContent = name;
+  document.getElementById('scJob').textContent = job;
+  CX.openModal('stopModal');
+}
+function stopCandFlow(){
+  var name = document.getElementById('scName').textContent;
+  var job = document.getElementById('scJob').textContent;
+  var reason = (document.getElementById('stopReason').value || '未填写');
+  var short = reason.split(' / ')[0];
+  var snap = snapStopCand(job, name);      /* 撤销快照：终止前状态 */
+  /* 真实从 store 移除（不只是页面隐藏）：刷新后不再出现；撤回时按快照写回 */
+  var q = rqGet(), ps = psGet(), hit = q.filter(function (x) { return x && x.name === name; })[0] || null;
+  rqSave(q.filter(function (x) { return !x || x.name !== name; }));
+  var st = ps[name] || {};
+  st.job = job; st.stopped = 1; st.at = histTime();
+  if (hit) st.entry = hit;
+  if (snap.row) { st.r = snap.row.r; st.s = snap.row.s; st.sc = snap.row.sc; }
+  ps[name] = st; psSave(ps);
+  if (JOBS[job]) JOBS[job].rows = JOBS[job].rows.filter(function (r) { return r.n !== name; });
+  DUE = DUE.filter(function (d) { return !(d.n === name && d.job === job); });
+  buildPipe();                             /* 岗位整组清空时该岗位自动退出管线 */
+  if (curCand === name) curCand = '';
+  if (curJob === job && !JOBS[job]) {
+    curJob = 'all';
+    document.querySelectorAll('.filters[data-chipgroup] .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.job === 'all'); });
+    renderLegend('all');
+  }
+  CX.closeModal('stopModal');
+  CX.closeModal('revModal');
+  renderPipe(); applyPipeFilter(curQ); renderDue();
+  histPush({ job:job, act:'终止候选人', obj:name, kind:'stop', type:'stopCand', snap:snap,
+    detail:'原因：' + reason + ' · 已从评审管线移除并写回本机存储 · 已提交评审意见与材料只读归档' });
+  FLOW.bump({ sc_done: 1 });   /* 指标联动：终止候选人 → 已筛选 +1（撤回按 m 自动扣回） */
+  FLOW.logAdd({ action:'终止候选人', target:name, detail:'岗位「' + job + '」· 原因：' + reason + ' · 已从评审管线移除（撤回可恢复）', undoable:true, undoKey:name, m:{ sc_done: 1 } });
+  CX.toast('已终止 ' + name + ' 在「' + job + '」的评审流程 · 已从评审管线移除（刷新后不再出现）· 材料只读归档（' + short + '）· 可在「操作历史」撤销');
+}
+
+/* ===== 装载：先读回持久状态（队列 / 终止标记 / 轮次配置 / 留痕）并生成管线，再走原有渲染 ===== */
+loadPipe();
+histLoad();
+buildPipe();
+renderPipe();
+renderDec();
+applyPipeFilter(''); /* 首屏：命中计数 + 折叠 5 行 + 全局社招/校招视角 */
+renderDue();
+updateDemandCnt();
+renderHist();        /* 操作历史抽屉：首次播种 4 条留痕，此后以 store 为准 */
+if (FRESH) CX.toast('已按 ?fresh=1 清空本机评审管线 · 现在只剩真实发起过评审的候选人');
+else if (!Object.keys(JOBS).length) CX.toast('管线为空 · 还没有发起过评审的候选人 · 在「候选人与作品」点『发起评审』即可加入');
+window.addEventListener('cxview', function () {
+  setTimeout(function () { renderLegend(curJob); applyPipeFilter(document.getElementById('pipeSearch').value.trim()); }, 0);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { closeJobMenu(); if (_rm) { _rm.remove(); _rm = null; } }
+});
+
+/* ============================================================
+   第二十三轮 · 运行时追加层（第二十五轮改造为「以 store 为唯一数据源」）
+   ?cand=姓名 → 按该候选人定位管线；不在管线时视为一次「发起评审」动作，
+                真实写入 FLOW.store('reviewQueue') + pipeState 并持久（刷新后仍在）
+   ?queue=1   → 合并展示 outcomes 写入的 reviewQueue（跨页共享走 FLOW.store，无页面命名空间）
+   队列行走 renderPipe 同一渲染路径：data-job / data-cand / data-round 齐全，
+   自动计入折叠与统计，并可正常进入 revModal 评审。
+   POST2JOB / rqGet / rqSum 已上移到管线数据源层，此处不再重复声明。
+   ============================================================ */
+var curCand = '';            /* 直达定位的候选人（叠加在岗位/轮次/搜索/视角之上，任一筛选操作即解除） */
+function rqOf(name) { return rqGet().filter(function (e) { return e && e.name === name; })[0] || null; }
+function rqJob(e) {
+  if (e.job && ROUNDS[e.job]) return e.job;
+  if (e.post && ROUNDS[e.post]) return e.post;
+  var m = e.post && POST2JOB[e.post];
+  if (m) return m;
+  return (curJob !== 'all' && JOBS[curJob]) ? curJob : (Object.keys(JOBS)[0] || '高级视觉设计师');
+}
+/* 作品摘要列：材料 + 发起来源 + 轮次 + 评审人（发起信息在行上直接可见） */
+function rqSum(e) {
+  var w = String(e.w || '').split('·')[0].trim() || '成果材料已解析';
+  return w + ' · 由「候选人与作品」发起 · ' + (e.round || '业务评审') + ' · 评审人 ' + ((e.reviewers || []).join('、') || '待指派');
+}
+function rqInPipe(name) {
+  var jobs = Object.keys(JOBS);
+  for (var i = 0; i < jobs.length; i++) {
+    var rows = JOBS[jobs[i]].rows || [];
+    for (var j = 0; j < rows.length; j++) if (rows[j].n === name) return jobs[i];
+  }
+  return '';
+}
+/* a. 合并评审队列：管线完全由 store 生成，重建即合并（幂等，不再单独插行） */
+function rqMerge() {
+  var q = rqGet(), before = countRows('all');
+  buildPipe();
+  var after = countRows('all');
+  return { total: q.length, added: Math.max(0, after - before) };
+}
+/* 深链直达一个不在队列里的人：按一次「发起评审」动作写回 store，避免死胡同且刷新不丢 */
+function rqAddBare(name) {
+  var v = curView(), job = (curJob !== 'all' && JOBS[curJob]) ? curJob : (Object.keys(JOBS)[0] || '高级视觉设计师');
+  var w = '由「候选人与作品」直达发起 · 评审轮次待分配';
+  var e = { name: name, post: candPost(name), job: job, rc: v === 'all' ? 'social' : v,
+            round: '业务评审', reviewers: ['李一明'], note: '', w: w, wText: w, t: histTime() };
+  var q = rqGet().filter(function (x) { return x && x.name !== name; });
+  q.unshift(e); rqSave(q);
+  var ps = psGet(), st = ps[name] || {};
+  st.job = job; st.stopped = 0; st.r = roundsFor(job)[0]; st.s = '待分配轮次'; st.sc = 'tag-amber'; st.at = histTime();
+  ps[name] = st; psSave(ps);
+  FLOW.bump({ sc_done: 1, fu_un: 1 });   /* 指标联动：深链直达视为一次发起 → 已筛选 +1、待跟进 +1（与 outcomes 发起评审同口径，撤回按 m 自动扣回） */
+  FLOW.logAdd({ action:'发起评审', target:name, detail:'由评审台深链直达发起 · 岗位「' + job + '」· 轮次待分配', undoable:true, undoKey:name, m:{ sc_done: 1, fu_un: 1 } });
+  return job;
+}
+/* a. 按候选人过滤管线：清除岗位/轮次/搜索冲突，保留全局视角 */
+function rqLocate(name) {
+  var job = rqInPipe(name);
+  if (!job) return '';
+  curCand = name; curQ = ''; curRound = ''; curJob = 'all'; cur = job;
+  var ps = document.getElementById('pipeSearch'); if (ps) ps.value = '';
+  document.querySelectorAll('.filters[data-chipgroup] .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.job === 'all'); });
+  renderLegend('all');
+  applyPipeFilter('');
+  return job;
+}
+/* 任一筛选操作都解除直达锁定，原有岗位/轮次/搜索过滤行为完全不变 */
+var _rqJob0 = filterJob;
+filterJob = function (el) { curCand = ''; _rqJob0(el); };
+var _rqRound0 = filterRound;
+filterRound = function (el) { curCand = ''; _rqRound0(el); };
+var _rqClear0 = clearRound;
+clearRound = function () { curCand = ''; _rqClear0(); };
+var _rqSearch0 = onPipeSearch;
+onPipeSearch = function () {
+  if (curCand) { curCand = ''; renderLegend(curJob); }
+  _rqSearch0();
+};
+
+/* ===== 装载：管线已由 loadPipe + buildPipe 从 store 生成，此处只做队列兜底合并与 ?cand= / ?queue=1 ===== */
+(function rqInit() {
+  var cand = (function () { var x = /[?&]cand=([^&]+)/.exec(location.search); return x ? decodeURIComponent(x[1]) : ''; })();
+  var wantQueue = /[?&]queue=1\b/.test(location.search);
+  var preIn = cand ? rqInPipe(cand) : '';      /* 合并前是否已在管线（决定 toast 口径） */
+  if (cand && !preIn && !rqOf(cand)) rqAddBare(cand);   /* 深链直达 = 一次发起动作，写回 store */
+  var m = rqMerge();
+  renderPipe();
+  if (cand) {
+    var job = rqLocate(cand);
+    if (job) CX.toast('已定位到 ' + cand + ' 的评审管线 · 岗位「' + job + '」'
+      + (preIn ? '' : ' · 已按本次发起写入评审队列（本机持久，刷新后仍在）'));
+    else CX.toast(cand + ' 当前不在评审管线中 · 已显示全量管线，可在「候选人与作品」点「发起评审」');
+  } else {
+    applyPipeFilter(document.getElementById('pipeSearch').value.trim());
+    if (wantQueue) CX.toast('评审管线以「候选人与作品」发起的评审为准 · 队列 ' + m.total + ' 条 · 当前管线 ' + countRows('all') + ' 行');
+    else if (m.added) CX.toast('评审队列已同步：新增 ' + m.added + ' 行（来自「候选人与作品」发起的评审）· 可直接进入评审');
+  }
+})();
+
+/* ===== 撤回广播接线（第②③条）：跨页撤回发起 → 移出管线；撤回终止 → 写回管线 ===== */
+window.addEventListener('cx-undo', function (ev) {
+  var en = ev && ev.detail; if (!en || !en.target) return;
+  if (en.action === '发起评审') {
+    var q = rqGet().filter(function (x) { return x && x.name !== en.target; });
+    var ps = psGet();
+    if (ps[en.target]) { ps[en.target].stopped = 1; ps[en.target].at = histTime(); }
+    rqSave(q); psSave(ps);
+    if (curCand === en.target) curCand = '';
+    buildPipe(); renderPipe(); applyPipeFilter(curQ); renderDue();
+    CX.toast('已撤回 ' + en.target + ' 的评审发起 · 该候选人已从评审管线移除（store 已同步）');
+    return;
+  }
+  if (en.action === '推进轮次') {
+    /* 撤回轮次推进：按留痕 prev 把该候选人轮次写回 pipeState 并重绘（store 持久）；
+       面试指标的扣回由 workbench 回填时按本条 m 自动完成，不另造机制 */
+    if (!en.prev) return;
+    var ps = psGet();
+    if (ps[en.target]) { ps[en.target].r = en.prev; psSave(ps); }
+    buildPipe(); renderPipe(); applyPipeFilter(curQ); renderDue();
+    CX.toast('已撤回 ' + en.target + ' 的轮次推进 · 轮次恢复为「' + en.prev + '」· 面试指标已扣回');
+    return;
+  }
+  if (en.action === '终止候选人' || en.action === '终止岗位申请') {
+    var hit = null;
+    HIST.forEach(function (x) { if (!hit && !x.undone && x.kind === 'stop' && x.obj === en.target && x.snap) hit = x; });
+    if (hit) histUndo(hit.id);
+  }
+});
+
+/* ===== 板块「操作历史」（FLOW.histDrawer('评审台')）的撤销接线 =====
+   入口统一到板块历史，撤销仍复用页内原有恢复函数，不另造机制：
+   1) 命中页内 HIST（终止岗位 / 终止候选人，带快照）→ 直接 histUndo(id)，管线行、岗位 chips、
+      决策汇总、截止提醒与计数按原快照整体回滚；
+   2) 推进轮次 → 从页内「轮次变更」留痕取 prev，转投既有 cx-undo 分支恢复轮次；
+   3) 其余（发起评审等 logAdd 双写记录）→ 原样转投 cx-undo，由既有分支处理。 */
+window.addEventListener('cx-hundo', function (ev) {
+  var d = ev && ev.detail; if (!d || d.mod !== '评审台' || !d.entry) return;
+  var e = d.entry, hit = null, ol = FLOW.logList();
+  /* 同步把系统操作记录里的同一条标为已撤回：否则刷新后 oplog 重放会把状态复活 */
+  for (var oi = 0; oi < ol.length; oi++) { var ox = ol[oi]; if (!ox.undone && ox.action === e.action && (ox.target || '') === (e.target || '')) { FLOW.logUndo(oi); break; } }
+  if (e.hid) HIST.forEach(function (x) { if (!hit && x.id === e.hid) hit = x; });
+  if (!hit) HIST.forEach(function (x) { if (!hit && !x.undone && x.kind === 'stop' && x.snap && x.act === e.action && x.obj === e.target) hit = x; });
+  if (hit) { if (!hit.undone) histUndo(hit.id); else renderHist(); return; }
+  if (e.action === '推进轮次') {
+    var r = null;
+    HIST.forEach(function (x) { if (!r && x.type === 'round' && x.obj === e.target && x.prev) r = x; });   /* HIST 新→旧，取最近一次变更 */
+    try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: { action: '推进轮次', target: e.target, prev: r && r.prev } })); } catch (x) { }
+    return;
+  }
+  try { window.dispatchEvent(new CustomEvent('cx-undo', { detail: e })); } catch (x) { }
+});
+</script>
+</body>
+</html>
